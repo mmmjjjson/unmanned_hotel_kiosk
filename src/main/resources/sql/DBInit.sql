@@ -2,9 +2,9 @@
 CREATE DATABASE IF NOT EXISTS `hotel_kiosk`;
 
 -- 사용자 생성, 권한 부여
-CREATE USER IF NOT EXISTS 'auth'@'localhost' IDENTIFIED BY '0220';
+CREATE USER IF NOT EXISTS 'admin'@'localhost' IDENTIFIED BY '0220';
 
-GRANT ALL PRIVILEGES ON `hotel_kiosk`.* TO 'auth'@'localhost';
+GRANT ALL PRIVILEGES ON `hotel_kiosk`.* TO 'admin'@'localhost';
 
 -- 권한 다시 로드, 즉시 적용하기 위해 넣음
 FLUSH PRIVILEGES;
@@ -13,7 +13,7 @@ FLUSH PRIVILEGES;
 USE `hotel_kiosk`;
 
 -- 1. 관리자 정보
-CREATE TABLE auth
+CREATE TABLE admin
 (
     admin_id      VARCHAR(20) PRIMARY KEY COMMENT '관리자 아이디',
     password      VARCHAR(60)               NOT NULL COMMENT '관리자 비밀번호',

@@ -108,7 +108,7 @@ public class AdminAuthController {
             model.addAttribute("failCount", 0);
         }
 
-        return "admin/login";   // templates/admin/login.html
+        return "admin/management/auth/login";   // templates/admin/login.html
     }
 
 

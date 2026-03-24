@@ -12,52 +12,51 @@ import org.springframework.web.bind.annotation.RequestMapping;
 public class AdminController {
     @GetMapping("/dashboard")
     public String dashboard(Model model) {
-        return "admin/dashboard";
+        return "admin/main/dashboard";
     }
 
     @GetMapping("/room")
     public String room() {
-        return "admin/room";
+        return "admin/operation/room/room";
     }
 
     @GetMapping("/customer")
     public String member() {
-        return "admin/customer";
+        return "admin/operation/customer/customer";
     }
 
     @GetMapping("/reservation")
     public String reservation() {
-        return "admin/reservation";
+        return "admin/operation/reservation/reservation";
     }
 
     @GetMapping("/account")
     public String account() {
-        log.info("1234");
-        return "admin/account";
+        return "admin/management/user/account";
     }
 
     @GetMapping("/mypage")
     public String mypage() {
-        return "admin/mypage";
+        return "admin/management/user/mypage";
     }
 
     @GetMapping("/policy")
     public String policy() {
-        return "admin/policy";
+        return "admin/operation/policy/policy";
     }
 
     @GetMapping("/refund")
     public String refund() {
-        return "admin/refund";
+        return "admin/operation/reservation/refund";
     }
 
     @GetMapping("/stock")
     public String stock() {
-        return "admin/stock";
+        return "admin/operation/room/stock";
     }
 
     @GetMapping("/statistic")
     public String statistic() {
-        return "admin/statistic";
+        return "admin/management/report/statistic";
     }
 }

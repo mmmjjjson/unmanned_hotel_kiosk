@@ -2,7 +2,7 @@
 <!--
   layout.html
   모든 관리자 페이지가 th:replace 로 가져가는 공통 레이아웃 프래그먼트
-  사용법: <html th:replace="~{admin/layout :: page(title='페이지명', content=~{::main})}">
+  사용법: <html th:replace="~{admin/layout/layout :: page(title='페이지명', content=~{::main})}">
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
