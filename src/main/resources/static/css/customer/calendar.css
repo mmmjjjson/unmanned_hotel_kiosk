@@ -1,0 +1,104 @@
+/* ── 달력 ── */
+.calendar-wrap {
+    background: var(--bg);
+    border-radius: 1.5cqw;
+    border: 1px solid var(--border);
+    padding: 2cqw 2.5cqw;
+}
+
+.cal-nav {
+    display: flex; align-items: center; justify-content: center;
+    gap: 3cqw; margin-bottom: 2cqw;
+}
+.cal-nav-btn {
+    background: none; border: none; cursor: pointer;
+    font-size: 3cqw; color: var(--text-sub);
+    padding: 0.5cqw 1.5cqw; border-radius: 0.8cqw;
+    transition: color 0.2s, background 0.2s;
+}
+.cal-nav-btn:hover { color: var(--green); background: rgba(30,77,58,0.07); }
+/* 이전 달 버튼 비활성 (오늘이 포함된 달 이전으로 못 가게) */
+.cal-nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.cal-month {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 3.2cqw; font-weight: 600;
+    color: var(--text); letter-spacing: 0.05em;
+}
+
+.cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.3cqw;
+}
+
+.cal-day-header {
+    font-size: 2.2cqw; font-weight: 600;
+    color: var(--text-sub); text-align: center;
+    padding: 1cqw 0;
+}
+.cal-day-header:first-child { color: #e53935; }
+.cal-day-header:last-child  { color: #1565c0; }
+
+.cal-cell {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 1cqw 0.3cqw;
+    border-radius: 1cqw;
+    cursor: pointer;
+    transition: background 0.15s;
+    min-height: 5.5cqw;
+    position: relative;
+}
+
+.cal-cell:hover:not(.empty):not(.disabled):not(.checkin) {
+    background: rgba(30,77,58,0.08);
+}
+.cal-cell.empty    { cursor: default; }
+.cal-cell.disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* 범위 */
+.cal-cell.in-range { background: rgba(0,188,212,0.12); border-radius: 0; }
+
+/* 체크인: 오늘 고정 → 딥그린 */
+.cal-cell.checkin {
+    background: var(--green);
+    border-radius: 1cqw 0 0 1cqw;
+    cursor: default;
+}
+.cal-cell.checkin.alone { border-radius: 1cqw; }
+
+/* 체크아웃: teal */
+.cal-cell.checkout {
+    background: var(--teal, #00bcd4);
+    border-radius: 0 1cqw 1cqw 0;
+}
+.cal-cell.checkin.checkout { border-radius: 1cqw; }
+
+.cell-date {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 2.8cqw; font-weight: 500;
+    line-height: 1;
+}
+.cal-cell.checkin  .cell-date { color: #fff; font-weight: 700; }
+.cal-cell.checkout .cell-date { color: #fff; font-weight: 700; }
+
+.cell-price {
+    font-size: 1.8cqw; font-weight: 400;
+    color: var(--text-sub); margin-top: 0.3cqw; line-height: 1;
+}
+.cal-cell.checkin  .cell-price { color: rgba(255,255,255,0.85); }
+.cal-cell.checkout .cell-price { color: rgba(255,255,255,0.85); }
+
+.cell-label {
+    font-size: 1.8cqw; font-weight: 600;
+    color: #fff; margin-top: 0.2cqw; line-height: 1;
+}
+
+.cal-cell.sun .cell-date { color: #e53935; }
+.cal-cell.sat .cell-date { color: #1565c0; }
+.cal-cell.checkin  .cell-date,
+.cal-cell.checkout .cell-date { color: #fff !important; }
+
+.price-high { color: var(--red-price, #e53935) !important; }
+.price-low  { color: var(--blue-price, #1565c0) !important; }

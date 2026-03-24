@@ -1,0 +1,63 @@
+/* ══════════════════════════════════════════════
+   modal.css  |  오버레이 · 모달 · 알림창
+══════════════════════════════════════════════ */
+
+/* ── 오버레이 ── */
+.overlay {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(26,31,46,.55); backdrop-filter: blur(3px);
+  align-items: center; justify-content: center; padding: 20px;
+}
+.overlay.open { display: flex; animation: overlayIn .18s ease; }
+@keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ── 모달 공통 ── */
+.modal {
+  background: var(--c-surface); border-radius: var(--r-xl);
+  box-shadow: var(--sh-modal); width: 100%; max-height: 90vh;
+  overflow-y: auto; scrollbar-width: none;
+  animation: modalIn .22s cubic-bezier(.34,1.56,.64,1) both;
+}
+.modal::-webkit-scrollbar { display: none; }
+@keyframes modalIn { from { opacity: 0; transform: scale(.93) translateY(16px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+.modal-sm { max-width: 380px; }
+.modal-md { max-width: 520px; }
+.modal-lg { max-width: 680px; }
+
+/* ── 모달 헤더 ── */
+.modal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 24px 16px; border-bottom: 1px solid var(--c-border);
+  position: sticky; top: 0; background: var(--c-surface); z-index: 1;
+}
+.modal-title { font-size: 16px; font-weight: 700; color: var(--c-txt-1); }
+.modal-close {
+  width: 30px; height: 30px; border-radius: 50%; font-size: 18px; line-height: 1;
+  color: var(--c-txt-3); display: flex; align-items: center; justify-content: center;
+  transition: all var(--t); cursor: pointer;
+}
+.modal-close:hover { background: var(--c-bg); color: var(--c-txt-1); }
+.modal-body { padding: 20px 24px; }
+.modal-foot {
+  display: flex; align-items: center; justify-content: flex-end;
+  gap: 8px; padding: 14px 24px 20px; border-top: 1px solid var(--c-border);
+}
+
+/* ── 알림형 모달 ── */
+.modal-alert .modal-body { text-align: center; padding: 32px 24px 20px; }
+.alert-ico { font-size: 44px; margin-bottom: 14px; display: block; }
+.alert-msg { font-size: 16px; font-weight: 700; color: var(--c-txt-1); margin-bottom: 8px; }
+.alert-sub { font-size: 13px; color: var(--c-txt-2); line-height: 1.6; }
+
+/* ── 환불 요약 ── */
+.refund-summary {
+  background: var(--c-surface-2); border: 1px solid var(--c-border);
+  border-radius: var(--r-md); padding: 14px 16px; margin-bottom: 18px;
+}
+.rs-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; font-size: 13px; }
+.rs-row .rl { color: var(--c-txt-2); }
+.rs-row .rv { font-weight: 600; }
+.rs-divider { border: none; border-top: 1px solid var(--c-border); margin: 8px 0; }
+.rs-total .rl { font-weight: 700; }
+.rs-total .rv { font-size: 16px; color: var(--c-red); font-weight: 700; }

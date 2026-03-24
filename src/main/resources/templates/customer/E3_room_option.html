@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hotel Kiosk - 호텔 안내</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Noto+Serif+KR:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../static/css/customer/kiosk.css"> <!-- 공통 css -->
+  <link rel="stylesheet" href="../../static/css/customer/header_main.css"> <!-- 메인 헤더 css -->
+  <link rel="stylesheet" href="../../static/css/customer/top_title.css"> <!-- 최상단 타이틀 css -->
+
+  <style>
+    .kiosk { display: grid; grid-template-rows: auto auto 1fr auto; }
+
+    /* ── 스크롤 콘텐츠 ── */
+    .content-area {
+      overflow-y: auto; scrollbar-width: none;
+      padding: 3cqw 4cqw 0;
+      display: flex; flex-direction: column; gap: 2.5cqw;
+      animation: fadeUp 0.4s ease both 0.15s; opacity: 0;
+    }
+    .content-area::-webkit-scrollbar { display: none; }
+
+    /* ── 메인 카드 (타이틀 + 객실 정보) ── */
+    .main-card {
+      background: var(--surface);
+      border-radius: 2cqw;
+      border: 1px solid var(--border);
+      box-shadow: 0 0.5cqw 2.5cqw var(--shadow);
+      padding: 3cqw;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5cqw;
+      flex-shrink: 0;
+    }
+
+    /* 타이틀 */
+    .main-card-title {
+      text-align: center;
+    }
+    .page-title-ko {
+      font-family: 'Playfair Display', serif;
+      font-size: 5cqw; font-weight: 700;
+      color: var(--text); letter-spacing: 0.05em;
+    }
+    .page-title-en {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 2.2cqw; font-weight: 600;
+      color: var(--text-sub); letter-spacing: 0.2em; margin-top: 0.5cqw;
+    }
+
+    /* 객실 사진 + 정보 */
+    .room-detail-row {
+      display: grid;
+      grid-template-columns: 2fr 3fr;
+      gap: 3cqw;
+      align-items: start;
+    }
+
+    .room-photo {
+      aspect-ratio: 1 / 1;
+      background: #ececec;
+      border-radius: 1.5cqw;
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .room-photo-label {
+      font-size: 2.4cqw; color: var(--text-sub);
+    }
+
+    .room-info-col {
+      display: flex; flex-direction: column; gap: 1.2cqw;
+    }
+    .room-info-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+    }
+    .room-name {
+      font-size: 3.2cqw; font-weight: 500; color: var(--text);
+    }
+    .room-rating {
+      font-size: 2.4cqw; font-weight: 600; color: var(--text-sub);
+    }
+    .room-summary, .room-size, .room-amenity {
+      font-size: 2.4cqw; color: var(--text-sub); line-height: 1.5;
+    }
+    .room-price-row {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 3cqw; font-weight: 700; color: var(--blue-price);
+    }
+    .room-price-row span {
+      font-size: 2.2cqw; font-weight: 400; color: var(--text-sub);
+    }
+
+    /* ── 옵션 카드 ── */
+    .options-card {
+      background: var(--surface);
+      border-radius: 2cqw;
+      border: 1px solid var(--border);
+      box-shadow: 0 0.5cqw 2.5cqw var(--shadow);
+      padding: 2.5cqw;
+      flex-shrink: 0;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2cqw;
+    }
+
+    /* 1열 full 옵션 */
+    .option-item.full { grid-column: 1 / -1; }
+
+    .option-item {
+      background: var(--bg);
+      border-radius: 1.5cqw;
+      border: 1px solid var(--border);
+      padding: 2cqw 2.5cqw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5cqw;
+    }
+
+    .option-info { flex: 1; min-width: 0; }
+
+    .option-name {
+      font-size: 2.6cqw; font-weight: 500; color: var(--text);
+      line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .option-name-sub {
+      font-size: 2cqw; font-weight: 300; color: var(--text-sub);
+      margin-top: 0.3cqw; line-height: 1.3;
+    }
+    .option-price {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 2.2cqw; font-weight: 500; color: var(--text-sub);
+      margin-top: 0.3cqw;
+    }
+
+    /* 수량 조절 */
+    .qty-ctrl {
+      display: flex; align-items: center; gap: 1cqw;
+      flex-shrink: 0;
+    }
+
+    .qty-btn {
+      width: 4.5cqw; height: 4.5cqw;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.8cqw;
+      font-size: 3cqw; font-weight: 400; color: var(--text);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    .qty-btn:hover  { border-color: var(--green); color: var(--green); }
+    .qty-btn:active { transform: scale(0.92); }
+
+    .qty-val {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 3cqw; font-weight: 600;
+      color: var(--text); min-width: 3cqw; text-align: center;
+    }
+
+    /* ── 하단 고정 ── */
+    .footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 2.5cqw 4cqw 3.5cqw;
+      display: flex; flex-direction: column; gap: 1.8cqw;
+      animation: fadeUp 0.4s ease both 0.35s; opacity: 0;
+    }
+
+    .summary-row {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .summary-label {
+      font-size: 2.8cqw; font-weight: 400; color: var(--text);
+    }
+    .summary-value {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 2.8cqw; font-weight: 500; color: var(--text-sub);
+    }
+    .summary-value.positive { color: var(--red); }
+
+    .summary-total-label {
+      font-size: 3.2cqw; font-weight: 500; color: var(--text);
+    }
+    .summary-total-value {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 4cqw; font-weight: 700; color: var(--green);
+    }
+
+    .footer-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2cqw;
+    }
+
+    .btn-add-room {
+      font-size: 3.5cqw; font-weight: 500;
+      color: #fff; background: #2e2e2e;
+      border: none; border-radius: 1.8cqw;
+      padding: 3cqw; cursor: pointer;
+      box-shadow: 0 0.5cqw 2cqw rgba(0,0,0,0.15);
+      transition: all 0.2s ease;
+    }
+    .btn-add-room:hover  { background: #1a1a1a; }
+    .btn-add-room:active { transform: scale(0.99); }
+
+    .btn-direct-reserve {
+      font-size: 3.5cqw; font-weight: 500;
+      color: #fff; background: var(--red);
+      border: none; border-radius: 1.8cqw;
+      padding: 3cqw; cursor: pointer;
+      letter-spacing: 0.04em;
+      box-shadow: 0 0.5cqw 2cqw rgba(192,57,43,0.35);
+      transition: all 0.2s ease;
+    }
+    .btn-direct-reserve:hover  { background: var(--red-dark); }
+    .btn-direct-reserve:active { transform: scale(0.99); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(2cqw); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+
+</head>
+<body>
+
+<div class="kiosk">
+
+  <!-- 상단 네비 -->
+  <div class="header">
+    <button class="btn-home" onclick="goHome()">홈</button>
+    <div class="tab-bar">
+      <button class="tab active">호텔 안내</button>
+    </div>
+  </div>
+
+  <!-- 페이지 타이틀 바 -->
+  <div class="page-title-bar">
+    <div class="page-title-ko">객실 옵션 추가</div>
+    <div class="page-title-en">ROOM OPTION SELECTION</div>
+  </div>
+
+  <div class="content-area">
+
+    <!-- 타이틀 + 객실 정보 카드 -->
+    <div class="main-card">
+      <div class="room-detail-row">
+        <div class="room-photo">
+          <span class="room-photo-label">객실 사진</span>
+        </div>
+        <div class="room-info-col">
+          <div class="room-info-header">
+            <span class="room-name">객실 명 (뷰)</span>
+            <span class="room-rating">평점</span>
+          </div>
+          <div class="room-summary">객실 요약 정보</div>
+          <div class="room-size">방 면적 / 침대 개수</div>
+          <div class="room-amenity">구비 시설</div>
+          <div class="room-price-row">객실 숙박 요금<span> / 박</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 옵션 카드 -->
+    <div class="options-card">
+      <div class="options-grid" id="optionsGrid"></div>
+    </div>
+
+  </div>
+
+  <!-- 하단 고정 -->
+  <div class="footer">
+    <div class="summary-row">
+      <span class="summary-label">옵션 금액</span>
+      <span class="summary-value positive" id="optionAmt">+0원</span>
+    </div>
+    <div class="summary-row">
+      <span class="summary-total-label">총 금액</span>
+      <span class="summary-total-value" id="totalAmt">180,000원</span>
+    </div>
+    <div class="footer-btns">
+      <button class="btn-add-room" onclick="addRoom()">객실 추가</button>
+      <button class="btn-direct-reserve" onclick="directReserve()">바로 예약</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  /************* ai 생성 코드임! 객실 클릭했을 때 상세 페이지로 가야하는데 선택됨으로 뜸 수정 */
+  const BASE_PRICE = 180000;
+
+  const options = [
+    { id:'bf_adult',  name:'조식 (성인)',  sub:'',               price:30000, unit:'인', qty:0, full:false },
+    { id:'bf_child',  name:'조식 (소인)',  sub:'',               price:18000, unit:'인', qty:0, full:false },
+    { id:'din_adult', name:'석식 (성인)',  sub:'',               price:50000, unit:'인', qty:0, full:false },
+    { id:'din_child', name:'석식 (소인)',  sub:'',               price:30000, unit:'인', qty:0, full:false },
+    { id:'pool_adult',name:'수영장 (성인)',sub:'',               price:40000, unit:'인', qty:0, full:false },
+    { id:'pool_child',name:'수영장 (소인)',sub:'',               price:20000, unit:'인', qty:0, full:false },
+    { id:'gym',       name:'헬스장 일일 이용권 (소인 이용 불가)', sub:'', price:10000, unit:'인', qty:0, full:true  },
+    { id:'bedding',   name:'침구류 추가',  sub:'엑스트라 베드',  price:33000, unit:'인', qty:0, full:false },
+    { id:'amenity',   name:'어메니티 추가',sub:'일회용 칫솔, 치약', price:5000, unit:'개', qty:0, full:false },
+  ];
+
+  function renderOptions() {
+    const grid = document.getElementById('optionsGrid');
+    grid.innerHTML = options.map(o => `
+      <div class="option-item ${o.full ? 'full' : ''}">
+        <div class="option-info">
+          <div class="option-name">${o.name}</div>
+          ${o.sub ? `<div class="option-name-sub">${o.sub}</div>` : ''}
+          <div class="option-price">₩${o.price.toLocaleString()} / ${o.unit}</div>
+        </div>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="changeQty('${o.id}',-1)">−</button>
+          <span class="qty-val" id="qty-${o.id}">${o.qty}</span>
+          <button class="qty-btn" onclick="changeQty('${o.id}',1)">+</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function changeQty(id, delta) {
+    const opt = options.find(o => o.id === id);
+    if (!opt) return;
+    opt.qty = Math.max(0, opt.qty + delta);
+    document.getElementById(`qty-${id}`).textContent = opt.qty;
+    updateSummary();
+  }
+
+  function updateSummary() {
+    const optionTotal = options.reduce((sum, o) => sum + o.price * o.qty, 0);
+    const total = BASE_PRICE + optionTotal;
+    document.getElementById('optionAmt').textContent =
+            (optionTotal > 0 ? '+' : '') + optionTotal.toLocaleString() + '원';
+    document.getElementById('optionAmt').style.color =
+            optionTotal > 0 ? 'var(--red)' : 'var(--text-sub)';
+    document.getElementById('totalAmt').textContent = total.toLocaleString() + '원';
+  }
+
+  function addRoom()        { alert('객실 추가 후 목록으로 이동'); }
+  function directReserve()  { alert('바로 예약 진행'); }
+
+  renderOptions();
+</script>
+<script src="../../static/js/customer/header.js"></script>
+</body>
+</html>

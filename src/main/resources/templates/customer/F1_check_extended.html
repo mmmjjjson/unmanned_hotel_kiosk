@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hotel Kiosk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Noto+Serif+KR:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../static/css/customer/kiosk.css"> <!-- 공통 css -->
+  <link rel="stylesheet" href="../../static/css/customer/header_main.css"> <!-- 메인 헤더 css -->
+  <link rel="stylesheet" href="../../static/css/customer/top_title.css"> <!-- 최상단 타이틀 css -->
+  <link rel="stylesheet" href="../../static/css/customer/modal.css">
+
+  <style>
+    .kiosk { overflow: clip; display: grid; grid-template-rows: auto auto auto 1fr auto; }
+
+    /* ── 안내 텍스트 바 ── */
+    .guide-bar {
+      margin: 2.5cqw 4cqw 2cqw;
+      background: #4a4a4a;
+      border-radius: 1.2cqw;
+      padding: 1.8cqw 3cqw;
+      text-align: center;
+      font-size: 2.6cqw; font-weight: 400;
+      color: rgba(255,255,255,0.9);
+      letter-spacing: 0.03em;
+      animation: fadeUp 0.4s ease both 0.2s; opacity: 0;
+    }
+
+    /* ── 콘텐츠 ── */
+    .content-area {
+      margin: 2.5cqw 4cqw 0;
+      overflow-y: auto; scrollbar-width: none;
+      display: flex; flex-direction: column; gap: 2.5cqw;
+      animation: fadeUp 0.4s ease both 0.3s; opacity: 0;
+    }
+    .content-area::-webkit-scrollbar { display: none; }
+
+    /* ── 객실 카드 ── */
+    .room-card {
+      background: var(--surface);
+      border-radius: 2cqw;
+      border: 0.35cqw solid var(--border);
+      box-shadow: 0 0.5cqw 2.5cqw var(--shadow);
+      padding: 3cqw;
+      display: grid;
+      grid-template-columns: 2.2fr 3fr;
+      gap: 3cqw;
+      align-items: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .room-card:hover {
+      border-color: rgba(30,77,58,0.4);
+      box-shadow: 0 1cqw 4cqw rgba(30,77,58,0.1);
+    }
+
+    .room-card.selected {
+      border-color: var(--green);
+      border-width: 0.5cqw;
+      box-shadow: 0 1cqw 4cqw rgba(30,77,58,0.18);
+    }
+
+    /* 객실 사진 */
+    .room-photo {
+      aspect-ratio: 1 / 1;
+      background: #ececec;
+      border-radius: 1.5cqw;
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .room-photo-label {
+      font-size: 2.4cqw; color: var(--text-sub);
+    }
+
+    /* 객실 정보 */
+    .room-info-col {
+      display: flex; flex-direction: column; gap: 1.2cqw;
+    }
+
+    .room-name {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 3.2cqw; font-weight: 500;
+      color: var(--text);
+    }
+
+    .room-detail-row {
+      display: flex; flex-direction: column; gap: 0.5cqw;
+    }
+
+    .room-detail-item {
+      display: flex; align-items: center; gap: 1.5cqw;
+      font-size: 2.4cqw;
+    }
+
+    .room-detail-key {
+      color: var(--text-sub); font-weight: 400;
+      min-width: 8cqw;
+    }
+
+    .room-detail-val {
+      font-family: 'Montserrat', sans-serif;
+      color: var(--text); font-weight: 500;
+      font-size: 2.2cqw;
+    }
+
+    /* 선택 표시 */
+    .room-card.selected .room-name {
+      color: var(--green);
+    }
+
+    /* ── 하단 푸터 ── */
+    .footer {
+      padding: 3cqw 4cqw 4cqw;
+      animation: fadeUp 0.4s ease both 0.4s; opacity: 0;
+    }
+
+    .btn-confirm {
+      width: 100%;
+      font-size: 4cqw; font-weight: 500;
+      color: #fff; background: #2e2e2e;
+      border: none; border-radius: 1.8cqw;
+      padding: 3.5cqw; cursor: pointer;
+      letter-spacing: 0.06em;
+      box-shadow: 0 1cqw 3cqw rgba(0,0,0,0.2);
+      transition: all 0.2s ease;
+    }
+    .btn-confirm:hover  { background: #1a1a1a; }
+    .btn-confirm:active { transform: scale(0.99); }
+    .btn-confirm:disabled {
+      background: #888; cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* ── 애니메이션 ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(2cqw); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .header         { animation: fadeUp 0.4s ease both 0.05s; opacity: 0; }
+    .page-title-bar { animation: fadeUp 0.4s ease both 0.15s; opacity: 0; }
+  </style>
+
+</head>
+<body>
+
+<div class="kiosk">
+
+  <!-- 상단 네비 -->
+  <div class="header">
+    <button class="btn-home" onclick="goHome()">홈</button>
+    <div class="tab-bar">
+      <button class="tab active">호텔 안내</button>
+    </div>
+  </div>
+
+  <!-- 페이지 타이틀 바 -->
+  <div class="page-title-bar">
+    <div class="page-title-ko">숙박 연장</div>
+    <div class="page-title-en">EXTENDED STAY</div>
+  </div>
+
+  <!-- 안내 바 -->
+  <div class="guide-bar">숙박 연장을 원하는 예약 정보를 선택해 주세요.</div>
+
+  <!-- 객실 카드 목록 -->
+  <div class="content-area" id="roomList"></div>
+
+  <!-- 하단 확인 버튼 -->
+  <div class="footer">
+    <button class="btn-confirm" id="btnConfirm" onclick="confirmSelection()" disabled>확인</button>
+  </div>
+
+</div>
+
+<script>
+  /* ── 샘플 데이터 (서버 응답으로 교체) ── */
+  const rooms = [
+    {
+      id: 1,
+      name: '객실 명 (뷰)',
+      guest: '예약자 명',
+      phone: '연락처',
+      stay: '26.04.01 ~ 26.04.05',
+    },
+    {
+      id: 2,
+      name: '객실 명 (뷰)',
+      guest: '예약자 명',
+      phone: '연락처',
+      stay: '26.05.12 ~ 26.05.15',
+    },
+  ];
+
+  let selectedId = null;
+
+  function renderRooms() {
+    const list = document.getElementById('roomList');
+    list.innerHTML = rooms.map(r => `
+      <div class="room-card" id="card-${r.id}" onclick="selectRoom(${r.id})">
+        <div class="room-photo">
+          <span class="room-photo-label">객실 사진</span>
+        </div>
+        <div class="room-info-col">
+          <div class="room-name">${r.name}</div>
+          <div class="room-detail-row">
+            <div class="room-detail-item">
+              <span class="room-detail-key">예약자 명</span>
+              <span class="room-detail-val">${r.guest}</span>
+            </div>
+            <div class="room-detail-item">
+              <span class="room-detail-key">연락처</span>
+              <span class="room-detail-val">${r.phone}</span>
+            </div>
+            <div class="room-detail-item">
+              <span class="room-detail-key">숙박 기간</span>
+              <span class="room-detail-val">${r.stay}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function selectRoom(id) {
+    /* 이전 선택 해제 */
+    if (selectedId !== null) {
+      document.getElementById(`card-${selectedId}`).classList.remove('selected');
+    }
+    /* 같은 카드 재클릭 시 해제 */
+    if (selectedId === id) {
+      selectedId = null;
+      document.getElementById('btnConfirm').disabled = true;
+      return;
+    }
+    selectedId = id;
+    document.getElementById(`card-${id}`).classList.add('selected');
+    document.getElementById('btnConfirm').disabled = false;
+  }
+
+  function confirmSelection() {
+    if (!selectedId) return;
+    const room = rooms.find(r => r.id === selectedId);
+    alert(`선택된 객실: ${room.name}\n숙박 기간: ${room.stay}\n연장 화면으로 이동합니다.`);
+  }
+
+  function goHome() { alert('메인 화면으로 이동'); }
+
+  renderRooms();
+</script>
+<script src="../../static/js/customer/header.js"></script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Kiosk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="../../static/css/customer/kiosk.css"> <!-- 공통 css -->
+    <link rel="stylesheet" href="../../static/css/customer/2action_btns.css"> <!-- 메인 버튼 2개 css -->
+    <link rel="stylesheet" href="../../static/css/customer/header_main.css">
+    <link rel="stylesheet" href="../../static/css/customer/top_title.css">
+    <style>
+        /* ── CENTER: 호텔명 + 버튼 + 설명 바 ── */
+        .center-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10cqw;
+            padding: 4cqw 5cqw;
+        }
+
+        .hotel-name em {
+            color: var(--green);
+            font-style: normal;
+        }
+
+        /* ── BOTTOM: 설명 바 ── */
+        .status-bar {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 1.8cqw;
+            padding: 2cqw 4cqw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5cqw;
+            box-shadow: 0 0.3cqw 1.5cqw var(--shadow);
+        }
+
+        .status-dot {
+            width: 1.2cqw;
+            height: 1.2cqw;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 0 0.4cqw rgba(30, 77, 58, 0.2);
+            animation: pulse 2.5s infinite;
+            flex-shrink: 0
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0.4cqw rgba(30, 77, 58, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 0 0.8cqw rgba(30, 77, 58, 0.08);
+            }
+        }
+
+        .status-text {
+            font-size: 2.8cqw;
+            font-weight: 300;
+            color: var(--text-sub);
+            letter-spacing: 0.04em;
+        }
+
+        /* 입장 애니메이션 */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(2cqw);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            animation: fadeUp 0.5s ease both 0.05s;
+            opacity: 0;
+        }
+
+        .hotel-section {
+            animation: fadeUp 0.5s ease both 0.18s;
+            opacity: 0;
+        }
+
+        .actions-row {
+            animation: fadeUp 0.55s ease both 0.32s;
+            opacity: 0;
+        }
+
+        .status-bar {
+            animation: fadeUp 0.5s ease both 0.45s;
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="kiosk">
+    <!-- 상단 네비 -->
+    <div class="header">
+        <button class="btn-home" onclick="goHome()">홈</button>
+        <div class="tab-bar">
+            <button class="tab active">호텔 안내</button>
+        </div>
+    </div>
+
+    <!-- center-block: 호텔명 + 버튼 + 설명 바 -->
+    <div class="center-block">
+        <!-- 페이지 타이틀 바 -->
+        <div class="page-title-bar">
+            <div class="page-title-ko">예약 서비스</div>
+            <div class="page-title-en">RESERVATION</div>
+        </div>
+
+        <!-- 체크인 / 예약하기 버튼 -->
+        <div class="actions-row">
+            <button class="action-btn btn-checkin" onclick="ripple(event)">
+                <span class="btn-icon">🏨️</span>
+                <span class="btn-title" id="btn-onsitte-title">현장 예약</span>
+                <span class="btn-sub" id="btn-onsite-sub">ON-SITE</span>
+
+            </button>
+
+            <button class="action-btn btn-reservation" onclick="ripple(event)">
+                <span class="btn-icon">🗓️</span>
+                <span class="btn-title" id="btn-extended-title">숙박 연장</span>
+                <span class="btn-sub" id="btn-extended-sub">EXTENDED-STAY</span>
+            </button>
+
+        </div>
+
+        <!-- 상태바: 버튼 바로 아래 -->
+        <div class="status-bar">
+            <div class="status-dot"></div>
+            <span class="status-text" id="status-text">원하시는 서비스를 선택해 주세요</span>
+        </div>
+
+    </div>
+
+    <div class="bottom-spacer"></div>
+</div>
+
+<script>
+
+</script>
+<script src="../../static/js/customer/header.js"></script>
+<script src="../../static/js/customer/2actionBtns.js"></script>
+</body>
+</html>

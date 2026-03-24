@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Kiosk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="../../static/css/customer/kiosk.css"> <!-- 공통 css -->
+    <link rel="stylesheet" href="../../static/css/customer/2action_btns.css"> <!-- 메인 버튼 2개 css -->
+    <link rel="stylesheet" href="../../static/css/customer/header_main.css">
+    <link rel="stylesheet" href="../../static/css/customer/top_title.css">
+    <style>
+        /* ── CENTER: 호텔명 + 버튼 + 설명 바 ── */
+        .center-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10cqw;
+            padding: 4cqw 5cqw;
+            margin-bottom: 20cqw;
+        }
+
+        .hotel-name em {
+            color: var(--green);
+            font-style: normal;
+        }
+
+        /* ── 중앙 콘텐츠: 수직 중앙 ── */
+        .center-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4cqw 5cqw;
+            animation: fadeUp 0.4s ease both 0.25s;
+            opacity: 0;
+        }
+
+        /* ── 입력 카드 ── */
+        .input-card {
+            width: 100%;
+            background: var(--surface);
+            border-radius: 2.5cqw;
+            border: 1px solid var(--border);
+            box-shadow: 0 0.8cqw 4cqw var(--shadow);
+            padding: 4cqw;
+            display: flex;
+            flex-direction: column;
+            gap: 3cqw;
+        }
+
+        .input-label {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 3.2cqw;
+            font-weight: 500;
+            color: var(--text);
+            letter-spacing: 0.02em;
+        }
+
+        /* ── 텍스트 입력 ── */
+        .input-field {
+            width: 100%;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 3.2cqw;
+            font-weight: 500;
+            color: var(--text);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 1.5cqw;
+            padding: 2.5cqw 3cqw;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            letter-spacing: 0.05em;
+        }
+
+        .input-field::placeholder {
+            color: #bbb;
+            font-weight: 400;
+        }
+
+        .input-field:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 0.4cqw rgba(30,77,58,0.1);
+            background: var(--surface);
+        }
+
+        /* ── 예약 조회 버튼 ── */
+        .btn-search {
+            width: 100%;
+            font-size: 4cqw;
+            font-weight: 500;
+            color: #fff;
+            background: #2e2e2e;
+            border: none;
+            border-radius: 1.8cqw;
+            padding: 3cqw;
+            cursor: pointer;
+            letter-spacing: 0.06em;
+            box-shadow: 0 1cqw 3cqw rgba(0,0,0,0.18);
+            transition: all 0.2s ease;
+        }
+
+        .btn-search:hover  { background: #1a1a1a; box-shadow: 0 1.5cqw 4cqw rgba(0,0,0,0.28); }
+        .btn-search:active { transform: scale(0.99); }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0.4cqw rgba(30, 77, 58, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 0 0.8cqw rgba(30, 77, 58, 0.08);
+            }
+        }
+
+        /* 입장 애니메이션 */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(2cqw);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            animation: fadeUp 0.5s ease both 0.05s;
+            opacity: 0;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="kiosk">
+    <!-- 상단 네비 -->
+    <div class="header">
+        <button class="btn-home" onclick="goHome()">홈</button>
+        <div class="tab-bar">
+            <button class="tab active">호텔 안내</button>
+        </div>
+    </div>
+
+    <!-- 중앙: 페이지 타이틀 + 예약번호 입력 카드 -->
+    <div class="center-block">
+        <!-- 페이지 타이틀 바 -->
+        <div class="page-title-bar">
+            <div class="page-title-ko">숙박 연장</div>
+            <div class="page-title-en">EXTENDED-STAY</div>
+        </div>
+
+        <div class="input-card">
+            <span class="input-label">예약 번호 6자리를 입력해 주세요</span>
+            <input class="input-field" id="reservationInput" type="text"
+                   placeholder="'-' 뒤 6자리를 입력해 주세요." maxlength="6"/>
+            <button class="btn-search" onclick="searchReservation()">예약 조회</button>
+        </div>
+    </div>
+    
+    <div class="bottom-spacer"></div>
+</div>
+
+<script>
+
+</script>
+<script src="../../static/js/customer/header.js"></script>
+<script src="../../static/js/customer/2actionBtns.js"></script>
+</body>
+</html>

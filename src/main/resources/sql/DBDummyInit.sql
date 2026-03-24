@@ -1,0 +1,2 @@
+INSERT INTO admin (admin_id, password, admin_name, admin_email, admin_phone, admin_grade)
+VALUES ('admin', '$2a$10$p9NAgxpXX.xFki1xFNOR9OLQqAPFVhEVaQo3zAP0BauaezCWRGBci', '관리자', 'admin@test.com', '01012345678', 'SUPER');

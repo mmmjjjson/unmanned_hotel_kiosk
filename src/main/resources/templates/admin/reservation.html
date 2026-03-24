@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: page(title='예약 관리', content=~{::main})}">
+<head></head>
+<body>
+<main>
+
+  <!-- 검색 툴바 -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span class="ico">🔍</span>
+      <input type="text" id="res-keyword" placeholder="예약번호 / 고객명 검색"
+             th:value="${param.keyword}">
+    </div>
+    <input type="date" id="res-date" class="flt-select"
+           th:value="${param.date}">
+    <select id="res-status" class="flt-select">
+      <option value="">전체 상태</option>
+      <option value="CONFIRMED"  th:selected="${param.status == 'CONFIRMED'}">확정</option>
+      <option value="CHECKIN"    th:selected="${param.status == 'CHECKIN'}">체크인</option>
+      <option value="CHECKOUT"   th:selected="${param.status == 'CHECKOUT'}">체크아웃</option>
+      <option value="CANCELLED"  th:selected="${param.status == 'CANCELLED'}">취소</option>
+      <option value="PENDING"    th:selected="${param.status == 'PENDING'}">대기</option>
+    </select>
+    <button class="btn btn-primary" onclick="reservation.search()">검색</button>
+  </div>
+
+  <div class="card">
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>예약번호</th><th>고객명</th><th>객실</th>
+            <th>체크인</th><th>체크아웃</th>
+            <th>상태</th><th>상세</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-reservations">
+          <!-- th:each 로 서버 데이터 초기 렌더 -->
+          <tr th:each="r : ${reservations}" onclick="selectRow(this)"
+              th:data-id="${r.id}">
+            <td class="fw700" th:text="${r.id}">R2026-000312</td>
+            <td th:text="${r.guestName}">김민준</td>
+            <td th:text="${r.roomNo}">1101</td>
+            <td th:text="${r.checkIn}">03/12</td>
+            <td th:text="${r.checkOut}">03/14</td>
+            <td>
+              <span class="badge"
+                    th:classappend="${r.status == 'CONFIRMED'  ? 'badge-green'  :
+                                     r.status == 'CHECKIN'    ? 'badge-blue'   :
+                                     r.status == 'CHECKOUT'   ? 'badge-orange' :
+                                     r.status == 'CANCELLED'  ? 'badge-red'    : 'badge-yellow'}"
+                    th:text="${r.status == 'CONFIRMED'  ? '확정'     :
+                               r.status == 'CHECKIN'    ? '체크인'   :
+                               r.status == 'CHECKOUT'   ? '체크아웃' :
+                               r.status == 'CANCELLED'  ? '취소'     : '대기'}">확정</span>
+            </td>
+            <td>
+              <button class="btn btn-ghost btn-xs"
+                      th:onclick="'reservation.loadDetail(\'' + ${r.id} + '\');event.stopPropagation()'">상세</button>
+            </td>
+          </tr>
+          <!-- 데이터 없음 -->
+          <tr th:if="${#lists.isEmpty(reservations)}">
+            <td colspan="7" style="text-align:center;padding:28px;color:var(--c-txt-3)">
+              조회된 예약이 없습니다.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══ 예약 상세 모달 ══ -->
+  <div class="overlay" id="modal-res-detail">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <span class="modal-title">예약 상세 정보</span>
+        <button class="modal-close" onclick="closeModal('modal-res-detail')">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+
+          <!-- 좌: 예약 정보 -->
+          <div>
+            <div class="section-hd">예약 정보</div>
+            <div class="detail-kv">
+              <div class="kv-row"><span class="kv-key">예약번호</span> <span class="kv-val fw700" id="detail-id"></span></div>
+              <div class="kv-row"><span class="kv-key">고객명</span>   <span class="kv-val" id="detail-guest"></span></div>
+              <div class="kv-row"><span class="kv-key">객실</span>     <span class="kv-val" id="detail-room"></span></div>
+              <div class="kv-row"><span class="kv-key">체크인</span>   <span class="kv-val" id="detail-checkin"></span></div>
+              <div class="kv-row"><span class="kv-key">체크아웃</span> <span class="kv-val" id="detail-checkout"></span></div>
+              <div class="kv-row"><span class="kv-key">인원</span>     <span class="kv-val" id="detail-people"></span></div>
+              <div class="kv-row"><span class="kv-key">결제금액</span>
+                <span class="kv-val fw700" id="detail-amount" style="color:var(--c-blue)"></span></div>
+            </div>
+          </div>
+
+          <!-- 우: 상태 변경 + 옵션 -->
+          <div>
+            <div class="section-hd">예약 상태 변경</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+              <button class="btn btn-ghost btn-sm"
+                      onclick="reservation.changeStatus(currentResId, 'PENDING')">결제 대기</button>
+              <button class="btn btn-primary btn-sm"
+                      onclick="reservation.changeStatus(currentResId, 'CONFIRMED')">결제 확정</button>
+              <button class="btn btn-danger btn-sm"
+                      onclick="reservation.changeStatus(currentResId, 'CANCELLED')">취소</button>
+            </div>
+            <div class="section-hd">선택 옵션</div>
+            <div class="detail-kv">
+              <div class="kv-row"><span class="kv-key">조식</span>     <span class="kv-val" id="opt-breakfast">-</span></div>
+              <div class="kv-row"><span class="kv-key">석식</span>     <span class="kv-val" id="opt-dinner">-</span></div>
+              <div class="kv-row"><span class="kv-key">이용시설</span> <span class="kv-val" id="opt-facility">-</span></div>
+              <div class="kv-row"><span class="kv-key">어메니티</span> <span class="kv-val" id="opt-amenity">-</span></div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <!-- 예약 정보 수정 -->
+        <div class="section-hd">예약 정보 수정</div>
+        <div class="form-grid">
+          <div class="fg">
+            <label class="lbl">체크인 날짜</label>
+            <input type="date" class="inp" id="res-edit-checkin">
+          </div>
+          <div class="fg">
+            <label class="lbl">체크아웃 날짜</label>
+            <input type="date" class="inp" id="res-edit-checkout">
+          </div>
+          <div class="fg">
+            <label class="lbl">객실 변경</label>
+            <select class="sel" id="res-edit-room">
+              <!-- AJAX로 가용 객실 목록 채움 -->
+            </select>
+          </div>
+          <div class="fg">
+            <label class="lbl">메모</label>
+            <input class="inp" id="res-edit-memo" placeholder="특이사항 입력">
+          </div>
+        </div>
+        <div style="margin-top:12px;padding:12px 14px;background:var(--c-surface-2);
+                    border-radius:var(--r-sm);display:flex;justify-content:space-between">
+          <span style="font-size:12px;color:var(--c-txt-2)">변경 후 요금</span>
+          <span class="fw700" id="detail-changed-amount" style="font-size:16px"></span>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost"   onclick="closeModal('modal-res-detail')">닫기</button>
+        <button class="btn btn-danger btn-sm"
+                onclick="closeModal('modal-res-detail');openModal('modal-refund')">환불</button>
+        <button class="btn btn-gold"    onclick="reservation.save(currentResId)">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 환불 처리 모달 ══ -->
+  <div class="overlay" id="modal-refund">
+    <div class="modal modal-md">
+      <div class="modal-head">
+        <span class="modal-title">환불 처리</span>
+        <button class="modal-close" onclick="closeModal('modal-refund')">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="refund-summary">
+          <div class="rs-row"><span class="rl">예약번호</span><span class="rv" id="rf-id"></span></div>
+          <div class="rs-row"><span class="rl">고객명</span>  <span class="rv" id="rf-guest"></span></div>
+          <div class="rs-row"><span class="rl">객실</span>    <span class="rv" id="rf-room"></span></div>
+          <div class="rs-row"><span class="rl">취소일</span>  <span class="rv" id="rf-date"></span></div>
+          <div class="rs-row"><span class="rl">결제금액</span><span class="rv" id="rf-paid"></span></div>
+          <hr class="rs-divider">
+          <div class="rs-row rs-total"><span class="rl">환불금액</span><span class="rv" id="rf-amount"></span></div>
+        </div>
+        <div class="fg" style="margin-bottom:14px">
+          <label class="lbl">환불 정책 안내</label>
+          <div style="background:var(--c-surface-2);border:1px solid var(--c-border);
+                      border-radius:var(--r-sm);padding:12px 14px;font-size:12.5px;
+                      color:var(--c-txt-2);line-height:1.8">
+            · 체크인 7일 전: 100% 환불<br>
+            · 체크인 3일 전: 70% 환불<br>
+            · 체크인 1일 전: 50% 환불<br>
+            · 당일 취소: 환불 불가
+          </div>
+        </div>
+        <div class="fg">
+          <label class="lbl">환불 사유</label>
+          <select class="sel" id="refund-reason">
+            <option value="CUSTOMER">고객 요청 취소</option>
+            <option value="ERROR">예약 오류</option>
+            <option value="FACILITY">시설 문제</option>
+            <option value="ETC">기타</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost"   onclick="closeModal('modal-refund')">취소</button>
+        <button class="btn btn-success" onclick="refund.approve(currentRefundId)">환불 승인</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 현재 열린 예약 ID 추적
+    let currentResId    = null;
+    let currentRefundId = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // 서버 렌더링된 목록이 비어있으면 AJAX 조회
+      if (!document.querySelector('#tbody-reservations tr[data-id]')) {
+        reservation.search();
+      }
+    });
+  </script>
+
+</main>
+</body>
+</html>

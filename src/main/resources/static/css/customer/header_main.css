@@ -1,0 +1,54 @@
+/* 홈 + 호텔 안내 헤더 css */
+    .header {
+      padding: 3.5cqw 4cqw 0;
+      display: flex;
+      align-items: center;
+      gap: 2cqw;
+    }
+
+    .btn-home {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 2.3cqw;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1.5cqw;
+      padding: 1.2cqw 2.5cqw;
+      cursor: pointer;
+      box-shadow: 0 0.3cqw 1.5cqw var(--shadow);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-home:hover {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 1.5cqw;
+    }
+
+    .tab {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 2.3cqw;
+      font-weight: 600;
+      color: var(--text-sub);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1.5cqw;
+      padding: 1.2cqw 3cqw;
+      cursor: pointer;
+      box-shadow: 0 0.3cqw 1.5cqw var(--shadow);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .tab.active {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+      box-shadow: 0 0.3cqw 1.5cqw rgba(30,77,58,0.35);
+    }

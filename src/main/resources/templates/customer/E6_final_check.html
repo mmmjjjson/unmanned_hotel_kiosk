@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hotel Kiosk - 호텔 안내</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Noto+Serif+KR:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../static/css/customer/kiosk.css"> <!-- 공통 css -->
+  <link rel="stylesheet" href="../../static/css/customer/header_main.css"> <!-- 메인 헤더 css -->
+  <link rel="stylesheet" href="../../static/css/customer/top_title.css"> <!-- 최상단 타이틀 css -->
+
+  <style>
+    .kiosk { display: grid; grid-template-rows: auto 1fr auto; }
+
+    .center-block {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 3cqw 4cqw;
+      gap: 2.5cqw;
+      overflow-y: auto;
+      scrollbar-width: none;
+      animation: fadeUp 0.4s ease both 0.25s; opacity: 0;
+    }
+    .page-title-bar {
+      margin: 0;
+    }
+    .center-block::-webkit-scrollbar { display: none; }
+
+    /* ── 예약 정보 카드 ── */
+    .info-card {
+      background: var(--surface);
+      border-radius: 2cqw;
+      border: 1px solid var(--border);
+      box-shadow: 0 0.5cqw 2.5cqw var(--shadow);
+      padding: 3.5cqw 4cqw;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5cqw;
+    }
+
+    .info-section-title {
+      font-size: 3.4cqw; font-weight: 600; color: var(--text);
+      letter-spacing: 0.02em;
+    }
+
+    .info-row {
+      display: flex; flex-direction: column; gap: 1.2cqw;
+    }
+
+    .info-item {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .info-key {
+      font-size: 2.8cqw; font-weight: 400; color: var(--text-sub);
+    }
+
+    .info-val {
+      font-size: 2.8cqw; font-weight: 500; color: var(--text);
+      text-align: right;
+    }
+
+    /* 구분선 */
+    .divider {
+      height: 1px; background: #f0f0f0; margin: 0.5cqw 0;
+    }
+
+    /* 객실 목록 */
+    .room-list-row {
+      display: flex; flex-direction: column; gap: 0.8cqw;
+    }
+
+    .room-list-item {
+      font-size: 2.8cqw; font-weight: 400; color: var(--text);
+    }
+
+    /* 금액 강조 */
+    .info-val.price {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 3.4cqw; font-weight: 700; color: var(--text);
+    }
+
+    .info-val.point {
+      font-size: 2.8cqw; font-weight: 500; color: var(--green);
+    }
+
+    /* ── 안내 바 ── */
+    .notice-bar {
+      background: #4a4a4a;
+      border-radius: 1.5cqw;
+      padding: 2.5cqw 3cqw;
+      text-align: center;
+      display: flex; flex-direction: column; gap: 0.8cqw;
+      flex-shrink: 0;
+    }
+
+    .notice-text {
+      font-size: 2.6cqw; font-weight: 400;
+      color: rgba(255,255,255,0.9);
+      line-height: 1.6;
+      letter-spacing: 0.02em;
+    }
+
+    /* ── 하단 고정 ── */
+    .footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 2.5cqw 4cqw 3.5cqw;
+      display: flex; flex-direction: column; gap: 1.8cqw;
+      animation: fadeUp 0.4s ease both 0.35s; opacity: 0;
+    }
+
+    .footer-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2cqw;
+    }
+
+    .btn-prev {
+      font-size: 3.5cqw; font-weight: 500;
+      color: #fff; background: #2e2e2e;
+      border: none; border-radius: 1.8cqw;
+      padding: 3cqw; cursor: pointer;
+      box-shadow: 0 0.5cqw 2cqw rgba(0,0,0,0.15);
+      transition: all 0.2s ease;
+    }
+    .btn-prev:hover  { background: #1a1a1a; }
+    .btn-prev:active { transform: scale(0.99); }
+
+    .btn-direct-reserve {
+      font-size: 3.5cqw; font-weight: 500;
+      color: #fff; background: var(--red);
+      border: none; border-radius: 1.8cqw;
+      padding: 3cqw; cursor: pointer;
+      letter-spacing: 0.04em;
+      box-shadow: 0 0.5cqw 2cqw rgba(192,57,43,0.35);
+      transition: all 0.2s ease;
+    }
+    .btn-direct-reserve:hover  { background: var(--red-dark); }
+    .btn-direct-reserve:active { transform: scale(0.99); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(2cqw); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+
+</head>
+<body>
+
+<div class="kiosk">
+
+  <!-- 상단 네비 -->
+  <div class="header">
+    <button class="btn-home" onclick="goHome()">홈</button>
+    <div class="tab-bar">
+      <button class="tab active">호텔 안내</button>
+    </div>
+  </div>
+
+  <div class="center-block">
+    <!-- 페이지 타이틀 바 -->
+    <div class="page-title-bar">
+      <div class="page-title-ko">예약 정보 최종 확인</div>
+      <div class="page-title-en">CHECK RESERVATION INFORMATION</div>
+    </div>
+
+    <!-- 예약 정보 카드 -->
+    <div class="info-card">
+
+      <!-- 예약 정보 최종 확인 -->
+      <span class="info-section-title">예약 정보 최종 확인</span>
+
+      <div class="info-row">
+        <div class="info-item">
+          <span class="info-key">예약자 명</span>
+          <span class="info-val" id="infoName">홍길동</span>
+        </div>
+        <div class="info-item">
+          <span class="info-key">연락처</span>
+          <span class="info-val" id="infoPhone">010-1234-5678</span>
+        </div>
+        <div class="info-item">
+          <span class="info-key">숙박 기간</span>
+          <span class="info-val" id="infoStay">2026.03.19 ~ 2026.03.20</span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- 예약 객실 -->
+      <span class="info-section-title">예약 객실</span>
+      <div class="room-list-row" id="infoRooms">
+        <span class="room-list-item">객실1</span>
+        <span class="room-list-item">객실2</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- 예상 결제 금액 -->
+      <span class="info-section-title">예상 결제 금액</span>
+      <div class="info-row">
+        <div class="info-item">
+          <span class="info-key">총 금액</span>
+          <span class="info-val price" id="infoTotal">480,000원</span>
+        </div>
+        <div class="info-item">
+          <span class="info-key">예상 적립 포인트</span>
+          <span class="info-val point" id="infoPoint">예상 적립 포인트</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 포인트 안내 바 -->
+    <div class="notice-bar">
+      <span class="notice-text">
+        예약자 정보로 포인트는 자동 적립됩니다.<br>
+        포인트는 다음 결제 시부터 사용 가능합니다.
+      </span>
+    </div>
+  </div>
+
+  <!-- 하단 고정 -->
+  <div class="footer">
+    <div class="footer-btns">
+      <button class="btn-prev" onclick="goBack()">이전으로</button>
+      <button class="btn-direct-reserve" onclick="directReserve()">바로 예약</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  /************* ai 생성 코드임! 객실 클릭했을 때 상세 페이지로 가야하는데 선택됨으로 뜸 수정 */
+
+</script>
+<script src="../../static/js/customer/header.js"></script>
+</body>
+</html>

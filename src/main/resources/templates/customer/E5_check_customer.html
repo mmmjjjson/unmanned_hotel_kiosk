@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hotel Kiosk - 호텔 안내</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Noto+Serif+KR:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../static/css/customer/kiosk.css"> <!-- 공통 css -->
+  <link rel="stylesheet" href="../../static/css/customer/header_main.css"> <!-- 메인 헤더 css -->
+  <link rel="stylesheet" href="../../static/css/customer/top_title.css"> <!-- 최상단 타이틀 css -->
+
+  <style>
+    .kiosk { display: grid; grid-template-rows: auto 1fr auto; }
+
+    .center-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3cqw;
+      overflow: hidden;
+    }
+
+    .page-title-bar {
+      margin: 0;
+      width: 100%;
+      padding: 0 5cqw;
+    }
+
+    .content-area {
+      margin: 0;
+      width: 90%;
+      overflow-y: auto; scrollbar-width: none;
+      display: flex; flex-direction: column; gap: 3cqw;
+      animation: fadeUp 0.4s ease both 0.25s; opacity: 0;
+    }
+    .content-area::-webkit-scrollbar { display: none; }
+
+    /* ── 입력 카드 ── */
+    .input-card {
+      background: var(--surface);
+      border-radius: 2cqw;
+      border: 1px solid var(--border);
+      box-shadow: 0 0.5cqw 2.5cqw var(--shadow);
+      padding: 3cqw 3.5cqw;
+      display: flex; flex-direction: column; gap: 2cqw;
+      flex-shrink: 0;
+    }
+
+    .input-label {
+      font-size: 3.2cqw; font-weight: 500; color: var(--text);
+      letter-spacing: 0.02em;
+    }
+
+    .input-field {
+      width: 100%;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 3cqw; font-weight: 400;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 1.2cqw;
+      padding: 2.5cqw 3cqw;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .input-field::placeholder { color: #bbb; }
+    .input-field:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 0.4cqw rgba(30,77,58,0.1);
+      background: var(--surface);
+    }
+
+    /* ── 하단 고정 ── */
+    .footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 2.5cqw 4cqw 3.5cqw;
+      display: flex; flex-direction: column; gap: 1.8cqw;
+      animation: fadeUp 0.4s ease both 0.35s; opacity: 0;
+    }
+
+    .footer-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2cqw;
+    }
+
+    .btn-prev {
+      font-size: 3.5cqw; font-weight: 500;
+      color: #fff; background: #2e2e2e;
+      border: none; border-radius: 1.8cqw;
+      padding: 3cqw; cursor: pointer;
+      box-shadow: 0 0.5cqw 2cqw rgba(0,0,0,0.15);
+      transition: all 0.2s ease;
+    }
+    .btn-prev:hover  { background: #1a1a1a; }
+    .btn-prev:active { transform: scale(0.99); }
+
+    .btn-direct-reserve {
+      font-size: 3.5cqw; font-weight: 500;
+      color: #fff; background: var(--red);
+      border: none; border-radius: 1.8cqw;
+      padding: 3cqw; cursor: pointer;
+      letter-spacing: 0.04em;
+      box-shadow: 0 0.5cqw 2cqw rgba(192,57,43,0.35);
+      transition: all 0.2s ease;
+    }
+    .btn-direct-reserve:hover  { background: var(--red-dark); }
+    .btn-direct-reserve:active { transform: scale(0.99); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(2cqw); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+
+</head>
+<body>
+
+<div class="kiosk">
+
+  <!-- 상단 네비 -->
+  <div class="header">
+    <button class="btn-home" onclick="goHome()">홈</button>
+    <div class="tab-bar">
+      <button class="tab active">호텔 안내</button>
+    </div>
+  </div>
+
+  <div class="center-block">
+    <!-- 페이지 타이틀 바 -->
+    <div class="page-title-bar">
+      <div class="page-title-ko">예약자 정보 확인</div>
+      <div class="page-title-en">CHECK RESERVATION INFORMATION</div>
+    </div>
+
+    <div class="content-area">
+      <!-- 예약자 명 -->
+      <div class="input-card">
+        <span class="input-label">예약자 명</span>
+        <input class="input-field" id="guestName"
+               type="text" placeholder="홍길동" maxlength="20" />
+      </div>
+
+      <!-- 연락처 -->
+      <div class="input-card">
+        <span class="input-label">연락처</span>
+        <input class="input-field" id="guestPhone"
+               type="tel" placeholder="010-****-9287" maxlength="13"
+               oninput="formatPhone(this)" />
+      </div>
+
+      <!-- 예약자 생년월일 -->
+      <div class="input-card">
+        <span class="input-label">예약자 생년월일</span>
+        <input class="input-field" id="guestBirth"
+               type="text" placeholder="년도 – 월 - 일" maxlength="12"
+               oninput="formatBirth(this)" />
+      </div>
+    </div>
+  </div>
+
+  <!-- 하단 고정 -->
+  <div class="footer">
+    <div class="footer-btns">
+      <button class="btn-prev" onclick="goBack()">이전으로</button>
+      <button class="btn-direct-reserve" onclick="directReserve()">바로 예약</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  /************* ai 생성 코드임! 객실 클릭했을 때 상세 페이지로 가야하는데 선택됨으로 뜸 수정 */
+
+</script>
+<script src="../../static/js/customer/header.js"></script>
+</body>
+</html>
