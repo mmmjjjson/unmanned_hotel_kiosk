@@ -5,10 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hotel Kiosk</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="stylesheet" href="../../static/css/customer/kiosk.css"> <!-- 공통 css -->
-    <link rel="stylesheet" href="../../static/css/customer/2action_btns.css"> <!-- 메인 버튼 2개 css -->
-    <link rel="stylesheet" href="../../static/css/customer/header_main.css">
-    <link rel="stylesheet" href="../../static/css/customer/top_title.css">
+    <link rel="stylesheet" href="/static/css/customer/kiosk.css"> <!-- 공통 css -->
+    <link rel="stylesheet" href="/static/css/customer/2action_btns.css"> <!-- 메인 버튼 2개 css -->
+    <link rel="stylesheet" href="/static/css/customer/header_main.css">
+    <link rel="stylesheet" href="/static/css/customer/top_title.css">
+    <link rel="stylesheet" href="/static/css/customer/modal.css">
+
     <style>
         /* ── CENTER: 호텔명 + 버튼 + 설명 바 ── */
         .center-block {
@@ -147,8 +149,8 @@
     <div class="center-block">
         <!-- 페이지 타이틀 바 -->
         <div class="page-title-bar">
-            <div class="page-title-ko">숙박 연장</div>
-            <div class="page-title-en">EXTENDED-STAY</div>
+            <div class="page-title-ko">체크인</div>
+            <div class="page-title-en">CHECK-IN</div>
         </div>
 
         <div class="input-card">
@@ -158,14 +160,22 @@
             <button class="btn-search" onclick="searchReservation()">예약 조회</button>
         </div>
     </div>
-    
-    <div class="bottom-spacer"></div>
+
+    <div class="modal-overlay hidden" id="noReservationModal">
+        <div class="modal-box">
+            <span class="modal-msg">해당 정보로 조회된 예약이 없습니다.</span>
+            <div class="modal-btns" style="grid-template-columns: 1fr;">
+                <button class="btn-modal-yes" onclick="closeNoReservationModal()">확 인</button>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <script>
 
 </script>
-<script src="../../static/js/customer/header.js"></script>
-<script src="../../static/js/customer/2actionBtns.js"></script>
+<script src="/static/js/customer/header.js"></script>
+<script src="/static/js/customer/2actionBtns.js"></script>
 </body>
 </html>
