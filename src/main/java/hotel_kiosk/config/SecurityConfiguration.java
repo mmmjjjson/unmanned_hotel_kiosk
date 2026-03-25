@@ -5,6 +5,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -17,6 +18,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import javax.sql.DataSource;
 import java.io.IOException;
 import java.util.List;
 
@@ -29,10 +31,13 @@ import java.util.List;
  *   - BCrypt 비밀번호 인코더
  * ─────────────────────────────────────────────────────
  */
+@Log4j2
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
 public class SecurityConfiguration {
+    private final DataSource dataSource;
+
 
     /* 강제 SUPER_ADMIN 설정 (반드시 개발용으로만 사용하고 프로젝트 완성 시 삭제 할 것) */
     @Bean

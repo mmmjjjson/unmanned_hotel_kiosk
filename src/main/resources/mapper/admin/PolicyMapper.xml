@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hotel_kiosk.mapper.admin.PolicyMapper">
+
+    <insert id="insert">
+        INSERT INTO hotel_kiosk.pricing_policy (policy_name, repeat_type, repeat_value, start_date, end_date, discount_rate)
+        VALUES (#{policyName}, #{repeatType}, #{repeatValue}, #{startDate}, #{endDate}, #{discountRate})
+    </insert>
+</mapper>
