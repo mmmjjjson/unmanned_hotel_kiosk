@@ -14,6 +14,7 @@ class PolicyServiceImplTest {
     @Autowired
     PolicyService policyService;
 
+    /* 요금 정책 등록 */
     @Test
     void add() {
         PricingPolicyDTO pricingPolicyDTO = PricingPolicyDTO.builder()
@@ -28,23 +29,27 @@ class PolicyServiceImplTest {
         policyService.add(pricingPolicyDTO);
     }
 
+    /* 요금 정책 목록 */
     @Test
     void getAll() {
         policyService.getAll();
     }
 
+    /* 요금 정책 조회 */
     @Test
     void getOne() {
         Long policyId = 1L;
         policyService.getOne(policyId);
     }
 
+    /* 요금 정책 삭제 */
     @Test
     void removeOne() {
         Long policyId = 6L;
         policyService.removeOne(policyId);
     }
 
+    /* 요금 정책 수정 */
     @Test
     void modify() {
         PricingPolicyDTO pricingPolicyDTO = PricingPolicyDTO.builder()

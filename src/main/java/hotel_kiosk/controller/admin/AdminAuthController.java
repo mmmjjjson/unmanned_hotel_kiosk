@@ -70,7 +70,7 @@ public class AdminAuthController {
     ) {
         // 최고 관리자 연락처 (DB 또는 설정에서 가져오기)
         // String phone = adminAccountService.getSuperAdminPhone();
-        String phone = "010-****-****";                         // TODO: DB 연동 시 교체
+        String phone = "010-1234-5678"; // TODO: DB 연동 시 교체
         model.addAttribute("superAdminPhone", phone);
 
         if (error != null) {

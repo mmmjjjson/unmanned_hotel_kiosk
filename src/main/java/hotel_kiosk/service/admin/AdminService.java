@@ -1,0 +1,19 @@
+package hotel_kiosk.service.admin;
+
+import hotel_kiosk.dto.admin.AdminDTO;
+
+import java.util.List;
+
+public interface AdminService {
+    /* 관리자 계정 생성 */
+    void add(AdminDTO adminDTO);
+
+    /* 관리자 계정 목록 */
+    List<AdminDTO> getAll();
+
+    /* 관리자 계정 조회 */
+    AdminDTO getOne(String adminId);
+
+    /* 관리자 계정 수정 */
+    void modify(AdminDTO adminDTO);
+}
