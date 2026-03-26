@@ -1,0 +1,33 @@
+package hotel_kiosk.mapper.customer;
+
+import hotel_kiosk.domain.admin.RoomMaster;
+import hotel_kiosk.domain.customer.Members;
+import hotel_kiosk.domain.customer.Payments;
+import hotel_kiosk.domain.customer.Reservations;
+import org.apache.ibatis.annotations.Mapper;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.util.List;
+
+@Mapper
+public interface OnSiteReservationMapper {
+    /* 날짜, 인원 따른 예약 가능 객실 */
+    List<RoomMaster> selectAvailableRooms(@Param("checkinDate") LocalDate checkinDate,
+                                          @Param("checkoutDate") LocalDate checkoutDate,
+                                          @Param("regPeople") int regPeople);
+
+    /* 신규 회원 등록 */
+    void insertNewMember(Members members);
+
+    /* 예약 내역 등록 */
+    void insertReservations(Reservations reservations);
+
+    /* 결제 내역 등록 */
+    void insertPayments(Payments payments);
+
+    /* 예약 기간 객실 가격(payments > room_price) 조회 */
+    int selectRoomPrice(@Param("checkinDate") LocalDate checkinDate,
+                        @Param("roomNo") int roomNo);
+}
