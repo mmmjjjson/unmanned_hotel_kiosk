@@ -3,9 +3,58 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="hotel_kiosk.mapper.admin.PolicyMapper">
-
+    <!-- 요금 정책 -->
     <insert id="insert">
-        INSERT INTO hotel_kiosk.pricing_policy (policy_name, repeat_type, repeat_value, start_date, end_date, discount_rate)
+        INSERT INTO hotel_kiosk.pricing_policy (policy_name, repeat_type, repeat_value, start_date, end_date,
+                                                discount_rate)
         VALUES (#{policyName}, #{repeatType}, #{repeatValue}, #{startDate}, #{endDate}, #{discountRate})
     </insert>
+
+    <!-- 요금 정책 목록 -->
+    <select id="selectAll" resultType="hotel_kiosk.domain.admin.PricingPolicy">
+        SELECT *
+        FROM hotel_kiosk.pricing_policy
+        ORDER BY policy_id DESC
+    </select>
+
+    <!-- 요금 정책 조회 -->
+    <select id="selectOne" resultType="hotel_kiosk.domain.admin.PricingPolicy">
+        SELECT *
+        FROM hotel_kiosk.pricing_policy
+        WHERE policy_id = #{policyId}
+    </select>
+
+    <!-- 요금 정책 삭제 -->
+    <delete id="deleteOne">
+        DELETE
+        FROM hotel_kiosk.pricing_policy
+        WHERE policy_id = #{policyId}
+    </delete>
+
+    <!-- 요금 정책 수정 -->
+    <!-- 동적 SQL문으로 작성. test는 MariaDB 문법 상 고정 속성 이름 -->
+    <update id="update">
+        UPDATE hotel_kiosk.pricing_policy
+        <set>
+            <if test="policyName != null">
+                policy_name = #{policyName},
+            </if>
+            <if test="repeatType != null">
+                repeat_type = #{repeatType},
+            </if>
+            <if test="repeatValue != null">
+                repeat_value = #{repeatValue},
+            </if>
+            <if test="startDate != null">
+                start_date = #{startDate},
+            </if>
+            <if test="endDate != null">
+                end_date = #{endDate},
+            </if>
+            <if test="discountRate != null">
+                discount_rate = #{discountRate},
+            </if>
+        </set>
+        WHERE policy_id = #{policyId}
+    </update>
 </mapper>

@@ -43,7 +43,7 @@ public class SecurityConfiguration {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
-        // 🔥 여기서 필터 추가
+        // 필터 추가
         http.addFilterBefore(new DevAuthFilter(),
                 org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class);
 
@@ -51,7 +51,7 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(auth -> auth
                         .anyRequest().authenticated()
                 )
-//                .csrf(csrf -> csrf.disable());
+//                .csrf(csrf -> csrf.disable())
                 .formLogin(form -> form.disable());
 
         return http.build();
