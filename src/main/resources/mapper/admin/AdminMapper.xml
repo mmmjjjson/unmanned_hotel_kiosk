@@ -27,7 +27,7 @@
         SELECT m.member_name, m.member_phone, r.reservation_id
         FROM hotel_kiosk.members m JOIN hotel_kiosk.reservations r
         ON m.member_no = r.member_no
-        WHERE m.member_name = #{name}
+        WHERE m.member_name = #{memberName}
     </select>
 
     <!-- 고객 조회 (연락처) -->
@@ -35,7 +35,7 @@
         SELECT m.member_name, m.member_phone, r.reservation_id
         FROM hotel_kiosk.members m JOIN hotel_kiosk.reservations r
         ON m.member_no = r.member_no
-        WHERE m.member_phone = #{phone}
+        WHERE m.member_phone = #{memberPhone}
     </select>
 
     <!-- 고객 조회 (예약 번호) -->
@@ -43,7 +43,7 @@
         SELECT m.member_name, m.member_phone, r.reservation_id
         FROM hotel_kiosk.members m JOIN hotel_kiosk.reservations r
         ON m.member_no = r.member_no
-        WHERE r.reservation_id = #{id}
+        WHERE r.reservation_id = #{reservationId}
     </select>
 
     <!-- 객실 등록 -->
@@ -140,4 +140,86 @@
         WHEN min_stock > stock_count THEN 'Shortage'        -- 부족
         END;
     </update>
+
+    <!-- 재고 삭제 -->
+    <delete id="deleteStock">
+        DELETE FROM hotel_kiosk.stocks
+        WHERE stock_id = #{stockId}
+    </delete>
+
+    <!-- 예약 목록 -->
+    <select id="findAllReservation">
+        SELECT *
+        FROM hotel_kiosk.reservations r JOIN hotel_kiosk.members m
+        ON r.member_no = m.member_no
+        ORDER BY r.reservation_id DESC
+    </select>
+
+    <!-- 예약 조회 -->
+    <select id="findReservationByCheckin">
+        SELECT *
+        FROM hotel_kiosk.reservations r JOIN hotel_kiosk.members m
+        ON r.member_no = m.member_no
+        WHERE r.checkin_date = #{checkinDate}
+    </select>
+    <select id="findReservationByStatus">
+        SELECT *
+        FROM hotel_kiosk.reservations r JOIN hotel_kiosk.members m
+        ON r.member_no = m.member_no
+        WHERE r.status = #{status}
+    </select>
+    <select id="findReservationByNum">
+        SELECT *
+        FROM hotel_kiosk.reservations r JOIN hotel_kiosk.members m
+        ON r.member_no = m.member_no
+        WHERE r.reservation_id = #{reservationId}
+    </select>
+    <select id="findReservationByName">
+        SELECT *
+        FROM hotel_kiosk.reservations r JOIN hotel_kiosk.members m
+        ON r.member_no = m.member_no
+        WHERE m.member_name = #{memberName}
+    </select>
+
+    <!-- 예약 수정 -->
+    <update id="updateReservation">
+        UPDATE hotel_kiosk.reservations
+        SET status = #{status}, checkin_date = #{checkinDate}, checkout_date = #{checkoutDate}, room_no = #{roomNo}
+        WHERE reservation_id = #{reservationId}
+    </update>
+
+    <!-- 현재 객실 수 -->
+    <select id="countroom">
+        SELECT count(*)
+        FROM hotel_kiosk.room_master
+        WHERE room_status = 'active'
+    </select>
+
+    <!-- 현재 입실 수 -->
+    <select id="countCheckin">
+        SELECT count(*)
+        FROM hotel_kiosk.room_status
+        WHERE current_status = 'Occupied'
+    </select>
+
+    <!-- 오늘 체크인 수 -->
+    <select id="countCheckinToday">
+        SELECT count(*)
+        FROM hotel_kiosk.reservations
+        WHERE check_in_at = DATE(NOW())
+    </select>
+    <!-- 오늘 체크인 예정 수 -->
+    <select id="countReservationsToday">
+        SELECT count(*)
+        FROM hotel_kiosk.reservations
+        WHERE checkin_date = DATE(NOW())
+          AND check_in_at IS NULL
+    </select>
+
+    <!-- 재고 경고 수 -->
+    <select id="countStockWarning">
+        SELECT count(*)
+        FROM hotel_kiosk.stocks
+        WHERE stock_status = 'Shortage' OR stock_status = 'Warning'
+    </select>
 </mapper>

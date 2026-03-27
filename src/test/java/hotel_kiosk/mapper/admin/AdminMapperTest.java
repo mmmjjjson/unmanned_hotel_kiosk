@@ -3,11 +3,13 @@ package hotel_kiosk.mapper.admin;
 import hotel_kiosk.domain.admin.RoomMaster;
 import hotel_kiosk.domain.admin.Stocks;
 import hotel_kiosk.domain.customer.Members;
+import hotel_kiosk.domain.customer.Reservations;
 import lombok.extern.log4j.Log4j2;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Log4j2
@@ -31,7 +33,7 @@ class AdminMapperTest {
 
     @Test
     void selectByName() {
-        String name = "";
+        String name = "테스트";
         List<Members> membersList = adminMapper.findCustomerByName(name);
         for (Members members : membersList) {
             log.info(members);
@@ -40,7 +42,7 @@ class AdminMapperTest {
 
     @Test
     void selectByPhone() {
-        String phone = "";
+        String phone = "01011111111";
         List<Members> membersList = adminMapper.findCustomerByPhone(phone);
         for (Members members : membersList) {
             log.info(members);
@@ -149,13 +151,15 @@ class AdminMapperTest {
 
     @Test
     void updateStockUp() {
-        adminMapper.updateStockUp(1);
+        int stockId = 1;
+        adminMapper.updateStockUp(stockId);
         adminMapper.updateStockStatus();
     }
 
     @Test
     void updateStockDown() {
-        adminMapper.updateStockDown(1);
+        int stockId = 1;
+        adminMapper.updateStockDown(stockId);
         adminMapper.updateStockStatus();
     }
 
@@ -165,5 +169,69 @@ class AdminMapperTest {
         for (Stocks stocks : stocksList) {
             log.info(stocks);
         }
+    }
+
+    @Test
+    void deleteStock() {
+        int stockId = 1;
+        adminMapper.deleteStock(stockId);
+    }
+
+    @Test
+    void findAllReservation() {
+        List<Reservations> reservationsList = adminMapper.findAllReservation();
+        for (Reservations reservations : reservationsList) {
+            log.info(reservations);
+        }
+    }
+
+    @Test
+    void findReservationByCheckin() {
+        String checkin = "2026-03-28";
+        List<Reservations> reservationsList = adminMapper.findReservationByCheckin(checkin);
+        for (Reservations reservations : reservationsList) {
+            log.info(reservations);
+        }
+
+    }
+
+    @Test
+    void findReservationByStatus() {
+        String status = "Reserved";
+        List<Reservations> reservationsList = adminMapper.findReservationByStatus(status);
+        for (Reservations reservations : reservationsList) {
+            log.info(reservations);
+        }
+    }
+
+    @Test
+    void findReservationByNum() {
+        int reservationId = 40;
+        List<Reservations> reservationsList = adminMapper.findReservationByNum(reservationId);
+        for (Reservations reservations : reservationsList) {
+            log.info(reservations);
+        }
+
+    }
+
+    @Test
+    void findReservationByName() {
+        String name = "테스트";
+        List<Reservations> reservationsList = adminMapper.findReservationByName(name);
+        for (Reservations reservations : reservationsList) {
+            log.info(reservations);
+        }
+    }
+
+    @Test
+    void updateReservation() {
+        Reservations reservations = Reservations.builder()
+                .reservationId(40L)
+                .status("Reserved")
+                .checkinDate(LocalDate.of(2026, 3, 31))
+                .checkoutDate(LocalDate.of(2026, 4, 30))
+                .roomNo(1000)
+                .build();
+        adminMapper.updateReservation(reservations);
     }
 }

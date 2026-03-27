@@ -1,13 +1,11 @@
 package hotel_kiosk.domain.customer;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.time.LocalDate;
 
 @Getter
+@ToString
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
