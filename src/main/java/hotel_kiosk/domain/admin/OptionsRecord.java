@@ -1,7 +1,14 @@
 package hotel_kiosk.domain.admin;
 
+import lombok.*;
+
+@Getter
+@ToString
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class OptionsRecord {
-    private Long option_record_id; // '예약별 옵션 기록 ID'
+    private Long optionRecordId; // '예약별 옵션 기록 ID'
     private Integer quantity; // '옵션 수량'
-    private Integer option_charge; // '옵션 총 부과 금액'
+    private Integer optionCharge; // '옵션 총 부과 금액'
 }
