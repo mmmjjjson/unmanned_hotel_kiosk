@@ -13,7 +13,8 @@ import java.util.List;
 
 @Mapper
 public interface OnSiteReservationMapper {
-    /* 날짜, 인원 따른 예약 가능 객실 */
+    /* 날짜 따른 예약 가능 객실 */
+    /* ****주의!! 인원 조건은 자바스크립트에서 최종 체크 */
     List<RoomMaster> selectAvailableRooms(@Param("checkinDate") LocalDate checkinDate,
                                           @Param("checkoutDate") LocalDate checkoutDate,
                                           @Param("regPeople") int regPeople);

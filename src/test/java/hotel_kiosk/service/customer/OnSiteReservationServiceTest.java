@@ -34,23 +34,23 @@ class OnSiteReservationServiceTest {
 
     @Test
     public void testProcessOnSiteReservation() {
-//        Members members = Members.builder()
-//                .memberName("tester")
-//                .memberPhone("01040395858")
-//                .memberBirth(LocalDate.of(1999, 5, 29)).build();
-//
-//        Reservations reservations = Reservations.builder()
-//                .roomNo(1205).status("Reserved")
-//                .checkinDate(LocalDate.of(2026, 3, 31))
-//                .checkoutDate(LocalDate.of(2026, 4, 3))
-//                .regPeople(2).addOption(0).parkingNum("4505")
-//                .payStatus("Success").smsStatus("Success").build();
-//
-//        Payments payments = Payments.builder()
-//                .payMethod("Card").approvalNo("j311949105")
-//                .pointAmount(0).optionCharge(0)
-//                .smsStatus("Success").payStatus("Success").build();
-//
-//        onSiteReservationService.processOnSiteReservation(members, reservations, payments);
+        Members members = Members.builder()
+                .memberName("tester")
+                .memberPhone("01040395858")
+                .memberBirth(LocalDate.of(1999, 5, 29)).build();
+
+        Reservations reservations = Reservations.builder()
+                .roomNo(1205).status("Reserved")
+                .checkinDate(LocalDate.of(2026, 3, 31))
+                .checkoutDate(LocalDate.of(2026, 4, 3))
+                .regPeople(2).addOption(0).parkingNum("4505")
+                .payStatus("Success").smsStatus("Success").build();
+
+        Payments payments = Payments.builder()
+                .payMethod("Card").approvalNo("j311949105")
+                .pointAmount(0).optionCharge(0)
+                .smsStatus("Success").payStatus("Success").build();
+
+        onSiteReservationService.processOnSiteReservation(members, reservations, payments);
     }
 }

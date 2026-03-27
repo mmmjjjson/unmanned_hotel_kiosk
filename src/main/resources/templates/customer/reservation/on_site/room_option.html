@@ -5,11 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hotel Kiosk - 호텔 안내</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Noto+Serif+KR:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/css/customer/kiosk.css"> <!-- 공통 css -->
-  <link rel="stylesheet" href="/static/css/customer/header_main.css"> <!-- 메인 헤더 css -->
-  <link rel="stylesheet" href="/static/css/customer/top_title.css"> <!-- 최상단 타이틀 css -->
+  <link rel="stylesheet" th:href="@{/css/customer/kiosk.css}"> <!-- 공통 css -->
+  <link rel="stylesheet" th:href="@{/css/customer/header_main.css}"> <!-- 메인 헤더 css -->
+  <link rel="stylesheet" th:href="@{/css/customer/top_title.css}"> <!-- 최상단 타이틀 css -->
 
   <style>
     .kiosk { display: grid; grid-template-rows: auto auto 1fr auto; }
@@ -236,10 +234,18 @@
 
   <!-- 상단 네비 -->
   <div class="header">
-    <button class="btn-home" onclick="goHome()">홈</button>
-    <div class="tab-bar">
-      <button class="tab active">호텔 안내</button>
+    <div class="header-left">
+      <button class="btn-home" onclick="goHome()">홈</button>
+      <div class="tab-bar">
+        <button class="tab active">호텔 안내</button>
+      </div>
     </div>
+
+    <button class="btn-back" onclick="goBack()">
+      <svg class="back-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M15 19l-7-7 7-7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
   </div>
 
   <!-- 페이지 타이틀 바 -->
@@ -351,6 +357,6 @@
 
   renderOptions();
 </script>
-<script src="/static/js/customer/header.js"></script>
+<script th:src="@{/js/customer/header.js}"></script>
 </body>
 </html>
