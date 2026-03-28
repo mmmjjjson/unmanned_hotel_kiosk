@@ -1,7 +1,5 @@
 package hotel_kiosk.config;
 
-import hotel_kiosk.domain.admin.Admin;
-import hotel_kiosk.mapper.admin.AuthMapper;
 import hotel_kiosk.service.admin.AdminDetailsService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
@@ -13,8 +11,6 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-
-import java.time.LocalDateTime;
 
 /**
  * SecurityConfiguration
@@ -31,9 +27,16 @@ import java.time.LocalDateTime;
 @RequiredArgsConstructor
 public class SecurityConfiguration {
     private final AdminDetailsService adminDetailsService;
-    private final AuthMapper authMapper;
 
-    /* 프로젝트 완성 후 주석 해제 */
+    /** 로그인 실패 횟수 세션 키 */
+    private static final String SESSION_FAIL_COUNT = "loginFailCount";
+
+    /** 계정 잠금 세션 키 */
+    private static final String SESSION_LOCKED = "accountLocked";
+
+    /** 계정 잠금 임계값 */
+    private static final int MAX_FAIL_COUNT = 5;
+
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
@@ -77,8 +80,8 @@ public class SecurityConfiguration {
                             HttpSession session = request.getSession();
 
                             // 로그인 성공 -> 로그인 실패 횟수 초기화
-                            session.setAttribute("loginFailCount", 0);
-                            session.setAttribute("loginLocked", false);
+                            session.setAttribute(SESSION_FAIL_COUNT, 0);
+                            session.setAttribute(SESSION_LOCKED, false);
 
                             response.sendRedirect("/admin/dashboard");
                         })
@@ -87,14 +90,14 @@ public class SecurityConfiguration {
                         .failureHandler((request, response, exception) -> {
                             HttpSession session = request.getSession();
 
-                            Integer failCount = (Integer) session.getAttribute("loginFailCount");
-                            failCount = (failCount == null ? 1 : failCount + 1);
+                            Integer failCount = (Integer) session.getAttribute(SESSION_FAIL_COUNT);
+                            failCount = (failCount == null) ? 1 : failCount + 1;
 
-                            session.setAttribute("loginFailCount", failCount);
+                            session.setAttribute(SESSION_FAIL_COUNT, failCount);
 
                             // 5회 이상 실패 시 계정 잠금
-                            if (failCount >= 5) {
-                                session.setAttribute("loginLocked", true);
+                            if (failCount >= MAX_FAIL_COUNT) {
+                                session.setAttribute(SESSION_LOCKED, true);
                                 response.sendRedirect("/admin/login?error=locked");
                             } else {
                                 response.sendRedirect("/admin/login?error=fail");

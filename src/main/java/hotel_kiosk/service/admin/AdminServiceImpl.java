@@ -2,7 +2,7 @@ package hotel_kiosk.service.admin;
 
 import hotel_kiosk.domain.admin.Admin;
 import hotel_kiosk.dto.admin.AdminDTO;
-import hotel_kiosk.mapper.admin.AuthMapper;
+import hotel_kiosk.mapper.admin.AdminMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.modelmapper.ModelMapper;
@@ -15,7 +15,7 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class AdminServiceImpl implements AdminService {
-    private final AuthMapper authMapper;
+    private final AdminMapper adminMapper;
     private final ModelMapper modelMapper;
 
     /* 관리자 계정 생성 */
@@ -27,13 +27,13 @@ public class AdminServiceImpl implements AdminService {
         Admin admin = modelMapper.map(adminDTO, Admin.class);
         log.info("Admin : {}", admin);
 
-        authMapper.insert(admin);
+        adminMapper.insert(admin);
     }
 
     /* 관리자 계정 목록 */
     @Override
     public List<AdminDTO> getAll() {
-        List<Admin> admins = authMapper.selectAll();
+        List<Admin> admins = adminMapper.selectAll();
         List<AdminDTO> adminDTOList = new ArrayList<>();
 
         for (Admin admin : admins) {
@@ -51,7 +51,7 @@ public class AdminServiceImpl implements AdminService {
     /* 관리자 계정 조회 */
     @Override
     public AdminDTO getOne(String adminId) {
-        Admin admin = authMapper.selectOne(adminId);
+        Admin admin = adminMapper.selectOne(adminId);
 
         AdminDTO adminDTO = modelMapper.map(admin, AdminDTO.class);
 
@@ -71,6 +71,6 @@ public class AdminServiceImpl implements AdminService {
         Admin admin = modelMapper.map(adminDTO, Admin.class);
         log.info("Admin : {}", admin);
 
-        authMapper.update(admin);
+        adminMapper.update(admin);
     }
 }
