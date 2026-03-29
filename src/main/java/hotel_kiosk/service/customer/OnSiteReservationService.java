@@ -1,5 +1,6 @@
 package hotel_kiosk.service.customer;
 
+import hotel_kiosk.domain.admin.OptionsMaster;
 import hotel_kiosk.domain.admin.RoomMaster;
 import hotel_kiosk.domain.customer.Members;
 import hotel_kiosk.domain.customer.Payments;
@@ -23,6 +24,11 @@ public class OnSiteReservationService {
     /* 날짜, 인원 따른 예약 가능 객실 */
     public List<RoomMaster> getAvailableRooms(LocalDate checkinDate, LocalDate checkoutDate, int regPeople) {
         return onSiteReservationMapper.selectAvailableRooms(checkinDate, checkoutDate, regPeople);
+    }
+
+    /* 옵션 조회 (객실 옵션 설정 페이지에 필요) */
+    public List<OptionsMaster> getAllOptions() {
+        return onSiteReservationMapper.selectAllOptions();
     }
 
     /******* 주의!!! 결제가 완료된 후에 실행되어야 함 *******/

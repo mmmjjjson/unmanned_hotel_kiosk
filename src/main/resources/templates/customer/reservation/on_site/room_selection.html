@@ -9,6 +9,7 @@
     <link rel="stylesheet" th:href="@{/css/customer/header_main.css}"> <!-- 메인 헤더 css -->
     <link rel="stylesheet" th:href="@{/css/customer/top_title.css}"> <!-- 최상단 타이틀 css -->
     <link rel="stylesheet" th:href="@{/css/customer/flatpickrCalendar.css}"> <!-- 달력 css -->
+    <link rel="stylesheet" th:href="@{/css/customer/modal.css}">
 
     <!-- flatpickr 라이브러리 -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
@@ -346,19 +347,32 @@
     <!-- 하단 CTA -->
     <div class="footer-cta" onclick="goReserve()">
     <span class="footer-cta-text">
-      바로 예약하기 (<span class="footer-cta-count" id="selectedCount">0</span>개 객실 추가)
+      바로 예약하기 (<span class="footer-cta-count" id="selectedCount"></span>개 객실 추가)
     </span>
     </div>
 
+    <!-- 바로 예약하기 버튼 예외처리용 모달 -->
+    <div class="modal-overlay hidden" id="noRoomsModal">
+        <div class="modal-box">
+            <span class="modal-msg" style="white-space: pre-line;"></span>
+            <div class="modal-btns" style="grid-template-columns: 1fr;">
+                <button class="btn-modal-yes" onclick="closeModal()">확 인</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script th:src="@{/js/customer/header.js}"></script>
 <script th:src="@{/js/customer/flatpickrCalendar.js}"></script>
+<script th:src="@{/js/customer/modal.js}"></script>
+
 <script>
     /* Session에서 값 꺼내기 */
     let rooms = JSON.parse(sessionStorage.getItem('rooms'))
     const checkinDate = sessionStorage.getItem('checkinDate')
     const checkoutDate = sessionStorage.getItem('checkoutDate')
+    const regPeople = sessionStorage.getItem('regPeople')
+    // console.log(regPeople)
 
     /* 날짜 바 변경 */
     document.getElementById('checkinDisplay').textContent = checkinDate;
@@ -379,13 +393,12 @@
         }
     }
 
-    // /* 서버 데이터 -> 화면 출력용 변환 */
-    // const allRooms = rooms.map(r => ({
-    //   id: r.roomNo,
-    //   name: r.roomName,
-    //   view: r.roomView,
-    //   price: r.basePrice
-    // }))
+    /* 고객이 선택한 객실 저장용 */
+    let selectedRooms = JSON.parse(sessionStorage.getItem('selectedRooms') || '[]')
+    let selectedRoomNos = [];
+    for (let i = 0; i < selectedRooms.length; i++) {
+        selectedRoomNos.push(selectedRooms[i].room.roomNo)
+    }
 
     /* 객실 목록 출력 */
     function renderRooms() {
@@ -394,6 +407,9 @@
 
         for (let i = 0; i < rooms.length; i++) {
             const r = rooms[i]
+            const isSelected = selectedRoomNos.indexOf(r.roomNo) !== -1
+            const btnStyle = isSelected ? 'background: var(--green);' : '';
+            const btnText = isSelected ? '✓ 선택 취소' : '예약하기';
             html += `
             <div class="room-card">
                 <div class="room-photo">
@@ -405,8 +421,8 @@
                     <div class="room-price">
                         ${r.basePrice.toLocaleString()}원<span>/ 박</span>
                     </div>
-                    <button class="btn-reserve" onclick="selectRoom(${r.roomNo})">
-                        예약하기
+                    <button class="btn-reserve" style="${btnStyle}" onclick="selectRoom(${r.roomNo})">
+                        ${btnText}
                     </button>
                 </div>
             </div>
@@ -417,22 +433,59 @@
 
     /* 객실 옵션 추가 페이지 이동 */
     function selectRoom(roomNo) {
-        console.log('선택 객실 번호 : ', roomNo)
+        // console.log('선택 객실 번호 : ', roomNo)
+
+        // 이미 선택된 객실(btnText = '✓ 선택 취소')일 경우 객실 추가 취소 처리
+        const index = selectedRoomNos.indexOf(roomNo)
+        if (index !== -1) {
+            selectedRoomNos.splice(index, 1) // 해당 위치 인덱스의 방 삭제
+            selectedRooms.splice(index, 1)
+            sessionStorage.setItem('selectedRooms', JSON.stringify(selectedRooms)) // 세션 스토리지 업데이트
+            document.getElementById('selectedCount').textContent = selectedRooms.length;
+            renderRooms()
+            console.log(selectedRooms)
+            return
+        }
+
+        var selectedRoom = null;
+        for (var i = 0; i < rooms.length; i++) {
+            if (rooms[i].roomNo === roomNo) {
+                selectedRoom = rooms[i]
+                break;
+            }
+        }
+        sessionStorage.setItem('selectedRoom', JSON.stringify(selectedRoom))
+        console.log('선택 객실 정보: ', selectedRoom)
+
         window.location.href = '/onsite/option'
     }
 
     renderRooms();
+    console.log('선택 객실 목록: ', selectedRooms)
+    document.getElementById('selectedCount').textContent = selectedRooms.length;
 
+    /* 객실 예약 진행 버튼 */
+    function goReserve() {
+        let maxPeople = 0
+        for (let i = 0; i < selectedRooms.length; i++) {
+            maxPeople += selectedRooms[i].room.maxPeople
+        }
+        // console.log(maxPeople)
+
+        if (selectedRooms.length === 0) {
+            openModal()
+            document.querySelector('.modal-msg').textContent = '선택된 객실이 없습니다.\n객실을 선택해 주세요.'
+            return
+        } else if (regPeople > maxPeople) {
+            openModal()
+            document.querySelector('.modal-msg').textContent = '예약 인원이 객실 최대 인원 수보다 많습니다.\n추가 객실을 선택해 주세요.'
+            return
+        }
+        // window.location.href = '/onsite/checking'
+
+    }
     /************* ai 생성 코드임! 객실 클릭했을 때 상세 페이지로 가야하는데 선택됨으로 뜸 수정 */
-    // /* ── 샘플 데이터 ── */
-    // const allRooms = [
-    //   { id:1, name:'디럭스 룸',    view:'시티',   info:'★ 4.8 · 최대 2인 · 킹베드',    price:120000 },
-    //   { id:2, name:'슈페리어 룸',  view:'마운틴', info:'★ 4.5 · 최대 2인 · 트윈베드',  price:95000  },
-    //   { id:3, name:'프리미엄 스위트', view:'오션', info:'★ 4.9 · 최대 4인 · 킹베드',   price:250000 },
-    //   { id:4, name:'레이크 뷰 룸', view:'레이크', info:'★ 4.7 · 최대 2인 · 킹베드',    price:135000 },
-    //   { id:5, name:'시티 뷰 트윈', view:'시티',   info:'★ 4.3 · 최대 3인 · 트윈베드',  price:88000  },
-    //   { id:6, name:'오션 스위트',  view:'오션',   info:'★ 5.0 · 최대 2인 · 킹베드',    price:320000 },
-    // ];
+
     //
     // let selected = new Set();
     // let currentFilter = '전체';
@@ -448,49 +501,8 @@
     //   return list;
     // }
     //
-    // function renderRooms() {
-    //   const grid = document.getElementById('roomsGrid');
-    //   const rooms = getFiltered();
-    //
-    //   grid.innerHTML = rooms.map(r => `
-    //     <div class="room-card">
-    //       <div class="room-photo">
-    //         <span class="room-photo-placeholder">객실 사진</span>
-    //         <span class="room-view-badge">${r.view}</span>
-    //       </div>
-    //       <div class="room-body">
-    //         <div class="room-name">${r.name} (${r.view})</div>
-    //         <div class="room-info">${r.info}</div>
-    //         <div class="room-price">
-    //           ${r.price.toLocaleString()}원<span>/ 박</span>
-    //         </div>
-    //         <button class="btn-reserve" id="btn-${r.id}" onclick="toggleReserve(${r.id})">
-    //           ${selected.has(r.id) ? '✓ 선택됨' : '예약하기'}
-    //         </button>
-    //       </div>
-    //     </div>
-    //   `).join('');
-    //
-    //   /* 선택된 버튼 스타일 복원 */
-    //   selected.forEach(id => {
-    //     const btn = document.getElementById(`btn-${id}`);
-    //     if (btn) { btn.style.background = 'var(--green)'; }
-    //   });
-    // }
-    //
-    // function toggleReserve(id) {
-    //   const btn = document.getElementById(`btn-${id}`);
-    //   if (selected.has(id)) {
-    //     selected.delete(id);
-    //     btn.textContent = '예약하기';
-    //     btn.style.background = '';
-    //   } else {
-    //     selected.add(id);
-    //     btn.textContent = '✓ 선택됨';
-    //     btn.style.background = 'var(--green)';
-    //   }
-    //   document.getElementById('selectedCount').textContent = selected.size;
-    // }
+
+
     //
     // function filterRooms(el, view) {
     //   document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));

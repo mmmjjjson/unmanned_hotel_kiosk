@@ -1,5 +1,8 @@
 package hotel_kiosk.controller.customer;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import hotel_kiosk.domain.admin.OptionsMaster;
 import hotel_kiosk.domain.admin.RoomMaster;
 import hotel_kiosk.domain.customer.Members;
 import hotel_kiosk.domain.customer.Payments;
@@ -60,8 +63,14 @@ public class OnSiteReservationController {
     }
 
     @GetMapping("/option")
-    public String optionSelection() {
+    public String optionSelection(Model model) throws Exception {
         return "customer/reservation/on_site/room_option";
+    }
+
+    @GetMapping("/api/options")
+    @ResponseBody
+    public List<OptionsMaster> getOptions() {
+        return onSiteReservationService.getAllOptions();
     }
 
     @PostMapping("/process")

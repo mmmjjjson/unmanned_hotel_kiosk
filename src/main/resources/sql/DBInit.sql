@@ -75,7 +75,7 @@ CREATE TABLE option_master
     option_id       BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '옵션 ID',
     option_name     VARCHAR(50)                            NOT NULL COMMENT '옵션명',
     option_category ENUM ('Meal', 'Leisure', 'Consumable') NOT NULL COMMENT '옵션 종류',
-    option_target   ENUM ('Adult', 'Child')                NOT NULL COMMENT '옵션 적용 대상',
+    option_target   ENUM ('Adult', 'Child', 'Common')                NOT NULL COMMENT '옵션 적용 대상',
     option_price    INT                                    NOT NULL COMMENT '옵션별 요금'
 );
 

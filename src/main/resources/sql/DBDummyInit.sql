@@ -21,3 +21,22 @@ VALUES (1101, '스탠다드 시티', 'Standard', 'City', 11, 150000, 2, '더블 
        (1304, '스위트 더블 오션', 'Suite', 'Ocean', 13, 330000, 4, '킹 2', 55.0, 4.8, 'active'),
        (1401, '로얄 스위트 오션', 'Suite', 'Ocean', 14, 450000, 5, '킹 2', 65.0, 5.0, 'active');
 
+
+-- 옵션 정보 --
+INSERT INTO option_master (option_name, option_category, option_target, option_price) VALUES
+-- 조식 관련
+('조식(성인)', 'Meal', 'Adult', 30000),
+('조식(소인)', 'Meal', 'Child', 18000),
+
+-- 석식 관련
+('석식(성인)', 'Meal', 'Adult', 50000),
+('석식(소인)', 'Meal', 'Child', 30000),
+
+-- 수영장 관련
+('수영장(성인)', 'Leisure', 'Adult', 40000),
+('수영장(소인)', 'Leisure', 'Child', 20000),
+
+-- 헬스장 및 기타 서비스
+('헬스장 일일 입장권', 'Leisure', 'Adult', 10000),
+('침구류 추가', 'Consumable', 'Common', 33000),
+('어메니티 추가', 'Consumable', 'Common', 5000);

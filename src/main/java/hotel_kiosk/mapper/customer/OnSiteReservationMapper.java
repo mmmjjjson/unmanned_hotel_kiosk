@@ -1,5 +1,6 @@
 package hotel_kiosk.mapper.customer;
 
+import hotel_kiosk.domain.admin.OptionsMaster;
 import hotel_kiosk.domain.admin.RoomMaster;
 import hotel_kiosk.domain.customer.Members;
 import hotel_kiosk.domain.customer.Payments;
@@ -18,6 +19,9 @@ public interface OnSiteReservationMapper {
     List<RoomMaster> selectAvailableRooms(@Param("checkinDate") LocalDate checkinDate,
                                           @Param("checkoutDate") LocalDate checkoutDate,
                                           @Param("regPeople") int regPeople);
+
+    /* 옵션 목록 조회 */
+    List<OptionsMaster> selectAllOptions();
 
     /* 신규 회원 등록 */
     void insertNewMember(Members members);

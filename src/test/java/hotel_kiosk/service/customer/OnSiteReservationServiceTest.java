@@ -1,5 +1,6 @@
 package hotel_kiosk.service.customer;
 
+import hotel_kiosk.domain.admin.OptionsMaster;
 import hotel_kiosk.domain.admin.RoomMaster;
 import hotel_kiosk.domain.customer.Members;
 import hotel_kiosk.domain.customer.Payments;
@@ -29,6 +30,14 @@ class OnSiteReservationServiceTest {
         List<RoomMaster> result = onSiteReservationService.getAvailableRooms(checkinDate, checkoutDate, regPeople);
         for (RoomMaster room : result) {
             log.info("room : {}", room);
+        }
+    }
+
+    @Test
+    public void testGetAllOptions() {
+        List<OptionsMaster> result = onSiteReservationService.getAllOptions();
+        for (OptionsMaster option : result) {
+            log.info(option);
         }
     }
 

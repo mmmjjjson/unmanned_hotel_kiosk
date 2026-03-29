@@ -18,6 +18,11 @@
         ]]>
     </select>
 
+    <!-- 옵션 목록 조회 -->
+    <select id="selectAllOptions" resultType="hotel_kiosk.domain.admin.OptionsMaster">
+        SELECT * FROM option_master;
+    </select>
+
     <!-- 신규 회원 등록 -->
     <insert id="insertNewMember" useGeneratedKeys="true" keyProperty="memberNo">
         INSERT INTO members (member_name, member_phone, member_birth, reg_date, reservation_count, member_point)
