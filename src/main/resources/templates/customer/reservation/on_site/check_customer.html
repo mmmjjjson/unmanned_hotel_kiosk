@@ -5,12 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hotel Kiosk - 호텔 안내</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Noto+Serif+KR:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/css/customer/kiosk.css"> <!-- 공통 css -->
-  <link rel="stylesheet" href="/static/css/customer/header_main.css"> <!-- 메인 헤더 css -->
-  <link rel="stylesheet" href="/static/css/customer/top_title.css"> <!-- 최상단 타이틀 css -->
+  <link rel="stylesheet" th:href="@{/css/customer/kiosk.css}"> <!-- 공통 css -->
+  <link rel="stylesheet" th:href="@{/css/customer/header_main.css}"> <!-- 메인 헤더 css -->
+  <link rel="stylesheet" th:href="@{/css/customer/top_title.css}"> <!-- 최상단 타이틀 css -->
+  <link rel="stylesheet" th:href="@{/css/customer/flatpickrCalendar.css}">
+  <link rel="stylesheet" th:href="@{/css/customer/modal.css}">
 
+  <!-- flatpickr 라이브러리 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
   <style>
     .kiosk { display: grid; grid-template-rows: auto 1fr auto; }
 
@@ -73,6 +77,23 @@
       background: var(--surface);
     }
 
+    .phone-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 1cqw;
+    }
+
+    .phone-prefix, .phone-dash {
+      font-size: 3cqw;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .phone-middle, .phone-last {
+      flex: 1;
+      text-align: center;
+    }
+
     /* ── 하단 고정 ── */
     .footer {
       background: var(--surface);
@@ -132,8 +153,8 @@
     </div>
 
     <button class="btn-back" onclick="goBack()">
-      <svg class="back-icon" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M15 19l-7-7 7-7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <svg class="back-icon" viewBox="0 0 24 24">
+        <path d="M11.67 3.87L9.9 2.1 0 12l9.9 9.9 1.77-1.77L3.54 12z" />
       </svg>
     </button>
   </div>
@@ -153,20 +174,26 @@
                type="text" placeholder="홍길동" maxlength="20" />
       </div>
 
-      <!-- 연락처 -->
+      <!-- 예약자 연락처 -->
       <div class="input-card">
         <span class="input-label">연락처</span>
-        <input class="input-field" id="guestPhone"
-               type="tel" placeholder="010-****-9287" maxlength="13"
-               oninput="formatPhone(this)" />
+        <div class="phone-input-wrap">
+          <span class="phone-prefix">010 - </span>
+          <input class="input-field phone-middle" id="phoneMiddle"
+                 type="tel" placeholder="****" maxlength="4"
+                 oninput="handlePhoneMiddle(this)">
+          <span class="phone-dash"> - </span>
+          <input class="input-field phone-last" id="phoneLast"
+                 type="tel" placeholder="0000" maxlength="4"
+                 oninput="handlePhoneLast(this)">
+        </div>
       </div>
 
       <!-- 예약자 생년월일 -->
       <div class="input-card">
         <span class="input-label">예약자 생년월일</span>
         <input class="input-field" id="guestBirth"
-               type="text" placeholder="년도 – 월 - 일" maxlength="12"
-               oninput="formatBirth(this)" />
+               type="text" placeholder="년도 – 월 - 일" readonly/>
       </div>
     </div>
   </div>
@@ -179,12 +206,88 @@
     </div>
   </div>
 
+  <!-- 알림 모달 -->
+  <div class="modal-overlay hidden" id="checkModal">
+    <div class="modal-box">
+      <span class="modal-msg" style="white-space: pre-line;">모든 정보를 필수로 입력해 주세요.</span>
+      <div class="modal-btns" style="grid-template-columns: 1fr;">
+        <button class="btn-modal-yes" onclick="closeModal()">확 인</button>
+        <!--// -->
+      </div>
+    </div>
+  </div>
 </div>
 
+<script th:src="@{/js/customer/header.js}"></script>
+<script th:src="@{/js/customer/modal.js}"></script>
 <script>
-  /************* ai 생성 코드임! 객실 클릭했을 때 상세 페이지로 가야하는데 선택됨으로 뜸 수정 */
+/* 생년월일 달력 */
+flatpickr('#guestBirth', {
+  mode: 'single',
+  locale: 'ko',
+  dateFormat: 'Y-m-d',
+  maxDate: 'today',
+  disableMobile: true,
+  onChange: function(selectedDates, dateStr) {
+    document.getElementById('guestBirth').value = dateStr
+  }
+})
 
+/* 연락처 중간 4자리 * 처리 */
+function handlePhoneMiddle(input) {
+  let raw = input.dataset.raw || ''; // 숨김 처리 될 실제 값
+
+  // 입력값에서 숫자만 추출
+  const digits = input.value.replace(/\*/g, '').replace(/[^0-9]/g, '');
+
+  // raw에 새 숫자 추가
+  raw = raw + digits;
+
+  // 4자리 제한
+  if (raw.length > 4) raw = raw.slice(0, 4);
+
+  // 저장하고 * 처리
+  input.dataset.raw = raw;
+  input.value = '*'.repeat(raw.length);
+
+  if (raw.length === 4) {
+    document.getElementById('phoneLast').focus();
+  }
+}
+
+/* 연락처 마지막 4자리 */
+function handlePhoneLast(input) {
+  input.value = input.value.replace(/[^0-9]/g, '');
+}
+
+function directReserve() {
+  // todo: guestInfo 로그 안 찍힘. input 값이 안 넘어오는듯
+  const guestName = document.getElementById('guestName').value.trim();
+  const phoneMiddle = document.getElementById('phoneMiddle').dataset.raw || '';
+  const phoneLast = document.getElementById('phoneLast').value;
+  const birth = document.getElementById('guestBirth').value;
+
+  if (!name || phoneMiddle.length !== 4 || phoneLast.length !== 4 || !birth) {
+    openModal()
+    return;
+  }
+
+  const guestPhone = '010' + phoneMiddle + phoneLast;
+
+  const guestInfo = ({
+    guestName: guestName,
+    guestPhone: guestPhone,
+    guestBirth: birth
+  })
+  console.log(guestInfo)
+
+  // sessionStorage.setItem('guestInfo', guestInfo)
+  // sessionStorage.setItem('guestName', guestName);
+  // sessionStorage.setItem('guestPhone', memberPhone);
+  // sessionStorage.setItem('guestBirth', birth);
+
+  // window.location.href = '/onsite/final_check';
+}
 </script>
-<script src="/static/js/customer/header.js"></script>
 </body>
 </html>

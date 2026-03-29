@@ -63,7 +63,7 @@ public class OnSiteReservationController {
     }
 
     @GetMapping("/option")
-    public String optionSelection(Model model) throws Exception {
+    public String optionSelection() {
         return "customer/reservation/on_site/room_option";
     }
 
@@ -71,6 +71,16 @@ public class OnSiteReservationController {
     @ResponseBody
     public List<OptionsMaster> getOptions() {
         return onSiteReservationService.getAllOptions();
+    }
+
+    @GetMapping("/checking")
+    public String checkingRoom() {
+        return "customer/reservation/on_site/check";
+    }
+
+    @GetMapping("/checking_customer")
+    public String checkingCustomer() {
+        return "customer/reservation/on_site/check_customer";
     }
 
     @PostMapping("/process")

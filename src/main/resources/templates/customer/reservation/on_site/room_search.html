@@ -251,6 +251,10 @@
         // console.log(checkoutDate)
         // console.log(regPeople)
 
+        // 이전 선택 정보 초기화
+        sessionStorage.removeItem('selectedRooms');
+        sessionStorage.removeItem('selectedRoom');
+
         fetch('/onsite/rooms', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
