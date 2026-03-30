@@ -9,6 +9,8 @@
     <link rel="stylesheet" th:href="@{/css/customer/2action_btns.css}"> <!-- 메인 버튼 2개 css -->
     <link rel="stylesheet" th:href="@{/css/customer/header_main.css}">
     <link rel="stylesheet" th:href="@{/css/customer/top_title.css}">
+    <link rel="stylesheet" th:href="@{/css/customer/modal.css}">
+
     <style>
         /* ── CENTER: 호텔명 + 버튼 + 설명 바 ── */
         .center-block {
@@ -83,6 +85,40 @@
             border-color: var(--green);
             box-shadow: 0 0 0 0.4cqw rgba(30,77,58,0.1);
             background: var(--surface);
+        }
+
+        .reservation-input-wrap {
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--border);
+            border-radius: 1.5cqw;
+            background: var(--bg);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .reservation-input-wrap:focus-within {
+            border-color: var(--green);
+            box-shadow: 0 0 0 0.4cqw rgba(30,77,58,0.1);
+            background: var(--surface);
+        }
+
+        .reservation-front, .reservation-back {
+            border: none;
+            background: transparent;
+            box-shadow: none;
+            flex: 1;
+            text-align: center;
+        }
+
+        .reservation-front:focus, .reservation-back:focus {
+            border: none;
+            box-shadow: none;
+            background: transparent;
+        }
+
+        .reservation-dash {
+            font-size: 3.2cqw;
+            color: var(--text);
         }
 
         /* ── 예약 조회 버튼 ── */
@@ -160,17 +196,56 @@
         </div>
 
         <div class="input-card">
-            <span class="input-label">예약 번호 6자리를 입력해 주세요</span>
-            <input class="input-field" id="reservationInput" type="text"
-                   placeholder="'-' 뒤 6자리를 입력해 주세요." maxlength="6"/>
+            <span class="input-label">예약 번호를 입력해 주세요.</span>
+            <div class="reservation-input-wrap">
+                <input class="input-field reservation-front" id="reservationFront"
+                       type="text" placeholder="YYMMDD" maxlength="6"/>
+                <span class="reservation-dash">-</span>
+                <input class="input-field reservation-back" id="reservationBack"
+                       type="text" placeholder="000000" maxlength="6"/>
+            </div>
             <button class="btn-search" onclick="searchReservation()">예약 조회</button>
         </div>
     </div>
-    
     <div class="bottom-spacer"></div>
+
+    <!-- 예외처리 모달 -->
+    <div class="modal-overlay hidden" id="exceptionModal">
+        <div class="modal-box">
+            <span class="modal-msg" style="white-space: pre-line;">해당 정보로 조회된 예약이 없습니다.</span>
+            <div class="modal-btns" style="grid-template-columns: 1fr;">
+                <button class="btn-modal-yes" onclick="closeModal()">확 인</button>
+                <!--// -->
+            </div>
+        </div>
+    </div>
 </div>
 
 <script>
+    /* 예약번호 앞 6자리 입력 후 뒤 칸 자동 포커스 */
+    document.getElementById('reservationFront').addEventListener('input', function() {
+        if (this.value.length === 6) {
+            document.getElementById('reservationBack').focus();
+        }
+    });
+
+    /* 예약 조회 */
+    function searchReservation() {
+        // 예약번호 저장
+        const reservation1stId = document.getElementById('reservationFront').value
+        const reservation2stId = document.getElementById('reservationBack').value
+        console.log(reservation1stId)
+        console.log(reservation2stId)
+
+        // todo!!!!!!!!! 예외 처리 모달 작성
+        // 예약 조회 눌렀을 때 모달 안 뜨는 거에서 멈췄음 이후 진행
+        if (!reservation1stId || !reservation2stId) {
+            openModal()
+            return
+        }
+
+        window.location.href = '/extended/available'
+    }
 
 </script>
 <script th:src="@{/js/customer/header.js}"></script>

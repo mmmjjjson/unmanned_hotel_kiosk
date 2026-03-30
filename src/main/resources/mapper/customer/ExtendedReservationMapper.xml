@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hotel_kiosk.mapper.customer.ExtendedReservationMapper">
+    <!-- 예약번호 마지막 6자리로 예약 조회 -->
+    <select id="selectReservationById" resultType="hotel_kiosk.domain.customer.Reservations">
+        SELECT * FROM reservations WHERE SUBSTRING_INDEX(reservation_id, '-', 1) = #{reservation1stId}
+                                     AND SUBSTRING_INDEX(reservation_id, '-', -1) = #{reservation2ndId};
+    </select>
+</mapper>

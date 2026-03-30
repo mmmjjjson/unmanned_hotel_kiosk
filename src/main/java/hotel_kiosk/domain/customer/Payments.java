@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 @ToString
 public class Payments {
     private Long paymentId;         // 결제 번호 (PK)
-    private Long reservationId;     // 예약 번호 (FK)
+    private String reservationId;     // 예약 번호 (FK)
     private String payMethod;       // 결제 방식 (Card, Pay)
     private String approvalNo;      // 카드 승인 번호
     private int roomPrice;          // 객실 총 부과 요금
