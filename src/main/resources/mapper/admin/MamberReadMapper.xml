@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hotel_kiosk.mapper.admin.MemberReadMapper">
+    <!-- 고객 목록 -->
+    <select id="findAllCustomer" resultType="hotel_kiosk.domain.customer.Members">
+        SELECT m.member_name, m.member_phone, r.reservation_id
+        FROM hotel_kiosk.members m JOIN hotel_kiosk.reservations r
+        ON m.member_no = r.member_no
+        ORDER BY m.member_no
+    </select>
+
+    <!-- 고객 조회 (고객명) -->
+    <select id="findCustomerByName" resultType="hotel_kiosk.domain.customer.Members">
+        SELECT m.member_name, m.member_phone, r.reservation_id
+        FROM hotel_kiosk.members m JOIN hotel_kiosk.reservations r
+        ON m.member_no = r.member_no
+        WHERE m.member_name = #{memberName}
+    </select>
+
+    <!-- 고객 조회 (연락처) -->
+    <select id="findCustomerByPhone" resultType="hotel_kiosk.domain.customer.Members">
+        SELECT m.member_name, m.member_phone, r.reservation_id
+        FROM hotel_kiosk.members m JOIN hotel_kiosk.reservations r
+        ON m.member_no = r.member_no
+        WHERE m.member_phone = #{memberPhone}
+    </select>
+
+    <!-- 고객 조회 (예약 번호) -->
+    <select id="findCustomerByNumber" resultType="hotel_kiosk.domain.customer.Members">
+        SELECT m.member_name, m.member_phone, r.reservation_id
+        FROM hotel_kiosk.members m JOIN hotel_kiosk.reservations r
+        ON m.member_no = r.member_no
+        WHERE r.reservation_id = #{reservationId}
+    </select>
+</mapper>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hotel_kiosk.mapper.admin.AdminMapper">
+    <!-- 예약 목록 -->
+    <select id="findAllReservation">
+        SELECT *
+        FROM hotel_kiosk.reservations r JOIN hotel_kiosk.members m
+        ON r.member_no = m.member_no
+        ORDER BY r.reservation_id DESC
+    </select>
+
+    <!-- 예약 조회 -->
+    <select id="findReservationByCheckin">
+        SELECT *
+        FROM hotel_kiosk.reservations r JOIN hotel_kiosk.members m
+        ON r.member_no = m.member_no
+        WHERE r.checkin_date = #{checkinDate}
+    </select>
+    <select id="findReservationByStatus">
+        SELECT *
+        FROM hotel_kiosk.reservations r JOIN hotel_kiosk.members m
+        ON r.member_no = m.member_no
+        WHERE r.status = #{status}
+    </select>
+    <select id="findReservationByNum">
+        SELECT *
+        FROM hotel_kiosk.reservations r JOIN hotel_kiosk.members m
+        ON r.member_no = m.member_no
+        WHERE r.reservation_id = #{reservationId}
+    </select>
+    <select id="findReservationByName">
+        SELECT *
+        FROM hotel_kiosk.reservations r JOIN hotel_kiosk.members m
+        ON r.member_no = m.member_no
+        WHERE m.member_name = #{memberName}
+    </select>
+
+    <!-- 예약 수정 -->
+    <update id="updateReservation">
+        UPDATE hotel_kiosk.reservations
+        SET status = #{status}, checkin_date = #{checkinDate}, checkout_date = #{checkoutDate}, room_no = #{roomNo}
+        WHERE reservation_id = #{reservationId}
+    </update>
+</mapper>

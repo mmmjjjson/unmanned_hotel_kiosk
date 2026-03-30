@@ -75,7 +75,7 @@ CREATE TABLE option_master
     option_id       BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '옵션 ID',
     option_name     VARCHAR(50)                            NOT NULL COMMENT '옵션명',
     option_category ENUM ('Meal', 'Leisure', 'Consumable') NOT NULL COMMENT '옵션 종류',
-    option_target   ENUM ('Adult', 'Child')                NOT NULL COMMENT '옵션 적용 대상',
+    option_target   ENUM ('Adult', 'Child', 'common')                NOT NULL COMMENT '옵션 적용 대상',
     option_price    INT                                    NOT NULL COMMENT '옵션별 요금'
 );
 
@@ -124,7 +124,7 @@ CREATE TABLE room_status
 -- 9. 예약
 CREATE TABLE reservations
 (
-    reservation_id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '예약 번호',
+    reservation_id VARCHAR(13) PRIMARY KEY COMMENT '예약 번호',
     room_no        INT                                         NOT NULL COMMENT '객실 호수',
     member_no      BIGINT                                      NOT NULL COMMENT '고객 번호',
     status         ENUM ('Reserved', 'In', 'Out', 'Cancelled') NOT NULL COMMENT '예약 상태',
@@ -140,6 +140,28 @@ CREATE TABLE reservations
     FOREIGN KEY (room_no) REFERENCES room_master (room_no),
     FOREIGN KEY (member_no) REFERENCES members (member_no)
 );
+
+-- 9-1. reservation_id 형식 지정
+DELIMITER $$
+
+CREATE TRIGGER before_insert_reservation
+    BEFORE INSERT ON reservations
+    FOR EACH ROW
+BEGIN
+    DECLARE new_id VARCHAR(13);
+    DECLARE cnt INT;
+
+    REPEAT
+        SET new_id = CONCAT(
+                DATE_FORMAT(NEW.checkin_date, '%y%m%d'),
+                '-',
+                LPAD(FLOOR(RAND() * 1000000), 6, '0')
+                     );
+        SELECT COUNT(*) INTO cnt FROM reservations WHERE reservation_id = new_id;
+    UNTIL cnt = 0 END REPEAT;
+
+    SET NEW.reservation_id = new_id;
+END$$
 
 -- 10. 예약 옵션 기록
 CREATE TABLE options_record

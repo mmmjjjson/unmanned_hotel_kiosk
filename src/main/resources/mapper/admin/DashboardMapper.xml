@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hotel_kiosk.mapper.admin.AdminMapper">
+    <!-- 현재 객실 수 -->
+    <select id="countRoom">
+        SELECT count(*)
+        FROM hotel_kiosk.room_master
+        WHERE room_status = 'active'
+    </select>
+
+    <!-- 현재 입실 수 -->
+    <select id="countCheckin">
+        SELECT count(*)
+        FROM hotel_kiosk.room_status
+        WHERE current_status = 'Occupied'
+    </select>
+
+    <!-- 오늘 체크인 수 -->
+    <select id="countCheckinToday">
+        SELECT count(*)
+        FROM hotel_kiosk.reservations
+        WHERE check_in_at = DATE(NOW())
+    </select>
+    <!-- 오늘 체크인 예정 수 -->
+    <select id="countReservationToday">
+        SELECT count(*)
+        FROM hotel_kiosk.reservations
+        WHERE checkin_date = DATE(NOW())
+          AND check_in_at IS NULL
+    </select>
+
+    <!-- 재고 경고 수 -->
+    <select id="countStockWarning">
+        SELECT count(*)
+        FROM hotel_kiosk.stocks
+        WHERE stock_status = 'Shortage' OR stock_status = 'Warning'
+    </select>
+</mapper>
