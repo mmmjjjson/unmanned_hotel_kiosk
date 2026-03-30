@@ -1,9 +1,6 @@
 package hotel_kiosk.domain.customer;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.time.LocalDate;
 
@@ -11,6 +8,7 @@ import java.time.LocalDate;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
+@ToString
 public class Members {
     private Long memberNo; // 고객 번호
     private String memberName; // 고객명

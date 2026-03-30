@@ -1,293 +1,353 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hotel Kiosk - 호텔 안내</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" th:href="@{/css/customer/kiosk.css}"> <!-- 공통 css -->
-  <link rel="stylesheet" th:href="@{/css/customer/header_main.css}"> <!-- 메인 헤더 css -->
-  <link rel="stylesheet" th:href="@{/css/customer/top_title.css}"> <!-- 최상단 타이틀 css -->
-  <link rel="stylesheet" th:href="@{/css/customer/flatpickrCalendar.css}">
-  <link rel="stylesheet" th:href="@{/css/customer/modal.css}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Kiosk - 호텔 안내</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" th:href="@{/css/customer/kiosk.css}"> <!-- 공통 css -->
+    <link rel="stylesheet" th:href="@{/css/customer/header_main.css}"> <!-- 메인 헤더 css -->
+    <link rel="stylesheet" th:href="@{/css/customer/top_title.css}"> <!-- 최상단 타이틀 css -->
+    <link rel="stylesheet" th:href="@{/css/customer/modal.css}">
 
-  <!-- flatpickr 라이브러리 -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-  <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
-  <style>
-    .kiosk { display: grid; grid-template-rows: auto 1fr auto; }
+    <!-- flatpickr 라이브러리 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/index.js"></script>
 
-    .center-block {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3cqw;
-      overflow: hidden;
-    }
+    <style>
+        .kiosk {
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+        }
 
-    .page-title-bar {
-      margin: 0;
-      width: 100%;
-      padding: 0 5cqw;
-    }
+        .center-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3cqw;
+            overflow: hidden;
+        }
 
-    .content-area {
-      margin: 0;
-      width: 90%;
-      overflow-y: auto; scrollbar-width: none;
-      display: flex; flex-direction: column; gap: 3cqw;
-      animation: fadeUp 0.4s ease both 0.25s; opacity: 0;
-    }
-    .content-area::-webkit-scrollbar { display: none; }
+        .page-title-bar {
+            margin: 0;
+            width: 100%;
+            padding: 0 5cqw;
+        }
 
-    /* ── 입력 카드 ── */
-    .input-card {
-      background: var(--surface);
-      border-radius: 2cqw;
-      border: 1px solid var(--border);
-      box-shadow: 0 0.5cqw 2.5cqw var(--shadow);
-      padding: 3cqw 3.5cqw;
-      display: flex; flex-direction: column; gap: 2cqw;
-      flex-shrink: 0;
-    }
+        .content-area {
+            margin: 0;
+            width: 90%;
+            overflow-y: auto;
+            scrollbar-width: none;
+            display: flex;
+            flex-direction: column;
+            gap: 3cqw;
+            animation: fadeUp 0.4s ease both 0.25s;
+            opacity: 0;
+        }
 
-    .input-label {
-      font-size: 3.2cqw; font-weight: 500; color: var(--text);
-      letter-spacing: 0.02em;
-    }
+        .content-area::-webkit-scrollbar {
+            display: none;
+        }
 
-    .input-field {
-      width: 100%;
-      font-family: 'Noto Sans KR', sans-serif;
-      font-size: 3cqw; font-weight: 400;
-      color: var(--text);
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 1.2cqw;
-      padding: 2.5cqw 3cqw;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
-    }
-    .input-field::placeholder { color: #bbb; }
-    .input-field:focus {
-      border-color: var(--green);
-      box-shadow: 0 0 0 0.4cqw rgba(30,77,58,0.1);
-      background: var(--surface);
-    }
+        /* ── 입력 카드 ── */
+        .input-card {
+            background: var(--surface);
+            border-radius: 2cqw;
+            border: 1px solid var(--border);
+            box-shadow: 0 0.5cqw 2.5cqw var(--shadow);
+            padding: 3cqw 3.5cqw;
+            display: flex;
+            flex-direction: column;
+            gap: 2cqw;
+            flex-shrink: 0;
+        }
 
-    .phone-input-wrap {
-      display: flex;
-      align-items: center;
-      gap: 1cqw;
-    }
+        .input-label {
+            font-size: 3.2cqw;
+            font-weight: 500;
+            color: var(--text);
+            letter-spacing: 0.02em;
+        }
 
-    .phone-prefix, .phone-dash {
-      font-size: 3cqw;
-      color: var(--text);
-      white-space: nowrap;
-    }
+        .input-field {
+            width: 100%;
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 3cqw;
+            font-weight: 400;
+            color: var(--text);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 1.2cqw;
+            padding: 2.5cqw 3cqw;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
 
-    .phone-middle, .phone-last {
-      flex: 1;
-      text-align: center;
-    }
+        .input-field::placeholder {
+            color: #bbb;
+        }
 
-    /* ── 하단 고정 ── */
-    .footer {
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      padding: 2.5cqw 4cqw 3.5cqw;
-      display: flex; flex-direction: column; gap: 1.8cqw;
-      animation: fadeUp 0.4s ease both 0.35s; opacity: 0;
-    }
+        .input-field:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 0.4cqw rgba(30, 77, 58, 0.1);
+            background: var(--surface);
+        }
 
-    .footer-btns {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 2cqw;
-    }
+        .phone-input-wrap {
+            display: flex;
+            align-items: center;
+            gap: 1cqw;
+        }
 
-    .btn-prev {
-      font-size: 3.5cqw; font-weight: 500;
-      color: #fff; background: #2e2e2e;
-      border: none; border-radius: 1.8cqw;
-      padding: 3cqw; cursor: pointer;
-      box-shadow: 0 0.5cqw 2cqw rgba(0,0,0,0.15);
-      transition: all 0.2s ease;
-    }
-    .btn-prev:hover  { background: #1a1a1a; }
-    .btn-prev:active { transform: scale(0.99); }
+        .phone-prefix, .phone-dash {
+            font-size: 3cqw;
+            color: var(--text);
+            white-space: nowrap;
+        }
 
-    .btn-direct-reserve {
-      font-size: 3.5cqw; font-weight: 500;
-      color: #fff; background: var(--red);
-      border: none; border-radius: 1.8cqw;
-      padding: 3cqw; cursor: pointer;
-      letter-spacing: 0.04em;
-      box-shadow: 0 0.5cqw 2cqw rgba(192,57,43,0.35);
-      transition: all 0.2s ease;
-    }
-    .btn-direct-reserve:hover  { background: var(--red-dark); }
-    .btn-direct-reserve:active { transform: scale(0.99); }
+        .phone-middle, .phone-last {
+            flex: 1;
+            text-align: center;
+        }
 
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(2cqw); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-  </style>
+        /* ── 하단 고정 ── */
+        .footer {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 2.5cqw 4cqw 3.5cqw;
+            display: flex;
+            flex-direction: column;
+            gap: 1.8cqw;
+            animation: fadeUp 0.4s ease both 0.35s;
+            opacity: 0;
+        }
+
+        .footer-btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2cqw;
+        }
+
+        .btn-prev {
+            font-size: 3.5cqw;
+            font-weight: 500;
+            color: #fff;
+            background: #2e2e2e;
+            border: none;
+            border-radius: 1.8cqw;
+            padding: 3cqw;
+            cursor: pointer;
+            box-shadow: 0 0.5cqw 2cqw rgba(0, 0, 0, 0.15);
+            transition: all 0.2s ease;
+        }
+
+        .btn-prev:hover {
+            background: #1a1a1a;
+        }
+
+        .btn-prev:active {
+            transform: scale(0.99);
+        }
+
+        .btn-direct-reserve {
+            font-size: 3.5cqw;
+            font-weight: 500;
+            color: #fff;
+            background: var(--red);
+            border: none;
+            border-radius: 1.8cqw;
+            padding: 3cqw;
+            cursor: pointer;
+            letter-spacing: 0.04em;
+            box-shadow: 0 0.5cqw 2cqw rgba(192, 57, 43, 0.35);
+            transition: all 0.2s ease;
+        }
+
+        .btn-direct-reserve:hover {
+            background: var(--red-dark);
+        }
+
+        .btn-direct-reserve:active {
+            transform: scale(0.99);
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(2cqw);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
 
 </head>
 <body>
 
 <div class="kiosk">
 
-  <!-- 상단 네비 -->
-  <div class="header">
-    <div class="header-left">
-      <button class="btn-home" onclick="goHome()">홈</button>
-      <div class="tab-bar">
-        <button class="tab active">호텔 안내</button>
-      </div>
-    </div>
-
-    <button class="btn-back" onclick="goBack()">
-      <svg class="back-icon" viewBox="0 0 24 24">
-        <path d="M11.67 3.87L9.9 2.1 0 12l9.9 9.9 1.77-1.77L3.54 12z" />
-      </svg>
-    </button>
-  </div>
-
-  <div class="center-block">
-    <!-- 페이지 타이틀 바 -->
-    <div class="page-title-bar">
-      <div class="page-title-ko">예약자 정보 확인</div>
-      <div class="page-title-en">CHECK RESERVATION INFORMATION</div>
-    </div>
-
-    <div class="content-area">
-      <!-- 예약자 명 -->
-      <div class="input-card">
-        <span class="input-label">예약자 명</span>
-        <input class="input-field" id="guestName"
-               type="text" placeholder="홍길동" maxlength="20" />
-      </div>
-
-      <!-- 예약자 연락처 -->
-      <div class="input-card">
-        <span class="input-label">연락처</span>
-        <div class="phone-input-wrap">
-          <span class="phone-prefix">010 - </span>
-          <input class="input-field phone-middle" id="phoneMiddle"
-                 type="tel" placeholder="****" maxlength="4"
-                 oninput="handlePhoneMiddle(this)">
-          <span class="phone-dash"> - </span>
-          <input class="input-field phone-last" id="phoneLast"
-                 type="tel" placeholder="0000" maxlength="4"
-                 oninput="handlePhoneLast(this)">
+    <!-- 상단 네비 -->
+    <div class="header">
+        <div class="header-left">
+            <button class="btn-home" onclick="goHome()">홈</button>
+            <div class="tab-bar">
+                <button class="tab active">호텔 안내</button>
+            </div>
         </div>
-      </div>
 
-      <!-- 예약자 생년월일 -->
-      <div class="input-card">
-        <span class="input-label">예약자 생년월일</span>
-        <input class="input-field" id="guestBirth"
-               type="text" placeholder="년도 – 월 - 일" readonly/>
-      </div>
+        <button class="btn-back" onclick="goBack()">
+            <svg class="back-icon" viewBox="0 0 24 24">
+                <path d="M11.67 3.87L9.9 2.1 0 12l9.9 9.9 1.77-1.77L3.54 12z"/>
+            </svg>
+        </button>
     </div>
-  </div>
 
-  <!-- 하단 고정 -->
-  <div class="footer">
-    <div class="footer-btns">
-      <button class="btn-prev" onclick="goBack()">이전으로</button>
-      <button class="btn-direct-reserve" onclick="directReserve()">바로 예약</button>
-    </div>
-  </div>
+    <div class="center-block">
+        <!-- 페이지 타이틀 바 -->
+        <div class="page-title-bar">
+            <div class="page-title-ko">예약자 정보 확인</div>
+            <div class="page-title-en">CHECK RESERVATION INFORMATION</div>
+        </div>
 
-  <!-- 알림 모달 -->
-  <div class="modal-overlay hidden" id="checkModal">
-    <div class="modal-box">
-      <span class="modal-msg" style="white-space: pre-line;">모든 정보를 필수로 입력해 주세요.</span>
-      <div class="modal-btns" style="grid-template-columns: 1fr;">
-        <button class="btn-modal-yes" onclick="closeModal()">확 인</button>
-        <!--// -->
-      </div>
+        <div class="content-area">
+            <!-- 예약자 명 -->
+            <div class="input-card">
+                <span class="input-label">예약자 명</span>
+                <input class="input-field" id="guestName"
+                       type="text" placeholder="홍길동" maxlength="20"/>
+            </div>
+
+            <!-- 예약자 연락처 -->
+            <div class="input-card">
+                <span class="input-label">연락처</span>
+                <div class="phone-input-wrap">
+                    <span class="phone-prefix">010 - </span>
+                    <input class="input-field phone-middle" id="phoneMiddle"
+                           type="tel" placeholder="****" maxlength="4"
+                           oninput="handlePhoneMiddle(this)">
+                    <span class="phone-dash"> - </span>
+                    <input class="input-field phone-last" id="phoneLast"
+                           type="tel" placeholder="0000" maxlength="4"
+                           oninput="handlePhoneLast(this)">
+                </div>
+            </div>
+
+            <!-- 예약자 생년월일 -->
+            <div class="input-card">
+                <span class="input-label">예약자 생년월일</span>
+                <input class="input-field" id="guestBirth"
+                       type="text" placeholder="년도 – 월 - 일" readonly/>
+            </div>
+
+            <div class="input-card" style="flex-direction:row; align-items:center; gap:2cqw;">
+                <input type="checkbox" id="privacyAgree" style="width:3cqw; height:3cqw; cursor:pointer; flex-shrink:0;">
+                <label for="privacyAgree" style="font-size:2.8cqw; color:var(--text); cursor:pointer;">
+                    개인정보 수집 및 이용에 동의합니다.
+                </label>
+            </div>
+        </div>
     </div>
-  </div>
+
+    <!-- 하단 고정 -->
+    <div class="footer">
+        <div class="footer-btns">
+            <button class="btn-prev" onclick="goBack()">이전으로</button>
+            <button class="btn-direct-reserve" onclick="directReserve()">바로 예약</button>
+        </div>
+    </div>
+
+    <!-- 알림 모달 -->
+    <div class="modal-overlay hidden" id="checkModal">
+        <div class="modal-box">
+            <span class="modal-msg" style="white-space: pre-line;">모든 정보를 필수로 입력해 주세요.</span>
+            <div class="modal-btns" style="grid-template-columns: 1fr;">
+                <button class="btn-modal-yes" onclick="closeModal()">확 인</button>
+                <!--// -->
+            </div>
+        </div>
+    </div>
 </div>
 
 <script th:src="@{/js/customer/header.js}"></script>
 <script th:src="@{/js/customer/modal.js}"></script>
 <script>
-/* 생년월일 달력 */
-flatpickr('#guestBirth', {
-  mode: 'single',
-  locale: 'ko',
-  dateFormat: 'Y-m-d',
-  maxDate: 'today',
-  disableMobile: true,
-  onChange: function(selectedDates, dateStr) {
-    document.getElementById('guestBirth').value = dateStr
-  }
-})
+    // todo!!!!!!! 터치 키보드
 
-/* 연락처 중간 4자리 * 처리 */
-function handlePhoneMiddle(input) {
-  let raw = input.dataset.raw || ''; // 숨김 처리 될 실제 값
+    /* 생년월일 달력 */
+    flatpickr('#guestBirth', {
+        mode: 'single',
+        locale: 'ko',
+        dateFormat: 'Y-m-d',
+        maxDate: 'today',
+        disableMobile: true,
+        onChange: function (selectedDates, dateStr) {
+            document.getElementById('guestBirth').value = dateStr
+        }
+    })
 
-  // 입력값에서 숫자만 추출
-  const digits = input.value.replace(/\*/g, '').replace(/[^0-9]/g, '');
+    /* 연락처 중간 4자리 * 처리 */
+    function handlePhoneMiddle(input) {
+        let raw = input.dataset.raw || ''; // 숨김 처리 될 실제 값
 
-  // raw에 새 숫자 추가
-  raw = raw + digits;
+        // 입력값에서 숫자만 추출
+        const digits = input.value.replace(/\*/g, '').replace(/[^0-9]/g, '');
 
-  // 4자리 제한
-  if (raw.length > 4) raw = raw.slice(0, 4);
+        // raw에 새 숫자 추가
+        raw = raw + digits;
 
-  // 저장하고 * 처리
-  input.dataset.raw = raw;
-  input.value = '*'.repeat(raw.length);
+        // 4자리 제한
+        if (raw.length > 4) raw = raw.slice(0, 4);
 
-  if (raw.length === 4) {
-    document.getElementById('phoneLast').focus();
-  }
-}
+        // 저장하고 * 처리
+        input.dataset.raw = raw;
+        input.value = '*'.repeat(raw.length);
 
-/* 연락처 마지막 4자리 */
-function handlePhoneLast(input) {
-  input.value = input.value.replace(/[^0-9]/g, '');
-}
+        if (raw.length === 4) {
+            document.getElementById('phoneLast').focus();
+        }
+    }
 
-function directReserve() {
-  // todo: guestInfo 로그 안 찍힘. input 값이 안 넘어오는듯
-  const guestName = document.getElementById('guestName').value.trim();
-  const phoneMiddle = document.getElementById('phoneMiddle').dataset.raw || '';
-  const phoneLast = document.getElementById('phoneLast').value;
-  const birth = document.getElementById('guestBirth').value;
+    /* 연락처 마지막 4자리 */
+    function handlePhoneLast(input) {
+        input.value = input.value.replace(/[^0-9]/g, '');
+    }
 
-  if (!name || phoneMiddle.length !== 4 || phoneLast.length !== 4 || !birth) {
-    openModal()
-    return;
-  }
+    function directReserve() {
+        // todo: guestInfo 로그 안 찍힘. input 값이 안 넘어오는듯
+        const guestName = document.getElementById('guestName').value.trim();
+        const phoneMiddle = document.getElementById('phoneMiddle').dataset.raw || '';
+        const phoneLast = document.getElementById('phoneLast').value;
+        const birth = document.getElementById('guestBirth').value;
+        const privacyAgree = document.getElementById('privacyAgree').checked;
 
-  const guestPhone = '010' + phoneMiddle + phoneLast;
+        if (!guestName || phoneMiddle.length !== 4 || phoneLast.length !== 4 || !birth) {
+            openModal()
+            return
+        } else if (!privacyAgree) {
+            openModal()
+            document.querySelector('.modal-msg').textContent = '개인정보 수집 동의란에 체크해주세요.'
+            return
+        }
 
-  const guestInfo = ({
-    guestName: guestName,
-    guestPhone: guestPhone,
-    guestBirth: birth
-  })
-  console.log(guestInfo)
+        const guestPhone = '010' + phoneMiddle + phoneLast;
 
-  // sessionStorage.setItem('guestInfo', guestInfo)
-  // sessionStorage.setItem('guestName', guestName);
-  // sessionStorage.setItem('guestPhone', memberPhone);
-  // sessionStorage.setItem('guestBirth', birth);
+        const guestInfo = ({
+            guestName: guestName,
+            guestPhone: guestPhone,
+            guestBirth: birth
+        })
+        console.log(guestInfo)
 
-  // window.location.href = '/onsite/final_check';
-}
+        sessionStorage.setItem('guestInfo', JSON.stringify(guestInfo))
+
+        window.location.href = '/onsite/final_check';
+    }
 </script>
 </body>
 </html>

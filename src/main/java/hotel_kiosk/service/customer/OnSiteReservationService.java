@@ -19,7 +19,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class OnSiteReservationService {
     private final OnSiteReservationMapper onSiteReservationMapper;
-    private final ResourceResolver resourceResolver;
 
     /* 날짜, 인원 따른 예약 가능 객실 */
     public List<RoomMaster> getAvailableRooms(LocalDate checkinDate, LocalDate checkoutDate, int regPeople) {

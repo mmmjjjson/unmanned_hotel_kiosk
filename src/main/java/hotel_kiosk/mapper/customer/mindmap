@@ -1,8 +1,0 @@
-** 현장 예약 진행에 필요한 sql문 **
-1. E-2
-/* 조건(날짜, 인원)에 따른 객실 목록 출력 => E-2. 객실 검색 화면 출력 용도 */
-
-2. D
-/* insert reservations */
-/* insert payments */
-/* insert members if not exists */

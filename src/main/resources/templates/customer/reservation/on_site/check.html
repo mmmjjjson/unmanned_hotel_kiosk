@@ -235,7 +235,7 @@
 
   /* 고객이 선택한 예약 객실 목록 출력 */
   function renderSelectedRooms() {
-    const roomList = document.getElementById('roomList');
+    const roomList = document.getElementById('roomList')
     let html = ''
 
     for (var i = 0; i < selectedRooms.length; i++) {
@@ -246,7 +246,7 @@
         const o = r.optionsQty[id]
         if (o.qty > 0) {
           htmlWithOptions += `<div class="option-list-item">- ${o.optionName} <span class="qty">x ${o.qty}</span></div>`
-        } else {
+        } else { // todo!!! 이거 안 뜸
           htmlWithOptions = `<span>선택 옵션 없음</span>`
         }
       }
@@ -267,7 +267,7 @@
                         ${htmlWithOptions}
                     </div>
                     <div class="room-total-row">
-                        <span class="room-total-label">총 금액</span>
+                        <span class="room-total-label">객실 금액</span>
                         <span class="room-total-value">${r.room.basePrice.toLocaleString()}원</span>
                     </div>
                 </div>

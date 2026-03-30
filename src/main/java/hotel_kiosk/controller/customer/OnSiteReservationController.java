@@ -1,7 +1,5 @@
 package hotel_kiosk.controller.customer;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import hotel_kiosk.domain.admin.OptionsMaster;
 import hotel_kiosk.domain.admin.RoomMaster;
 import hotel_kiosk.domain.customer.Members;
@@ -25,10 +23,6 @@ import java.util.List;
 public class OnSiteReservationController {
     private final OnSiteReservationService onSiteReservationService;
 
-    @GetMapping("")
-    public String onSiteMainPage() {
-        return "customer/reservation/reservation_service";
-    }
     @GetMapping("/search")
     public String searchByCondition() {
         return "customer/reservation/on_site/room_search";
@@ -81,6 +75,11 @@ public class OnSiteReservationController {
     @GetMapping("/checking_customer")
     public String checkingCustomer() {
         return "customer/reservation/on_site/check_customer";
+    }
+
+    @GetMapping("/final_check")
+    public String finalCheck() {
+        return "customer/reservation/on_site/final_check";
     }
 
     @PostMapping("/process")
