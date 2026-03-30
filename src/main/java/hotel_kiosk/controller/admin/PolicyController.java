@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 @Log4j2
 @RestController
-@RequestMapping("/api/admin/policy")
+@RequestMapping("/admin/policy")
 @RequiredArgsConstructor
 public class PolicyController {
     private final PolicyService policyService;

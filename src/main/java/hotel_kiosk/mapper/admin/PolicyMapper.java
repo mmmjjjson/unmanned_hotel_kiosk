@@ -3,6 +3,7 @@ package hotel_kiosk.mapper.admin;
 import hotel_kiosk.domain.admin.PricingPolicy;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Mapper
@@ -21,4 +22,10 @@ public interface PolicyMapper {
 
     /* 요금 정책 수정 */
     void update (PricingPolicy pricingPolicy);
+
+    /* 시즌 기간 조회 */
+    PricingPolicy findSeasonByDate (LocalDate date);
+
+    /* 요일 기간 조회 */
+    PricingPolicy findWeekly (String date);
 }

@@ -57,4 +57,18 @@
         </set>
         WHERE policy_id = #{policyId}
     </update>
+
+    <select id="findSeasonByDate" resultType="hotel_kiosk.domain.admin.PricingPolicy">
+        SELECT *
+        FROM pricing_policy
+        WHERE repeat_type = 'SEASON'
+        AND #{date} BETWEEN start_date AND end_date
+    </select>
+
+    <select id="findWeekly" resultType="hotel_kiosk.domain.admin.PricingPolicy">
+        SELECT *
+        FROM pricing_policy
+        WHERE repeat_type = 'WEEKLY'
+        AND repeat_value LIKE CONCAT('%', #{day}, '%')
+    </select>
 </mapper>

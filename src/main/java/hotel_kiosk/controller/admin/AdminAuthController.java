@@ -88,12 +88,24 @@ public class AdminAuthController {
         if (error != null) {
             if (failCount == null) failCount = 0;
 
+            String errorMsg;
+
             // ──────────── 에러 메시지 결정 ────────────────
-            String errorMsg = Boolean.TRUE.equals(locked) ? "로그인 5회 실패로 계정이 잠겼습니다." : "아이디 또는 비밀번호가 올바르지 않습니다. (" + failCount + "/5)";
+            switch (error) {
+                case "locked":
+                    errorMsg = "로그인 5회 실패로 계정이 잠겼습니다. 최고 관리자에게 문의하세요.";
+                    model.addAttribute("locked", locked);
+                    break;
+                case "leave", "absence":
+                    errorMsg = "해당하는 정보가 존재하지 않습니다.";
+                    break;
+                case "fail":
+                default:
+                    errorMsg = "아이디 또는 비밀번호가 올바르지 않습니다. (" + failCount + "/5)";
+            }
 
             model.addAttribute("errorMsg", errorMsg);
             model.addAttribute("failCount", failCount);
-            model.addAttribute("locked", locked);
 
         }
 

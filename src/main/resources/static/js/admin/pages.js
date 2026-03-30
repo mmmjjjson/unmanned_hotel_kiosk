@@ -409,22 +409,69 @@ const policy = (() => {
                 repeatType   : 'SEASON',
                 startDate    : document.querySelector('#season-start')?.value,
                 endDate      : document.querySelector('#season-end')?.value,
-                discountRate : document.querySelector('#season-extra')?.value,
+                discountRate : parseFloat(document.querySelector('#season-extra')?.value.replace('%', '').replace('+', '')),
             };
+
+            // 필수값 검증
+            if (!payload.policyName) {
+                alert('시즌명을 입력하세요.');
+                payload.policyName.focus()
+                return;
+            }
+            if (!payload.startDate) {
+                alert('시작일을 선택하세요.');
+                return;
+            }
+            if (!payload.endDate) {
+                alert('종료일을 선택하세요.');
+                return;
+            }
+            if (!payload.discountRate) {
+                alert('추가 요금을 입력하세요.');
+                return;
+            }
+            if (payload.startDate > payload.endDate) {
+                alert('종료일은 시작일보다 이후여야 합니다.');
+                return;
+            }
         }
 
         /* 요일 정책 */
         if (type === 'WEEKLY') {
-            const days = [];
+            const rates = {};
+            let isValid = true;
+
             document.querySelectorAll('.wd-cell').forEach(cell => {
-                const val = cell.querySelector('.wd-inp')?.value;
-                if (val) days.push(cell.dataset.day);
+                const input = cell.querySelector('.wd-inp');
+                const day = cell.dataset.day;
+                const value = input?.value.trim();
+
+                if (!value) {
+                    alert(day + '요일 요금을 입력하세요.');
+                    input.focus();
+                    isValid = false;
+                    return;
+                }
+
+                // 숫자 변환 (+, % 제거)
+                const rate = parseFloat(value.replace('%', '').replace('+', ''));
+
+                if (isNaN(rate)) {
+                    alert(day + '요일 요금은 숫자여야 합니다.');
+                    input.focus();
+                    isValid = false;
+                    return;
+                }
+
+                rates[day] = rate;
             });
 
+            if (!isValid) return;
+
             payload = {
-                policyName   : '요일 정책',
-                repeatType   : 'WEEKLY',
-                repeatValue  : days.join(','), // "1,2,3"
+                policyName  : '요일 정책',
+                repeatType  : 'WEEKLY',
+                rates       : rates   // 요일별 값
             };
         }
 

@@ -2,6 +2,7 @@ package hotel_kiosk.service.admin;
 
 import hotel_kiosk.dto.admin.PricingPolicyDTO;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public interface PolicyService {
@@ -19,4 +20,7 @@ public interface PolicyService {
 
     /* 요금 정책 수정 */
     void modify(PricingPolicyDTO pricingPolicyDTO);
+
+    /* 최종 요금 책정 */
+    int calculatePrice(int basePrice, LocalDate date);
 }

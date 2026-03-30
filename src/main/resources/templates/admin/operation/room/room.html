@@ -18,11 +18,11 @@
     </select>
     <!-- 최고 관리자만 등록 버튼 노출 -->
     <button class="btn btn-gold ml-auto"
-            sec:authorize="hasRole('SUPER_ADMIN')"
+            sec:authorize="hasRole('SUPER')"
             onclick="openModal('modal-room-reg')">+ 객실 등록</button>
     <!-- 일반 관리자: 클릭 시 권한 없음 모달 -->
     <button class="btn btn-gold ml-auto"
-            sec:authorize="!hasRole('SUPER_ADMIN')"
+            sec:authorize="!hasRole('SUPER')"
             onclick="openModal('modal-perm-denied')">+ 객실 등록</button>
   </div>
 

@@ -4,6 +4,7 @@ import hotel_kiosk.dto.admin.PricingPolicyDTO;
 import hotel_kiosk.service.admin.PolicyService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,7 +20,17 @@ public class AdminController {
     private final PolicyService policyService;
 
     @GetMapping("/dashboard")
-    public String dashboard(Model model) {
+    public String dashboard(Model model, Authentication authentication) {
+        // 로그인 사용자 정보
+        model.addAttribute("adminId", authentication.getName());
+
+        // 권한
+        String role = authentication.getAuthorities().iterator().next().getAuthority();
+        model.addAttribute("adminRole", role.replace("ROLE_", ""));
+
+        // 메뉴 활성화
+        model.addAttribute("currentMenu", "dashboard");
+
         return "admin/main/dashboard";
     }
 

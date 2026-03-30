@@ -8,6 +8,7 @@ import lombok.extern.log4j.Log4j2;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -69,7 +70,7 @@ public class PolicyServiceImpl implements PolicyService {
     /* 요금 정책 수정 */
     @Override
     public void modify(PricingPolicyDTO pricingPolicyDTO) {
-        if (pricingPolicyDTO.getPolicyId() != null) {
+        if (pricingPolicyDTO.getPolicyId() == null) {
             throw new IllegalArgumentException("policyId 없음");
         }
 
@@ -78,5 +79,33 @@ public class PolicyServiceImpl implements PolicyService {
         log.info("PricingPolicy : {}", pricingPolicy);
 
         policyMapper.update(pricingPolicy);
+    }
+
+     /* 최종 요금 책정 */
+    @Override
+    public int calculatePrice(int basePrice, LocalDate date) {
+        double result = basePrice;
+
+        // 1. 시즌 정책 적용
+        PricingPolicy season = policyMapper.findSeasonByDate(date);
+
+        if (season != null) {
+            log.info("시즌 적용: {}", season.getPolicyName());
+
+            result += result * (season.getDiscountRate() / 100);
+        }
+
+        // 2. 요일 정책 적용
+        String day = date.getDayOfWeek().toString();
+
+        PricingPolicy weekly = policyMapper.findWeekly(day);
+
+        if (weekly != null) {
+            log.info("요일 적용: {}", day);
+
+            result += result * (weekly.getDiscountRate() / 100);
+        }
+
+        return (int) result;
     }
 }

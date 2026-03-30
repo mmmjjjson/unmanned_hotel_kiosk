@@ -20,13 +20,7 @@ public class PricingPolicyDTO {
 
     private String repeatType; // '반복 주기'
     private String repeatValue; // '반복 조건'
-
-    @NotNull
     private LocalDate startDate; // '요금 적용 시작일'
-
-    @NotNull
     private LocalDate endDate; // '요금 적용 종료일'
-
-    @NotNull
     private Double discountRate; // '할인율'
 }

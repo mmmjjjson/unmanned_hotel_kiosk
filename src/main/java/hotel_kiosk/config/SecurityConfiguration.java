@@ -6,6 +6,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AccountExpiredException;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -28,13 +31,19 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfiguration {
     private final AdminDetailsService adminDetailsService;
 
-    /** 로그인 실패 횟수 세션 키 */
+    /**
+     * 로그인 실패 횟수 세션 키
+     */
     private static final String SESSION_FAIL_COUNT = "loginFailCount";
 
-    /** 계정 잠금 세션 키 */
+    /**
+     * 계정 잠금 세션 키
+     */
     private static final String SESSION_LOCKED = "accountLocked";
 
-    /** 계정 잠금 임계값 */
+    /**
+     * 계정 잠금 임계값
+     */
     private static final int MAX_FAIL_COUNT = 5;
 
     @Bean
@@ -57,11 +66,11 @@ public class SecurityConfiguration {
                         .requestMatchers(
                                 "/admin/statistic/**",
                                 "/admin/account/**"
-                        ).hasRole("SUPER_ADMIN")
+                        ).hasRole("SUPER")
 
                         // 그 외 /admin/** → 로그인한 관리자라면 모두 접근 가능
                         .requestMatchers("/admin/**", "/api/admin/**")
-                        .hasAnyRole("SUPER_ADMIN", "GENERAL_ADMIN")
+                        .hasAnyRole("SUPER", "GENERAL")
 
                         // 나머지 요청도 인증 필요
                         .anyRequest().authenticated()
@@ -88,6 +97,33 @@ public class SecurityConfiguration {
 
                         // 로그인 실패
                         .failureHandler((request, response, exception) -> {
+                            /*
+                             * Spring Security 내부에서 UserDetailsService에서 발생한 예외를
+                             * 그대로 던지지 않고 InternalAuthenticationServiceException으로 감싸서 전달함
+                             * LockedException → InternalAuthenticationServiceException (cause에 담김)
+                             * 따라서 exception instanceof만 체크하면 절대 잡히지 않음
+                             * 반드시 exception.getCause()까지 확인해야 함
+                             */
+                            Throwable cause = exception.getCause();
+
+                            // 잠긴 계정
+                            if (exception instanceof LockedException || cause instanceof LockedException) {
+                                response.sendRedirect("/admin/login?error=locked");
+                                return;
+                            }
+
+                            // 퇴사 계정
+                            if (exception instanceof DisabledException || cause instanceof DisabledException) {
+                                response.sendRedirect("/admin/login?error=leave");
+                                return;
+                            }
+
+                            // 휴직 계정
+                            if (exception instanceof AccountExpiredException || cause instanceof AccountExpiredException) {
+                                response.sendRedirect("/admin/login?error=absence");
+                                return;
+                            }
+
                             HttpSession session = request.getSession();
 
                             Integer failCount = (Integer) session.getAttribute(SESSION_FAIL_COUNT);

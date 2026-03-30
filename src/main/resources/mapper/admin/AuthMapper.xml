@@ -3,14 +3,14 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="hotel_kiosk.mapper.admin.AuthMapper">
-    /* 관리자 이메일 존재 여부 */
+    <!-- 관리자 이메일 존재 여부 -->
     <select id="existsByEmail" resultType="int">
         SELECT COUNT(*)
         FROM admin
         WHERE admin_email = #{adminEmail}
     </select>
 
-    /* 최고 관리자 연락처 조회 */
+    <!-- 최고 관리자 연락처 조회 -->
     <select id="findSuperAdminPhone" resultType="java.lang.String">
         SELECT admin_phone
         FROM admin
