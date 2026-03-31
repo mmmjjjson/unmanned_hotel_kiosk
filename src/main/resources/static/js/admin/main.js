@@ -56,20 +56,6 @@ function filterAccounts(el, type) {
    실제 사용 시 아래 주석 해제하고 mock 부분 삭제
 ══════════════════════════════════════════════════════ */
 function _ajax(method, url, data, cb) {
-
-  /* ── jQuery $.ajax 패턴 ─────────────────────────
-  $.ajax({
-    method,
-    url,
-    contentType : 'application/json',
-    data        : method === 'GET' ? data : JSON.stringify(data),
-    headers     : { 'X-CSRF-TOKEN': $('meta[name="_csrf"]').attr('content') },
-    success : res  => cb && cb(null, res),
-    error   : err  => cb && cb(err,  null),
-  });
-  ──────────────────────────────────────────────── */
-
-  /* ── fetch 패턴 ─────────────────────────────────
   const csrfToken  = document.querySelector('meta[name="_csrf"]')?.content;
   const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
 
@@ -83,14 +69,16 @@ function _ajax(method, url, data, cb) {
   if (method !== 'GET') opts.body = JSON.stringify(data);
 
   fetch(url, opts)
-    .then(r => r.json())
+    .then(res => {
+      if (!res.ok) throw new Error('서버 오류');
+      return res.json().catch(() => ({}));
+    })
     .then(res => cb && cb(null, res))
     .catch(err => cb && cb(err,  null));
-  ──────────────────────────────────────────────── */
-
-  // 개발 중 mock
-  console.log(`[AJAX] ${method} ${url}`, data);
-  cb && cb(null, { success: true });
+  //
+  // // 개발 중 mock
+  // console.log(`[AJAX] ${method} ${url}`, data);
+  // cb && cb(null, { success: true });
 }
 
 /* ── 초기화 ── */

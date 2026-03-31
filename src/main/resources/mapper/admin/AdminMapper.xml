@@ -46,12 +46,4 @@
         </set>
         WHERE admin_id = #{adminId}
     </update>
-
-    <!-- 관리자 인증 -->
-    <select id="findByAdminId" resultType="hotel_kiosk.domain.admin.Admin">
-        SELECT *
-        FROM admin
-        WHERE admin_id = #{adminId}
-    </select>
-
 </mapper>

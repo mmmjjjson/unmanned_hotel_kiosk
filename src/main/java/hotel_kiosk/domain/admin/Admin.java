@@ -20,4 +20,5 @@ public class Admin {
     private String lastLoginIp; // '마지막 로그인 IP'
     private LocalDateTime createdAt; // '관리자 계정 생성일'
     private String statement; // '관리자 계정 상태'
+    private int failCount; // '로그인 실패 횟수'
 }

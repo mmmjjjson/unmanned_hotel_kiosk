@@ -390,116 +390,181 @@ const stock = (() => {
    policy.js
 ══════════════════════════════════════════════════════ */
 const policy = (() => {
+
     function switchTab(el, targetId) {
-        document.querySelectorAll('#policy-tab-bar .tab-item').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('#policy-tab-bar .tab-item')
+            .forEach(t => t.classList.remove('active'));
+
         el.classList.add('active');
-        ['policy-season', 'policy-room', 'policy-option'].forEach(id => {
-            document.getElementById(id).style.display = id === targetId ? '' : 'none';
-        });
-    }
 
-    function savePolicy(policyId, type) {
-
-        let payload = {};
-
-        /* 시즌 정책 */
-        if (type === 'SEASON') {
-            payload = {
-                policyName   : document.querySelector('#season-name')?.value,
-                repeatType   : 'SEASON',
-                startDate    : document.querySelector('#season-start')?.value,
-                endDate      : document.querySelector('#season-end')?.value,
-                discountRate : parseFloat(document.querySelector('#season-extra')?.value.replace('%', '').replace('+', '')),
-            };
-
-            // 필수값 검증
-            if (!payload.policyName) {
-                alert('시즌명을 입력하세요.');
-                payload.policyName.focus()
-                return;
-            }
-            if (!payload.startDate) {
-                alert('시작일을 선택하세요.');
-                return;
-            }
-            if (!payload.endDate) {
-                alert('종료일을 선택하세요.');
-                return;
-            }
-            if (!payload.discountRate) {
-                alert('추가 요금을 입력하세요.');
-                return;
-            }
-            if (payload.startDate > payload.endDate) {
-                alert('종료일은 시작일보다 이후여야 합니다.');
-                return;
-            }
-        }
-
-        /* 요일 정책 */
-        if (type === 'WEEKLY') {
-            const rates = {};
-            let isValid = true;
-
-            document.querySelectorAll('.wd-cell').forEach(cell => {
-                const input = cell.querySelector('.wd-inp');
-                const day = cell.dataset.day;
-                const value = input?.value.trim();
-
-                if (!value) {
-                    alert(day + '요일 요금을 입력하세요.');
-                    input.focus();
-                    isValid = false;
-                    return;
-                }
-
-                // 숫자 변환 (+, % 제거)
-                const rate = parseFloat(value.replace('%', '').replace('+', ''));
-
-                if (isNaN(rate)) {
-                    alert(day + '요일 요금은 숫자여야 합니다.');
-                    input.focus();
-                    isValid = false;
-                    return;
-                }
-
-                rates[day] = rate;
+        ['policy-season', 'policy-room', 'policy-option']
+            .forEach(id => {
+                document.getElementById(id).style.display =
+                    (id === targetId ? '' : 'none');
             });
+    }
 
-            if (!isValid) return;
+    /* 시즌 데이터 추출 */
+    function getSeasonData() {
 
-            payload = {
-                policyName  : '요일 정책',
-                repeatType  : 'WEEKLY',
-                rates       : rates   // 요일별 값
-            };
+        const name = document.querySelector('#season-name');
+        const start = document.querySelector('#season-start');
+        const end = document.querySelector('#season-end');
+        const extra = document.querySelector('#season-extra');
+
+        let rateValue = parseFloat(
+            extra.value.replace('%', '').replace('+', '')
+        );
+
+        /* 필수값 검증 */
+        if (!name.value) {
+            alert('시즌명을 입력하세요.');
+            name.focus();
+            return null;
         }
 
-        const method = policyId ? 'PUT' : 'POST';
-        const url = policyId
-            ? `/api/admin/policy/${policyId}`
-            : `/api/admin/policy`;
+        if (!start.value) {
+            alert('시작일을 선택하세요.');
+            start.focus();
+            return null;
+        }
 
-        _ajax(method, url, payload, (err) => {
-            if (err) {
-                alert(policyId ? '수정을 실패하였습니다.' : '등록을 실패하였습니다.');
+        if (!end.value) {
+            alert('종료일을 선택하세요.');
+            end.focus();
+            return null;
+        }
+
+        if (isNaN(rateValue)) {
+            alert('추가 요금을 숫자로 입력하세요.');
+            extra.focus();
+            return null;
+        }
+
+        if (start.value > end.value) {
+            alert('종료일은 시작일보다 이후여야 합니다.');
+            return null;
+        }
+
+        return {
+            policyName: name.value,
+            repeatType: 'Season',
+            startDate: start.value,
+            endDate: end.value,
+            discountRate: rateValue
+        };
+    }
+
+    /* 시즌 등록 */
+    function addSeason() {
+        const name = document.getElementById('season-name');
+        const repeatType = document.getElementById('season-repeat-type');
+        const start = document.getElementById('season-start');
+        const end = document.getElementById('season-end');
+        const rate = document.getElementById('season-extra');
+
+        const data = {
+            policyName: name.value,
+            repeatType: repeatType.value,
+            startDate: start.value,
+            endDate: end.value,
+            discountRate: parseFloat(rate.value || 0)
+        };
+
+        axios.post('/admin/policy/season', data)
+            .then(() => location.reload())
+            .catch(err => console.error(err));
+    }
+
+    /* 시즌 수정 */
+    function updateSeason(policyId) {
+        const name = document.getElementById('season-name');
+        const repeatType = document.getElementById('season-repeat-type');
+        const start = document.getElementById('season-start');
+        const end = document.getElementById('season-end');
+        const rate = document.getElementById('season-extra');
+
+        const data = {
+            policyId: policyId,
+            policyName: name.value,
+            repeatType: repeatType.value,
+            startDate: start.value,
+            endDate: end.value,
+            discountRate: parseFloat(rate.value || 0)
+        };
+
+        axios.put('/admin/policy/season', data)
+            .then(() => location.reload())
+            .catch(err => console.error(err));
+    }
+
+    /* 요일 수정만 */
+    function updateWeekly() {
+
+        const list = [];
+
+        let hasError = false;
+
+        document.querySelectorAll('.wd-cell').forEach(cell => {
+
+            const input = cell.querySelector('.wd-inp');
+            const day = cell.dataset.day;
+
+            let value = input.value.trim();
+
+            // 기본 → 0
+            if (value === '기본') {
+                value = 0;
+            } else {
+                value = parseFloat(value.replace('%', '').replace('+', ''));
+            }
+
+            if (isNaN(value)) {
+                alert(day + '요일 값을 확인하세요.');
+                input.focus();
+                hasError = true;
                 return;
             }
 
-            alert(policyId ? '수정 완료되었습니다.' : '등록 완료되었습니다.');
+            list.push({
+                policyName: day,
+                repeatType: 'Weekly',
+                discountRate: value
+            });
+        });
 
-            resetForm();      // card 초기화
-            location.reload(); // card 목록 갱신
+        if (hasError) return;
+
+        _ajax('PUT', '/admin/policy/weekly', list, (err) => {
+            if (err) {
+                alert('저장 실패');
+                return;
+            }
+
+            alert('요일 정책 저장 완료');
+            location.reload();
         });
     }
 
-    /* 우측 card row 클릭 시 좌측 card 채우기 */
+    /* 선택 */
     function selectSeason(id, name, startDate, endDate, extra) {
+
         document.querySelector('#season-id').value = id;
         document.querySelector('#season-name').value = name;
         document.querySelector('#season-start').value = startDate;
         document.querySelector('#season-end').value = endDate;
-        document.querySelector('#season-extra').value = extra;
+
+        document.querySelector('#season-extra').value =
+            (extra > 0 ? '+' + extra : extra);
+    }
+
+    function selectSeasonFromRow(row) {
+        document.getElementById('season-id').value = row.dataset.id;
+        document.getElementById('season-name').value = row.dataset.name;
+        document.getElementById('season-repeat-type').value = row.dataset.repeat;
+        document.getElementById('season-start').value = row.dataset.start;
+        document.getElementById('season-end').value = row.dataset.end;
+        document.getElementById('season-extra').value = row.dataset.rate;
     }
 
     /* card 초기화 */
@@ -511,37 +576,16 @@ const policy = (() => {
         document.querySelector('#season-extra').value = '';
     }
 
-    return {switchTab, savePolicy, selectSeason};
+    return {
+        switchTab,
+        addSeason,
+        updateSeason,
+        updateWeekly,
+        selectSeason,
+        selectSeasonFromRow,
+        resetForm
+    };
 
-    // function saveSeason() {
-    //     const payload = {
-    //         name: document.querySelector('#season-name')?.value,
-    //         period: document.querySelector('#season-period')?.value,
-    //         extra: document.querySelector('#season-extra')?.value,
-    //         roomType: document.querySelector('#season-room-type')?.value,
-    //     };
-    //     _ajax('POST', '/api/admin/policy/seasons', payload, (err) => {
-    //         if (err) {
-    //             alert('저장 실패');
-    //             return;
-    //         }
-    //         alert('시즌 정책이 저장되었습니다.');
-    //     });
-    // }
-    //
-    // function saveWeekday() {
-    //     const rates = {};
-    //     document.querySelectorAll('.wd-cell').forEach(cell => {
-    //         rates[cell.dataset.day] = cell.querySelector('.wd-inp')?.value;
-    //     });
-    //     _ajax('POST', '/api/admin/policy/weekday', {rates}, (err) => {
-    //         if (err) {
-    //             alert('저장 실패');
-    //             return;
-    //         }
-    //         alert('요일 정책이 저장되었습니다.');
-    //     });
-    // }
 })();
 
 

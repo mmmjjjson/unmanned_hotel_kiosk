@@ -1,7 +1,6 @@
-package hotel_kiosk.service.admin;
+package hotel_kiosk.security;
 
 import hotel_kiosk.domain.admin.Admin;
-import hotel_kiosk.mapper.admin.AdminMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,14 +23,14 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AdminDetailsService implements UserDetailsService {
     @Autowired
-    private final AdminMapper adminMapper;
+    private final AuthMapper authMapper;
 
     @Override
     /* 관리자 인증 */
     public UserDetails loadUserByUsername(String username) {
         log.info("loadUserByUsername: {}", username);
 
-        Admin admin = adminMapper.findByAdminId(username);
+        Admin admin = authMapper.findByAdminId(username);
 
         if (admin == null) {
             throw new UsernameNotFoundException("존재하지 않는 관리자");

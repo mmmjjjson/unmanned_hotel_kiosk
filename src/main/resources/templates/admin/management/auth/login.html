@@ -59,10 +59,8 @@
                     <!-- ① 로그인 실패 에러 박스 -->
                     <!--   Controller 에서 model.addAttribute("errorMsg", ...) 로 직접 전달하거나
                            Spring Security 기본 예외 메시지를 사용 -->
-                    <div class="error-box"
-                         th:if="${errorMsg != null}"
-                         th:text="${errorMsg}">
-                        아이디 또는 비밀번호를 확인해주세요.
+                    <div class="error-box" th:if="${errorMsg}">
+                        <span th:text="${errorMsg}">아이디 또는 비밀번호를 확인해주세요.</span>
                     </div>
 
                     <!-- ② 관리자 ID -->
@@ -201,9 +199,24 @@
 <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
      JavaScript
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
-<script>
+<script th:inline="javascript">
+    /* ────────── 로그인 아이디 검증 및 저장 ──────────── */
+    const input = document.querySelector(".inp-solo[name='username']");
+    const form = document.querySelector("#loginForm");
 
-    /* ── 뷰 전환 ────────────────────────────────── */
+    const savedId = sessionStorage.getItem("loginId");
+
+    if (savedId && input) {
+        input.value = savedId;
+    }
+
+    if (form) {
+        form.addEventListener("submit", function () {
+            sessionStorage.setItem("loginId", input.value);
+        });
+    }
+
+    /* ───────────────── 뷰 전환 ─────────────────── */
     function switchToVerify() {
         document.getElementById('viewLogin').classList.remove('active');
         document.getElementById('viewVerify').classList.add('active');
@@ -217,7 +230,7 @@
         clearInterval(_timer);
     }
 
-    /* ── 모달 제어 ──────────────────────────────── */
+    /* ─────────────── 모달 제어 ─────────────────── */
     function openOverlay(id) {
         document.getElementById(id)?.classList.add('open');
     }
@@ -236,10 +249,10 @@
     });
 
     /* ── 서버에서 failCount 주입 → 5회 시 자동 모달 ── */
-    const _failCount = /*[[${failCount != null ? failCount : 0}]]*/ 0;
+    const _failCount = [[${failCount != null ? failCount : 0}]];
     if (Number(_failCount) >= 5) openOverlay('modalLocked');
 
-    /* ── 타이머 ─────────────────────────────────── */
+    /* ───────────────── 타이머 ──────────────────── */
     let _timer = null;
 
     function startTimer(totalSec) {
@@ -271,7 +284,7 @@
         }, 1000);
     }
 
-    /* ── 인증번호 발송 ──────────────────────────── */
+    /* ────────────── 인증번호 발송 ──────────────── */
     function sendCode() {
         const email = document.getElementById('verifyEmail').value.trim();
         if (!email) {
@@ -302,7 +315,7 @@
         startTimer(300);
     }
 
-    /* ── 인증번호 확인 ──────────────────────────── */
+    /* ───────────── 인증번호 확인 ───────────────── */
     function confirmCode() {
         const code = document.getElementById('verifyCode').value.trim();
         if (!code) {
@@ -310,7 +323,7 @@
             return;
         }
 
-        // ── AJAX 활성화 시 아래 주석 해제 ──────────────────────
+        // ─────────── AJAX 활성화 시 아래 주석 해제 ─────────────
         // fetch('/api/admin/email/verify/confirm', {
         //   method : 'POST',
         //   headers: { 'Content-Type': 'application/json', [csrfHeader]: csrfToken },
@@ -329,7 +342,7 @@
         switchToLogin();
     }
 
-    /* ── 로그인 폼 유효성 검사 ──────────────────── */
+    /* ────────── 로그인 폼 유효성 검사 ──────────── */
     document.getElementById('loginForm')?.addEventListener('submit', function (e) {
         const id = document.getElementById('username').value.trim();
         const pw = document.getElementById('password').value.trim();
@@ -352,7 +365,6 @@
             this.classList.remove('is-error');
         });
     });
-
 </script>
 </body>
 </html>

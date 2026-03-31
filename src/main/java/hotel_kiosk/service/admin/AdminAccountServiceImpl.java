@@ -1,6 +1,6 @@
 package hotel_kiosk.service.admin;
 
-import hotel_kiosk.mapper.admin.AuthMapper;
+import hotel_kiosk.security.AuthMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

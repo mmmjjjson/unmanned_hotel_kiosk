@@ -2,7 +2,14 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="hotel_kiosk.mapper.admin.AuthMapper">
+<mapper namespace="hotel_kiosk.security.AuthMapper">
+    <!-- 관리자 인증 -->
+    <select id="findByAdminId" resultType="hotel_kiosk.domain.admin.Admin">
+        SELECT *
+        FROM admin
+        WHERE admin_id = #{adminId}
+    </select>
+
     <!-- 관리자 이메일 존재 여부 -->
     <select id="existsByEmail" resultType="int">
         SELECT COUNT(*)
@@ -17,4 +24,28 @@
         WHERE admin_grade = 'SUPER'
         LIMIT 1
     </select>
+
+    <update id="increaseFailCount">
+        UPDATE admin
+        SET fail_count = fail_count + 1
+        WHERE admin_id = #{adminId}
+    </update>
+
+    <select id="findFailCount" resultType="java.lang.Integer">
+        SELECT fail_count
+        FROM admin
+        WHERE admin_id = #{adminId}
+    </select>
+
+    <update id="lockAdmin">
+        UPDATE admin
+        SET statement = 'Locked'
+        WHERE admin_id = #{adminId}
+    </update>
+
+    <update id="resetFailCount">
+        UPDATE admin
+        SET fail_count = 0
+        WHERE admin_id = #{adminId}
+    </update>
 </mapper>

@@ -1,5 +1,6 @@
 package hotel_kiosk.dto.admin;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -20,7 +21,11 @@ public class PricingPolicyDTO {
 
     private String repeatType; // '반복 주기'
     private String repeatValue; // '반복 조건'
+
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate startDate; // '요금 적용 시작일'
+
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate endDate; // '요금 적용 종료일'
     private Double discountRate; // '할인율'
 }

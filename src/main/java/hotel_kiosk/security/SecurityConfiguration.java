@@ -1,7 +1,6 @@
-package hotel_kiosk.config;
+package hotel_kiosk.security;
 
-import hotel_kiosk.service.admin.AdminDetailsService;
-import jakarta.servlet.http.HttpSession;
+import hotel_kiosk.domain.admin.Admin;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.context.annotation.Bean;
@@ -30,21 +29,12 @@ import org.springframework.security.web.SecurityFilterChain;
 @RequiredArgsConstructor
 public class SecurityConfiguration {
     private final AdminDetailsService adminDetailsService;
+    private final AuthMapper authMapper;
 
-    /**
-     * 로그인 실패 횟수 세션 키
-     */
-    private static final String SESSION_FAIL_COUNT = "loginFailCount";
-
-    /**
-     * 계정 잠금 세션 키
-     */
-    private static final String SESSION_LOCKED = "accountLocked";
-
-    /**
-     * 계정 잠금 임계값
-     */
+    /* 계정 잠금 임계값 */
     private static final int MAX_FAIL_COUNT = 5;
+    /* 마지막 로그인 아이디 세션 키 */
+    private static final String SESSION_LAST_ID = "LAST_LOGIN_ID";
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -86,11 +76,13 @@ public class SecurityConfiguration {
 
                         // 로그인 성공
                         .successHandler((request, response, authentication) -> {
-                            HttpSession session = request.getSession();
+                            String username = authentication.getName();
 
-                            // 로그인 성공 -> 로그인 실패 횟수 초기화
-                            session.setAttribute(SESSION_FAIL_COUNT, 0);
-                            session.setAttribute(SESSION_LOCKED, false);
+                            // 로그인 성공 시 DB 로그인 실패 횟수 초기화
+                            authMapper.resetFailCount(username);
+
+                            // 로그인 세션 제거
+                            request.getSession().removeAttribute(SESSION_LAST_ID);
 
                             response.sendRedirect("/admin/dashboard");
                         })
@@ -105,6 +97,10 @@ public class SecurityConfiguration {
                              * 반드시 exception.getCause()까지 확인해야 함
                              */
                             Throwable cause = exception.getCause();
+                            String username = request.getParameter("username");
+
+                            // 마지막 로그인 아이디 세션 저장
+                            request.getSession().setAttribute(SESSION_LAST_ID, username);
 
                             // 잠긴 계정
                             if (exception instanceof LockedException || cause instanceof LockedException) {
@@ -124,20 +120,25 @@ public class SecurityConfiguration {
                                 return;
                             }
 
-                            HttpSession session = request.getSession();
+                            Admin admin = authMapper.findByAdminId(username);
 
-                            Integer failCount = (Integer) session.getAttribute(SESSION_FAIL_COUNT);
-                            failCount = (failCount == null) ? 1 : failCount + 1;
-
-                            session.setAttribute(SESSION_FAIL_COUNT, failCount);
-
-                            // 5회 이상 실패 시 계정 잠금
-                            if (failCount >= MAX_FAIL_COUNT) {
-                                session.setAttribute(SESSION_LOCKED, true);
-                                response.sendRedirect("/admin/login?error=locked");
-                            } else {
+                            if (admin == null) {
                                 response.sendRedirect("/admin/login?error=fail");
+                                return;
                             }
+
+                            // DB 로그인 실패 횟수 증가
+                            authMapper.increaseFailCount(username);
+
+                            admin = authMapper.findByAdminId(username);
+
+                            if (admin.getFailCount() >= MAX_FAIL_COUNT) {
+                                authMapper.lockAdmin(username); // DB의 statement 잠금 처리
+                                response.sendRedirect("/admin/login?error=locked");
+                                return;
+                            }
+
+                            response.sendRedirect("/admin/login?error=fail");
                         })
 
                         // 파라미터 이름 (HTML name 속성과 일치해야 함)
