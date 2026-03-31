@@ -79,9 +79,9 @@
     }
 
     .room-name {
-      font-family: 'Noto Serif KR', serif;
       font-size: 3.2cqw; font-weight: 500;
       color: var(--text);
+      margin-bottom: 1cqw;
     }
 
     .room-detail-row {
@@ -89,8 +89,9 @@
     }
 
     .room-detail-item {
-      display: flex; align-items: center; gap: 1.5cqw;
-      font-size: 2.4cqw;
+      display: flex; align-items: flex-start; justify-content: space-between;
+      margin-top: 2cqw;
+      font-size: 2.6cqw;
     }
 
     .room-detail-key {
@@ -101,7 +102,8 @@
     .room-detail-val {
       font-family: 'Montserrat', sans-serif;
       color: var(--text); font-weight: 500;
-      font-size: 2.2cqw;
+      text-align: right;
+      margin-left: auto;
     }
 
     /* 선택 표시 */
@@ -172,7 +174,7 @@
   <div class="guide-bar">숙박 연장을 원하는 예약 정보를 선택해 주세요.</div>
 
   <!-- 객실 카드 목록 -->
-  <div class="content-area" id="roomList"></div>
+  <div class="content-area" id="reservation"></div>
 
   <!-- 하단 확인 버튼 -->
   <div class="footer">
@@ -182,79 +184,101 @@
 </div>
 
 <script>
-  /* ── 샘플 데이터 (서버 응답으로 교체) ── */
-  const rooms = [
-    {
-      id: 1,
-      name: '객실 명 (뷰)',
-      guest: '예약자 명',
-      phone: '연락처',
-      stay: '26.04.01 ~ 26.04.05',
-    },
-    {
-      id: 2,
-      name: '객실 명 (뷰)',
-      guest: '예약자 명',
-      phone: '연락처',
-      stay: '26.05.12 ~ 26.05.15',
-    },
-  ];
+  const reservation = JSON.parse(sessionStorage.getItem('reservation'))
+  const reservationId = reservation.reservationId
+  console.log(reservation)
+  console.log(reservationId)
 
-  let selectedId = null;
+  // todo!!!!!! reservation의 roomNo와 같은 객실 정보 불러오기
+  fetch('/extended/available', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({reservationId: reservationId})
+  })
+          .then(res => {
+            if (res.ok && res.headers.get('content-length') !== '0') {
+              return res.json()
+            }
+            return null
+          })
+          .then(function(reservationDetail) {
+            if (reservationDetail) {
+              sessionStorage.setItem('reservationDetail', JSON.stringify(reservationDetail))
+              console.log(reservationDetail)
+              renderRoom()
+            } else {
 
-  function renderRooms() {
-    const list = document.getElementById('roomList');
-    list.innerHTML = rooms.map(r => `
-      <div class="room-card" id="card-${r.id}" onclick="selectRoom(${r.id})">
-        <div class="room-photo">
-          <span class="room-photo-label">객실 사진</span>
+            }
+          })
+
+  /* 예약 정보 출력 */
+  function renderRoom() {
+    const grid = document.getElementById('reservation')
+    const details = JSON.parse(sessionStorage.getItem('reservationDetail'))
+
+    for (let i = 0; i < details.length; i++) {
+      const detail = details[i]
+      console.log(detail)
+      let phone = detail.memberPhone.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3');
+
+      grid.innerHTML += `
+    <div class="room-card" id="card-${detail.roomNo}" onclick="selectRoom('${detail.roomNo}')">
+            <div class="room-photo">
+                <span class="room-photo-label">객실 사진</span>
+            </div>
+            <div class="room-info-col">
+                <div class="room-name">${detail.roomName} (${detail.roomView})</div>
+                <div class="room-detail-row">
+                    <div class="room-detail-item">
+                        <span class="room-detail-key">예약자 명</span>
+                        <span class="room-detail-val">${detail.memberName}</span>
+                    </div>
+                    <div class="room-detail-item">
+                        <span class="room-detail-key">연락처</span>
+                        <span class="room-detail-val">${phone}</span>
+                    </div>
+                    <div class="room-detail-item">
+                        <span class="room-detail-key">숙박 기간</span>
+                        <span class="room-detail-val">${detail.checkinDate}<br> ~ ${detail.checkoutDate}</span>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="room-info-col">
-          <div class="room-name">${r.name}</div>
-          <div class="room-detail-row">
-            <div class="room-detail-item">
-              <span class="room-detail-key">예약자 명</span>
-              <span class="room-detail-val">${r.guest}</span>
-            </div>
-            <div class="room-detail-item">
-              <span class="room-detail-key">연락처</span>
-              <span class="room-detail-val">${r.phone}</span>
-            </div>
-            <div class="room-detail-item">
-              <span class="room-detail-key">숙박 기간</span>
-              <span class="room-detail-val">${r.stay}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    `).join('');
+    `
+    }
   }
 
-  function selectRoom(id) {
-    /* 이전 선택 해제 */
-    if (selectedId !== null) {
-      document.getElementById(`card-${selectedId}`).classList.remove('selected');
+  /* 객실 선택 활성화 및 선택 객실번호 저장 */
+  let selectedRoomNo = null
+
+  function selectRoom(roomNo) {
+    // 선택한 객실 재클릭 -> 선택 취소
+    if (selectedRoomNo === roomNo) {
+      document.getElementById(`card-${roomNo}`).classList.remove('selected')
+      selectedRoomNo = null
+      document.getElementById('btnConfirm').disabled = true
+      document.getElementById('btnConfirm').style.background = ''
+      return
     }
-    /* 같은 카드 재클릭 시 해제 */
-    if (selectedId === id) {
-      selectedId = null;
-      document.getElementById('btnConfirm').disabled = true;
-      return;
+
+    if (selectedRoomNo !== null) {
+      document.getElementById(`card-${selectedRoomNo}`).classList.remove('selected');
     }
-    selectedId = id;
-    document.getElementById(`card-${id}`).classList.add('selected');
+
+    selectedRoomNo = roomNo;
+    document.getElementById(`card-${roomNo}`).classList.add('selected');
     document.getElementById('btnConfirm').disabled = false;
+    document.getElementById('btnConfirm').style.background = '#1a1a1a';
   }
 
   function confirmSelection() {
-    if (!selectedId) return;
-    const room = rooms.find(r => r.id === selectedId);
-    alert(`선택된 객실: ${room.name}\n숙박 기간: ${room.stay}\n연장 화면으로 이동합니다.`);
+    if (!selectedRoomNo) return
+
+    // todo!!!!!!!!!! 로그에 undefined 찍힘
+    console.log(selectedRoomNo)
+    sessionStorage.setItem('selectedRoomNo', selectedRoomNo); // roomNo 저장
+    // window.location.href = '/extended/extend';
   }
-
-  function goHome() { alert('메인 화면으로 이동'); }
-
-  renderRooms();
 </script>
 <script th:src="@{/js/customer/header.js}"></script>
 </body>

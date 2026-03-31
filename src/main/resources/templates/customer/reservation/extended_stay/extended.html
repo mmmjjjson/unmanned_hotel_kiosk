@@ -221,7 +221,11 @@
     </div>
 </div>
 
+<script th:src="@{/js/customer/header.js}"></script>
+<script th:src="@{/js/customer/2actionBtns.js}"></script>
+<script th:src="@{/js/customer/modal.js}"></script>
 <script>
+    // todo!!!!!!!! 화면에 '숙박 연장은 체크아웃 날짜 이전으로만 가능합니다.' 메시지 추가
     /* 예약번호 앞 6자리 입력 후 뒤 칸 자동 포커스 */
     document.getElementById('reservationFront').addEventListener('input', function() {
         if (this.value.length === 6) {
@@ -233,22 +237,40 @@
     function searchReservation() {
         // 예약번호 저장
         const reservation1stId = document.getElementById('reservationFront').value
-        const reservation2stId = document.getElementById('reservationBack').value
-        console.log(reservation1stId)
-        console.log(reservation2stId)
+        const reservation2ndId = document.getElementById('reservationBack').value
 
-        // todo!!!!!!!!! 예외 처리 모달 작성
-        // 예약 조회 눌렀을 때 모달 안 뜨는 거에서 멈췄음 이후 진행
-        if (!reservation1stId || !reservation2stId) {
+        if (!reservation1stId || !reservation2ndId) {
             openModal()
+            document.querySelector('.modal-msg').textContent = '예약 번호 형식이 올바르지 않습니다.\n다시 입력해 주세요.'
             return
         }
 
-        window.location.href = '/extended/available'
+        const reservationId = reservation1stId + '-' + reservation2ndId
+        console.log(reservationId)
+
+        // todo!!!!!!!!! 예외 처리 모달 작성
+        // 예약 조회 눌렀을 때 모달 안 뜨는 거에서 멈췄음 이후 진행
+        fetch('/extended/check_info', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({reservationId: reservationId})
+        })
+            .then(res => res.text()
+            )
+            .then(function(text) {
+                console.log(text)
+                if (!text) {
+                    openModal()
+                    document.querySelector('.modal-msg').textContent = '숙박 기간을 연장할 수 없는 예약입니다.'
+                    return
+                }
+                const reservation = JSON.parse(text)
+                sessionStorage.setItem('reservation', JSON.stringify(reservation))
+                window.location.href = '/extended/available'
+            })
+
     }
 
 </script>
-<script th:src="@{/js/customer/header.js}"></script>
-<script th:src="@{/js/customer/2actionBtns.js}"></script>
 </body>
 </html>

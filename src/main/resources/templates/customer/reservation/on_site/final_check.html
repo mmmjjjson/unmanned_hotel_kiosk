@@ -364,8 +364,10 @@
     }
 
     /* 예약자, 예약 객실, 금액 정보 매칭 */
+    const phone = guestInfo.guestPhone.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3');
+
     document.getElementById('infoName').textContent = guestInfo.guestName
-    document.getElementById('infoPhone').textContent = guestInfo.guestPhone
+    document.getElementById('infoPhone').textContent = phone
     document.getElementById('infoStay').textContent = checkinDate + ' ~ ' + checkoutDate
     document.getElementById('infoTotal').textContent = total.toLocaleString() + '원'
     document.getElementById('infoPoint').textContent = expectedPoint.toLocaleString() + ' 포인트'

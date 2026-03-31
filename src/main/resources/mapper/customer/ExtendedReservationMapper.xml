@@ -5,7 +5,16 @@
 <mapper namespace="hotel_kiosk.mapper.customer.ExtendedReservationMapper">
     <!-- 예약번호 마지막 6자리로 예약 조회 -->
     <select id="selectReservationById" resultType="hotel_kiosk.domain.customer.Reservations">
-        SELECT * FROM reservations WHERE SUBSTRING_INDEX(reservation_id, '-', 1) = #{reservation1stId}
-                                     AND SUBSTRING_INDEX(reservation_id, '-', -1) = #{reservation2ndId};
+        SELECT * FROM reservations WHERE reservation_id = #{reservationId} AND checkout_date > CURDATE();
+    </select>
+
+    <!-- '예약 정보의 객실번호 = 객실 테이블의 객실번호'인 객실 정보 들고 오기 -->
+    <select id="selectReservationDetail" resultType="hotel_kiosk.dto.customer.AvailableRoomForExtendedDTO">
+        SELECT r.reservation_id, r.checkin_date, r.checkout_date,
+               m.member_name, m.member_phone, rm.room_name, rm.image_url, rm.room_view
+        FROM reservations r
+                 JOIN members m ON r.member_no = m.member_no
+                 JOIN room_master rm ON r.room_no = rm.room_no
+        WHERE r.reservation_id = #{reservationId} AND r.checkout_date > CURDATE();
     </select>
 </mapper>

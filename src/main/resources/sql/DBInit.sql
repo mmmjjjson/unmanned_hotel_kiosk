@@ -75,7 +75,7 @@ CREATE TABLE option_master
     option_id       BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '옵션 ID',
     option_name     VARCHAR(50)                            NOT NULL COMMENT '옵션명',
     option_category ENUM ('Meal', 'Leisure', 'Consumable') NOT NULL COMMENT '옵션 종류',
-    option_target   ENUM ('Adult', 'Child', 'Common')                NOT NULL COMMENT '옵션 적용 대상',
+    option_target   ENUM ('Adult', 'Child', 'Common')      NOT NULL COMMENT '옵션 적용 대상',
     option_price    INT                                    NOT NULL COMMENT '옵션별 요금'
 );
 
@@ -124,7 +124,8 @@ CREATE TABLE room_status
 -- 9. 예약
 CREATE TABLE reservations
 (
-    reservation_id VARCHAR(13) PRIMARY KEY COMMENT '예약 번호',
+    idx            BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT 'PK용 인덱스',
+    reservation_id VARCHAR(13)                       COMMENT '예약 번호',
     room_no        INT                                         NOT NULL COMMENT '객실 호수',
     member_no      BIGINT                                      NOT NULL COMMENT '고객 번호',
     status         ENUM ('Reserved', 'In', 'Out', 'Cancelled') NOT NULL COMMENT '예약 상태',
@@ -145,7 +146,8 @@ CREATE TABLE reservations
 DELIMITER $$
 
 CREATE TRIGGER before_insert_reservation
-    BEFORE INSERT ON reservations
+    BEFORE INSERT
+    ON reservations
     FOR EACH ROW
 BEGIN
     DECLARE new_id VARCHAR(13);
@@ -170,9 +172,9 @@ CREATE TABLE options_record
 (
     option_record_id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '예약별 옵션 기록 ID',
     reservation_id   VARCHAR(13) NOT NULL COMMENT '예약 번호',
-    option_id        BIGINT NOT NULL COMMENT '옵션 ID',
-    quantity         INT    NOT NULL COMMENT '옵션 수량',
-    option_charge    INT    NOT NULL COMMENT '옵션 총 부과 금액',
+    option_id        BIGINT      NOT NULL COMMENT '옵션 ID',
+    quantity         INT         NOT NULL COMMENT '옵션 수량',
+    option_charge    INT         NOT NULL COMMENT '옵션 총 부과 금액',
     FOREIGN KEY (reservation_id) REFERENCES reservations (reservation_id),
     FOREIGN KEY (option_id) REFERENCES option_master (option_id)
 );
@@ -181,7 +183,7 @@ CREATE TABLE options_record
 CREATE TABLE payments
 (
     payment_id     BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '결제 번호',
-    reservation_id VARCHAR(13)               NOT NULL COMMENT '예약 번호',
+    reservation_id VARCHAR(13)          NOT NULL COMMENT '예약 번호',
     pay_method     ENUM ('Card', 'Pay') NOT NULL COMMENT '결제 방식',
     approval_no    VARCHAR(50) COMMENT '카드 승인 번호',
     room_price     INT                  NOT NULL COMMENT '객실 총 부과 요금',
@@ -198,7 +200,7 @@ CREATE TABLE payments
 CREATE TABLE members_point
 (
     point_id       BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '포인트 ID',
-    member_no      BIGINT NOT NULL COMMENT '고객 번호',
+    member_no      BIGINT      NOT NULL COMMENT '고객 번호',
     reservation_id VARCHAR(13) NOT NULL COMMENT '예약 번호',
     change_date    DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '포인트 변동 일시',
     earning        INT      DEFAULT 0 COMMENT '적립 포인트 (+)',
