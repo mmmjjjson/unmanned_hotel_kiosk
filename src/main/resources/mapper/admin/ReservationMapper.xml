@@ -2,9 +2,9 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="hotel_kiosk.mapper.admin.AdminMapper">
+<mapper namespace="hotel_kiosk.mapper.admin.ReservationReadMapper">
     <!-- 예약 목록 -->
-    <select id="findAllReservation">
+    <select id="findAllReservation" resultType="hotel_kiosk.domain.customer.Reservations">
         SELECT *
         FROM hotel_kiosk.reservations r JOIN hotel_kiosk.members m
         ON r.member_no = m.member_no
@@ -12,19 +12,19 @@
     </select>
 
     <!-- 예약 조회 -->
-    <select id="findReservationByCheckin">
+    <select id="findReservationByCheckin" resultType="hotel_kiosk.domain.customer.Reservations">
         SELECT *
         FROM hotel_kiosk.reservations r JOIN hotel_kiosk.members m
         ON r.member_no = m.member_no
         WHERE r.checkin_date = #{checkinDate}
     </select>
-    <select id="findReservationByStatus">
+    <select id="findReservationByStatus" resultType="hotel_kiosk.domain.customer.Reservations">
         SELECT *
         FROM hotel_kiosk.reservations r JOIN hotel_kiosk.members m
         ON r.member_no = m.member_no
         WHERE r.status = #{status}
     </select>
-    <select id="findReservationByNum">
+    <select id="findReservationByNum" resultType="hotel_kiosk.domain.customer.Reservations">
         SELECT *
         FROM hotel_kiosk.reservations r JOIN hotel_kiosk.members m
         ON r.member_no = m.member_no

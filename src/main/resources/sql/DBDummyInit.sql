@@ -45,7 +45,12 @@ VALUES (1101, 'Available'),
 
 -- members 더미 (reservations FK 때문에 필요)
 INSERT INTO members (member_name, member_phone, member_birth, reg_date, reservation_count, member_point)
-VALUES ('테스트', '01011111111', '1990-01-01', CURDATE(), 1, 100);
+VALUES ('테스트1', '01022222222', '1990-10-11', CURDATE(), 1, 100),
+('테스트2', '01033333333', '1990-02-02', CURDATE(), 1, 100),
+('테스트3', '01044444444', '1990-03-04', CURDATE(), 1, 100),
+('테스트4', '01055555555', '1990-05-05', CURDATE(), 1, 100),
+('테스트5', '01066666666', '1990-06-07', CURDATE(), 1, 100),
+('테스트6', '01077777777', '1990-09-08', CURDATE(), 1, 100);
 -- member_no = 1 로 가정
 
 -- reservations 더미 (신규 요청: 3/30 ~ 4/1)

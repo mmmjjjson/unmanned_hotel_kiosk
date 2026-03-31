@@ -7,7 +7,6 @@ import java.util.List;
 
 @Mapper
 public interface ReservationReadMapper {
-
     /* 예약 목록 */
     List<Reservations> findAllReservation();
 

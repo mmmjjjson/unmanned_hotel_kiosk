@@ -27,7 +27,7 @@ class ReservationReadServiceTest {
 
     @Test
     void readByCheckIn() {
-        String checkIn = "";
+        String checkIn = "2026-03-28";
         List<ReservationDTO> reservationDTOS = reservationReadService.readByCheckIn(checkIn);
         for (ReservationDTO reservationDTO : reservationDTOS) {
             log.info(reservationDTO);
@@ -36,7 +36,7 @@ class ReservationReadServiceTest {
 
     @Test
     void readByStatus() {
-        String status = "";
+        String status = "Reserved";
         List<ReservationDTO> reservationDTOS = reservationReadService.readByStatus(status);
         for (ReservationDTO reservationDTO : reservationDTOS) {
             log.info(reservationDTO);
@@ -45,14 +45,14 @@ class ReservationReadServiceTest {
 
     @Test
     void readByNum() {
-        int num = 0;
+        int num = 35;
         ReservationDTO reservationDTO = reservationReadService.readByNum(num);
         log.info(reservationDTO);
     }
 
     @Test
     void readByName() {
-        String name = "";
+        String name = "테스트";
         ReservationDTO reservationDTO = reservationReadService.readByName(name);
         log.info(reservationDTO);
     }
@@ -62,7 +62,7 @@ class ReservationReadServiceTest {
         ReservationDTO reservationDTO = ReservationDTO.builder()
                 .reservationId(40L)
                 .status("Reserved")
-                .checkinDate(LocalDate.of(2026, 3, 31))
+                .checkinDate(LocalDate.of(2026, 4, 1))
                 .checkoutDate(LocalDate.of(2026, 4, 30))
                 .roomNo(1000)
                 .build();
