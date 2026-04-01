@@ -7,10 +7,11 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/admin")
@@ -63,8 +64,38 @@ public class AdminController {
     public String policy(Model model) {
         // 시즌 정책 목록
         List<PricingPolicyDTO> seasons = policyService.getAll();
-
         model.addAttribute("seasons", seasons);
+
+        // 요일 정책 목록
+        List<PricingPolicyDTO> weekly = policyService.getWeeklyPolicies();
+
+        Map<Integer, Double> weekdayMap = new HashMap<>();
+
+        // 기본값 0 세팅
+        for (int i = 1; i <= 7; i++) {
+            weekdayMap.put(i, 0.0);
+        }
+
+        // DB 저장
+        for (PricingPolicyDTO p : weekly) {
+
+            if (p.getRepeatValue() == null) continue;
+
+            String[] days = p.getRepeatValue().split(",");
+
+            for (String d : days) {
+
+                int day = Integer.parseInt(d);
+
+                // 이미 정책이 존재하면 최신 정책 유지
+                if (weekdayMap.get(day) != 0.0) continue;
+
+                // 최신 정책 기준으로 덮어쓰기
+                weekdayMap.put(day, p.getDiscountRate());
+            }
+        }
+
+        model.addAttribute("weekdayMap", weekdayMap);
 
         return "admin/operation/policy/policy";
     }

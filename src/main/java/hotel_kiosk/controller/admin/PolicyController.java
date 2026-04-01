@@ -7,6 +7,8 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 
 @Log4j2
 @RestController
@@ -15,12 +17,14 @@ import org.springframework.web.bind.annotation.*;
 public class PolicyController {
     private final PolicyService policyService;
 
+    /* 시즌 등록 */
     @PostMapping
     public void add(@RequestBody PricingPolicyDTO pricingPolicyDTO) {
         log.info("add post...");
         policyService.add(pricingPolicyDTO);
     }
 
+    /* 시즌 수정 */
     @PutMapping("/{policyId}")
     public void modify(
             @PathVariable Long policyId,
@@ -32,4 +36,12 @@ public class PolicyController {
         pricingPolicyDTO.setPolicyId(policyId);
         policyService.modify(pricingPolicyDTO);
     }
+
+    /* 요일 정책 저장 */
+    @PutMapping("/weekly")
+    @ResponseBody
+    public void updateWeekly(@RequestBody List<PricingPolicyDTO> list) {
+        policyService.addWeeklyPolicies(list);
+    }
+
 }

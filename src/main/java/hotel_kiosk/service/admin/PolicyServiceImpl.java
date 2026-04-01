@@ -31,7 +31,21 @@ public class PolicyServiceImpl implements PolicyService {
         policyMapper.insert(pricingPolicy);
     }
 
-    /* 요금 정책 목록 */
+    /* 요일 요금 정책 저장 */
+    @Override
+    public void addWeeklyPolicies(List<PricingPolicyDTO> list) {
+        for (PricingPolicyDTO dto : list) {
+
+            dto.setPolicyName("요일 정책");
+            dto.setRepeatType("Weekly");
+
+            PricingPolicy policy = modelMapper.map(dto, PricingPolicy.class);
+
+            policyMapper.insert(policy);
+        }
+    }
+
+    /* 시즌 요금 정책 목록 */
     @Override
     public List<PricingPolicyDTO> getAll() {
         List<PricingPolicy> pricingPolicyList = policyMapper.selectAll();
@@ -45,6 +59,16 @@ public class PolicyServiceImpl implements PolicyService {
         for (PricingPolicyDTO pricingPolicyDTO : pricingPolicyDTOList) {
             log.info("PricingPolicyDTO : {}", pricingPolicyDTO);
         }
+
+        return pricingPolicyDTOList;
+    }
+
+    /* 요일 요금 정책 목록 */
+    @Override
+    public List<PricingPolicyDTO> getWeeklyPolicies() {
+        List<PricingPolicyDTO>  pricingPolicyDTOList = policyMapper.selectWeeklyPolicies();
+
+        log.info("PricingPolicyDTO : {}", pricingPolicyDTOList);
 
         return pricingPolicyDTOList;
     }
@@ -96,7 +120,8 @@ public class PolicyServiceImpl implements PolicyService {
         }
 
         // 2. 요일 정책 적용
-        String day = date.getDayOfWeek().toString();
+        int day = date.getDayOfWeek().getValue();
+        day = (day % 7) + 1;
 
         PricingPolicy weekly = policyMapper.findWeekly(day);
 

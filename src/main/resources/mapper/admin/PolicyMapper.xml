@@ -10,10 +10,19 @@
         VALUES (#{policyName}, #{repeatType}, #{repeatValue}, #{startDate}, #{endDate}, #{discountRate})
     </insert>
 
-    <!-- 요금 정책 목록 -->
+    <!-- 시즌 요금 정책 목록 -->
     <select id="selectAll" resultType="hotel_kiosk.domain.admin.PricingPolicy">
         SELECT *
         FROM hotel_kiosk.pricing_policy
+        ORDER BY policy_id DESC
+    </select>
+
+    <!-- 요일 요금 정책 목록 -->
+    <select id="selectWeeklyPolicies" resultType="hotel_kiosk.dto.admin.PricingPolicyDTO">
+        SELECT *
+        FROM pricing_policy
+        WHERE repeat_type = 'Weekly'
+        AND policy_name = '요일 정책'
         ORDER BY policy_id DESC
     </select>
 
@@ -61,14 +70,16 @@
     <select id="findSeasonByDate" resultType="hotel_kiosk.domain.admin.PricingPolicy">
         SELECT *
         FROM pricing_policy
-        WHERE repeat_type = 'SEASON'
+        WHERE repeat_type = #{repeatType}
         AND #{date} BETWEEN start_date AND end_date
     </select>
 
     <select id="findWeekly" resultType="hotel_kiosk.domain.admin.PricingPolicy">
         SELECT *
         FROM pricing_policy
-        WHERE repeat_type = 'WEEKLY'
-        AND repeat_value LIKE CONCAT('%', #{day}, '%')
+        WHERE repeat_type = 'Weekly'
+          AND FIND_IN_SET(#{day}, repeat_value)
+        ORDER BY policy_id DESC
+        LIMIT 1
     </select>
 </mapper>

@@ -1,3 +1,24 @@
+/* ── axios 기본 설정 ── */
+axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
+
+const csrfToken  = document.querySelector('meta[name="_csrf"]')?.content;
+const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
+
+if (csrfToken && csrfHeader) {
+  axios.defaults.headers.common[csrfHeader] = csrfToken;
+}
+
+// 에러 공통 처리
+function handleError(error) {
+  console.error(error);
+
+  if (error.response) {
+    alert(error.response.data?.message || '서버 오류 발생');
+  } else {
+    alert('네트워크 오류');
+  }
+}
+
 /* ══════════════════════════════════════════════════════
    main.js  |  공통 유틸 (모달·시계·권한토글·AJAX 래퍼)
    모든 페이지에서 공통으로 로드
@@ -56,9 +77,6 @@ function filterAccounts(el, type) {
    실제 사용 시 아래 주석 해제하고 mock 부분 삭제
 ══════════════════════════════════════════════════════ */
 function _ajax(method, url, data, cb) {
-  const csrfToken  = document.querySelector('meta[name="_csrf"]')?.content;
-  const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
-
   const opts = {
     method,
     headers: {

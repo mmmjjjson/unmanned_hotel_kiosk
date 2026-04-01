@@ -391,6 +391,7 @@ const stock = (() => {
 ══════════════════════════════════════════════════════ */
 const policy = (() => {
 
+    /* 정책 탭 이동 */
     function switchTab(el, targetId) {
         document.querySelectorAll('#policy-tab-bar .tab-item')
             .forEach(t => t.classList.remove('active'));
@@ -404,10 +405,29 @@ const policy = (() => {
             });
     }
 
+    let isEditMode = false;  // false = 등록 / true = 수정
+
+    /* '등록', '저장' 버튼 제어 */
+    function toggleButtons() {
+        const addBtn = document.getElementById('btn-add');
+        const saveBtn = document.getElementById('btn-save');
+
+        if (isEditMode) {
+            // 수정 모드
+            addBtn.style.display = 'none';   // 또는 disabled = true
+            saveBtn.style.display = '';
+        } else {
+            // 등록 모드
+            addBtn.style.display = '';
+            saveBtn.style.display = '';
+        }
+    }
+
     /* 시즌 데이터 추출 */
     function getSeasonData() {
 
         const name = document.querySelector('#season-name');
+        const repeatType = document.querySelector('#season-repeat-type');
         const start = document.querySelector('#season-start');
         const end = document.querySelector('#season-end');
         const extra = document.querySelector('#season-extra');
@@ -420,6 +440,12 @@ const policy = (() => {
         if (!name.value) {
             alert('시즌명을 입력하세요.');
             name.focus();
+            return null;
+        }
+
+        if (!repeatType.value) {
+            alert('반복 주기를 선택하세요.');
+            repeatType.focus();
             return null;
         }
 
@@ -436,7 +462,7 @@ const policy = (() => {
         }
 
         if (isNaN(rateValue)) {
-            alert('추가 요금을 숫자로 입력하세요.');
+            alert('요금을 숫자로 입력하세요.');
             extra.focus();
             return null;
         }
@@ -448,7 +474,7 @@ const policy = (() => {
 
         return {
             policyName: name.value,
-            repeatType: 'Season',
+            repeatType: repeatType.value,
             startDate: start.value,
             endDate: end.value,
             discountRate: rateValue
@@ -457,53 +483,53 @@ const policy = (() => {
 
     /* 시즌 등록 */
     function addSeason() {
-        const name = document.getElementById('season-name');
-        const repeatType = document.getElementById('season-repeat-type');
-        const start = document.getElementById('season-start');
-        const end = document.getElementById('season-end');
-        const rate = document.getElementById('season-extra');
 
-        const data = {
-            policyName: name.value,
-            repeatType: repeatType.value,
-            startDate: start.value,
-            endDate: end.value,
-            discountRate: parseFloat(rate.value || 0)
-        };
+        if (isEditMode) {
+            alert('신규 등록은 초기화 후 사용하세요.');
+            return;
+        }
 
-        axios.post('/admin/policy/season', data)
-            .then(() => location.reload())
-            .catch(err => console.error(err));
+        const data = getSeasonData();
+        if (!data) return;
+
+        axios.post('/admin/policy', data)
+            .then(() => {
+                alert('등록 완료되었습니다.')
+                location.reload()
+            })
+            .catch(handleError);
     }
 
     /* 시즌 수정 */
-    function updateSeason(policyId) {
-        const name = document.getElementById('season-name');
-        const repeatType = document.getElementById('season-repeat-type');
-        const start = document.getElementById('season-start');
-        const end = document.getElementById('season-end');
-        const rate = document.getElementById('season-extra');
+    function updateSeason() {
 
-        const data = {
-            policyId: policyId,
-            policyName: name.value,
-            repeatType: repeatType.value,
-            startDate: start.value,
-            endDate: end.value,
-            discountRate: parseFloat(rate.value || 0)
-        };
+        if (!isEditMode) {
+            alert('수정할 항목을 선택하세요.');
+            return;
+        }
 
-        axios.put('/admin/policy/season', data)
-            .then(() => location.reload())
-            .catch(err => console.error(err));
+        const policyId = document.getElementById('season-id').value;
+
+        if (!policyId) {
+            alert('정책 ID가 없습니다.');
+            return;
+        }
+
+        const data = getSeasonData();
+        if (!data) return;
+
+        axios.put(`/admin/policy/${policyId}`, data)
+            .then(() => {
+                alert('저장 완료되었습니다.')
+                location.reload()
+            })
+            .catch(handleError);
     }
 
-    /* 요일 수정만 */
+    /* 요일 수정 */
     function updateWeekly() {
 
-        const list = [];
-
-        let hasError = false;
+        const map = {}; // rate별로 요일 묶기
 
         document.querySelectorAll('.wd-cell').forEach(cell => {
 
@@ -511,54 +537,46 @@ const policy = (() => {
             const day = cell.dataset.day;
 
             let value = input.value.trim();
+            // % 제거 + 숫자 변환
+            value = parseFloat(value.replace('%','').replace('+','')) || 0;
 
-            // 기본 → 0
-            if (value === '기본') {
-                value = 0;
-            } else {
-                value = parseFloat(value.replace('%', '').replace('+', ''));
+            if (!map[value]) {
+                map[value] = [];
             }
 
-            if (isNaN(value)) {
-                alert(day + '요일 값을 확인하세요.');
-                input.focus();
-                hasError = true;
-                return;
-            }
+            map[value].push(day);
+        });
+
+        const list = [];
+
+        Object.keys(map).forEach(rate => {
 
             list.push({
-                policyName: day,
+                policyName: '요일 정책',
                 repeatType: 'Weekly',
-                discountRate: value
+                repeatValue: map[rate].join(','),
+                discountRate: parseFloat(rate),
+                startDate: '2000-01-01',
+                endDate: '2099-12-31'
             });
         });
 
-        if (hasError) return;
-
-        _ajax('PUT', '/admin/policy/weekly', list, (err) => {
-            if (err) {
-                alert('저장 실패');
-                return;
-            }
-
-            alert('요일 정책 저장 완료');
-            location.reload();
+        axios.put('/admin/policy/weekly', list)
+            .then(() => {
+                alert('요일 정책 저장 완료되었습니다.');
+                location.reload();
+            }).catch(err => {
+            console.error(err);
+            alert('저장이 실패하였습니다.');
         });
     }
 
     /* 선택 */
-    function selectSeason(id, name, startDate, endDate, extra) {
-
-        document.querySelector('#season-id').value = id;
-        document.querySelector('#season-name').value = name;
-        document.querySelector('#season-start').value = startDate;
-        document.querySelector('#season-end').value = endDate;
-
-        document.querySelector('#season-extra').value =
-            (extra > 0 ? '+' + extra : extra);
-    }
-
     function selectSeasonFromRow(row) {
+
+        isEditMode = true;
+        toggleButtons();
+
         document.getElementById('season-id').value = row.dataset.id;
         document.getElementById('season-name').value = row.dataset.name;
         document.getElementById('season-repeat-type').value = row.dataset.repeat;
@@ -569,8 +587,12 @@ const policy = (() => {
 
     /* card 초기화 */
     function resetForm() {
+
+        isEditMode = false;
+
         document.querySelector('#season-id').value = '';
         document.querySelector('#season-name').value = '';
+        document.querySelector('#season-repeat-type').value = 'None';
         document.querySelector('#season-start').value = '';
         document.querySelector('#season-end').value = '';
         document.querySelector('#season-extra').value = '';
@@ -581,7 +603,6 @@ const policy = (() => {
         addSeason,
         updateSeason,
         updateWeekly,
-        selectSeason,
         selectSeasonFromRow,
         resetForm
     };

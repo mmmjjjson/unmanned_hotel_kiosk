@@ -25,7 +25,7 @@
 
                 <div class="card-body">
                     <!-- 수정 시 사용할 시즌 정책 아이디 -->
-                    <input type="hidden" id="season-id">
+                    <input type="hidden" id="season-id" th:value="seasons.policyId">
 
                     <div class="fg mt-8" style="margin-bottom:12px">
                         <label class="lbl">시즌명</label>
@@ -48,12 +48,12 @@
                         <input class="inp" id="season-end" type="date">
                     </div>
                     <div class="fg" style="margin-bottom:12px">
-                        <label class="lbl">추가 요금 (%)</label>
+                        <label class="lbl">요금 (%)</label>
                         <input class="inp" id="season-extra" placeholder="예: +30">
                     </div>
                     <div class="form-actions">
-                        <button class="btn btn-gold" onclick="policy.addSeason()">등록</button>
-                        <button class="btn btn-primary"
+                        <button id="btn-add" class="btn btn-gold" onclick="policy.addSeason()">등록</button>
+                        <button id="btn-save" class="btn btn-primary"
                                 onclick="policy.updateSeason(document.getElementById('season-id').value)">저장
                         </button>
                     </div>
@@ -88,8 +88,9 @@
 
                             <td th:text="${s.policyName}"></td>
                             <td th:text="${s.repeatType == 'Monthly'} ? '월별' :
-                                         ${s.repeatType == 'Weekly'} ? '주별' :
-                                         '-'"></td>
+                                        (${s.repeatType == 'Weekly'} ? '주별' :
+                                        (${s.repeatType == 'None'} ? '-' : s.repeatType))
+                                    "></td>
                             <td th:text="${s.startDate + ' ~ ' + s.endDate}"></td>
                             <td th:text="${s.discountRate > 0 ? '+' + s.discountRate + '%' : s.discountRate + '%'}">
                             </td>
@@ -108,44 +109,34 @@
 
             <div class="card-body">
                 <div class="weekday-grid">
-                    <div th:each="wd : ${weekdayRates}"
-                         class="wd-cell"
-                         th:classappend="${wd.day == '토' or wd.day == '일' or wd.day == '금'} ? 'weekend'"
-                         th:data-day="${wd.day}">
-                        <div class="wd-name" th:text="${wd.day}">월</div>
-                        <input class="wd-inp" th:value="${wd.rate}">
-                    </div>
-                    <!-- fallback: 서버 데이터 없을 때 -->
-                    <th:block th:if="${#lists.isEmpty(weekdayRates)}">
-                        <div class="wd-cell" data-day="MON">
+                        <div class="wd-cell" data-day="1">
                             <div class="wd-name">월</div>
-                            <input class="wd-inp" type="text">
+                            <input class="wd-inp" th:value="${weekdayMap[1]}">
                         </div>
-                        <div class="wd-cell" data-day="TUE">
+                        <div class="wd-cell" data-day="2">
                             <div class="wd-name">화</div>
-                            <input class="wd-inp" type="text">
+                            <input class="wd-inp" th:value="${weekdayMap[2]}">
                         </div>
-                        <div class="wd-cell" data-day="WED">
+                        <div class="wd-cell" data-day="3">
                             <div class="wd-name">수</div>
-                            <input class="wd-inp" type="text">
+                            <input class="wd-inp" th:value="${weekdayMap[3]}">
                         </div>
-                        <div class="wd-cell" data-day="THU">
+                        <div class="wd-cell" data-day="4">
                             <div class="wd-name">목</div>
-                            <input class="wd-inp" type="text">
+                            <input class="wd-inp" th:value="${weekdayMap[4]}">
                         </div>
-                        <div class="wd-cell weekend" data-day="FRI">
+                        <div class="wd-cell weekend" data-day="5">
                             <div class="wd-name">금</div>
-                            <input class="wd-inp" type="text">
+                            <input class="wd-inp" th:value="${weekdayMap[5]}">
                         </div>
-                        <div class="wd-cell weekend" data-day="SAT">
+                        <div class="wd-cell weekend" data-day="6">
                             <div class="wd-name">토</div>
-                            <input class="wd-inp" type="text">
+                            <input class="wd-inp" th:value="${weekdayMap[6]}">
                         </div>
-                        <div class="wd-cell weekend" data-day="SUN">
+                        <div class="wd-cell weekend" data-day="7">
                             <div class="wd-name">일</div>
-                            <input class="wd-inp" type="text">
+                            <input class="wd-inp" th:value="${weekdayMap[7]}">
                         </div>
-                    </th:block>
                 </div>
                 <div class="form-actions mt-12">
                     <button class="btn btn-primary" onclick="policy.updateWeekly()">저장</button>

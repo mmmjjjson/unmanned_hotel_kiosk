@@ -9,10 +9,16 @@ public interface PolicyService {
     /* 요금 정책 등록 */
     void add(PricingPolicyDTO pricingPolicyDTO);
 
+    /* 요일 요금 정책 저장 */
+    void addWeeklyPolicies(List<PricingPolicyDTO> list);
+
     /* 요금 정책 목록 */
     List<PricingPolicyDTO> getAll();
 
-    /* 요금 정책 조회 */
+    /* 요일 요금 정책 목록 */
+    List<PricingPolicyDTO> getWeeklyPolicies();
+
+    /* 시즌 요금 정책 조회 */
     PricingPolicyDTO getOne(Long policyId);
 
     /* 요금 정책 삭제 */
