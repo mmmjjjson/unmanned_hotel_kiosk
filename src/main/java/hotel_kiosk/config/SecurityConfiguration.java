@@ -43,8 +43,13 @@ public class SecurityConfiguration {
                 org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class);
 
         http
+
+                .csrf(csrf -> csrf
+                        .ignoringRequestMatchers("/api/**") // csrf 제외
+                )
                 .authorizeHttpRequests(auth -> auth
-                        .anyRequest().authenticated()
+                        .requestMatchers("/api/**").authenticated()
+                        .anyRequest().permitAll()
                 )
 //                .csrf(csrf -> csrf.disable());
                 .formLogin(form -> form.disable());

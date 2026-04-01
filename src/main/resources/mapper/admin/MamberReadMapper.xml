@@ -5,15 +5,22 @@
 <mapper namespace="hotel_kiosk.mapper.admin.MemberReadMapper">
     <!-- 고객 목록 -->
     <select id="findAllCustomer" resultType="hotel_kiosk.domain.customer.Members">
-        SELECT m.member_name, m.member_phone, r.reservation_id
+        SELECT *
         FROM hotel_kiosk.members m JOIN hotel_kiosk.reservations r
         ON m.member_no = r.member_no
         ORDER BY m.member_no
     </select>
 
+    <select id="findCustomer" resultType="hotel_kiosk.domain.customer.Members">
+        SELECT *
+        FROM hotel_kiosk.members m JOIN hotel_kiosk.reservations r
+        ON m.member_no = r.member_no
+        WHERE m.member_no = #{memberNo}
+    </select>
+
     <!-- 고객 조회 (고객명) -->
     <select id="findCustomerByName" resultType="hotel_kiosk.domain.customer.Members">
-        SELECT m.member_name, m.member_phone, r.reservation_id
+        SELECT *
         FROM hotel_kiosk.members m JOIN hotel_kiosk.reservations r
         ON m.member_no = r.member_no
         WHERE m.member_name = #{memberName}
@@ -21,7 +28,7 @@
 
     <!-- 고객 조회 (연락처) -->
     <select id="findCustomerByPhone" resultType="hotel_kiosk.domain.customer.Members">
-        SELECT m.member_name, m.member_phone, r.reservation_id
+        SELECT *
         FROM hotel_kiosk.members m JOIN hotel_kiosk.reservations r
         ON m.member_no = r.member_no
         WHERE m.member_phone = #{memberPhone}
@@ -29,7 +36,7 @@
 
     <!-- 고객 조회 (예약 번호) -->
     <select id="findCustomerByNumber" resultType="hotel_kiosk.domain.customer.Members">
-        SELECT m.member_name, m.member_phone, r.reservation_id
+        SELECT *
         FROM hotel_kiosk.members m JOIN hotel_kiosk.reservations r
         ON m.member_no = r.member_no
         WHERE r.reservation_id = #{reservationId}

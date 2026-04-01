@@ -31,10 +31,20 @@ public class MemberReadServiceImpl implements MemberReadService{
     }
 
     @Override
-    public MemberDTO readByName(String name) {
-        Members members = memberReadMapper.findCustomerByName(name);
+    public MemberDTO find(int id) {
+        Members members = memberReadMapper.findCustomer(id);
         MemberDTO memberDTO = modelMapper.map(members, MemberDTO.class);
         return memberDTO;
+    }
+
+    @Override
+    public List<MemberDTO> readByName(String name) {
+        List<Members> membersList = memberReadMapper.findCustomerByName(name);
+        List<MemberDTO> dtoList = new ArrayList<>();
+        for (Members members : membersList) {
+            dtoList.add(modelMapper.map(members, MemberDTO.class));
+        }
+        return dtoList;
     }
 
     @Override

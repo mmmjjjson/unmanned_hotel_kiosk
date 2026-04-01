@@ -47,8 +47,10 @@ class AdminMapperTest {
     @Test
     void selectByName() {
         String name = "테스트";
-        Members members = memberReadMapper.findCustomerByName(name);
-        log.info(members);
+        List<Members> membersList = memberReadMapper.findCustomerByName(name);
+        for (Members members : membersList) {
+            log.info(members);
+        }
     }
 
     @Test

@@ -2,6 +2,8 @@
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{admin/layout/layout :: page(title='고객 정보', content=~{::main})}">
 <head></head>
+<meta name="_csrf" th:content="${_csrf.token}" />
+<meta name="_csrf_header" th:content="${_csrf.headerName}" />
 <body>
 <main>
 
@@ -25,10 +27,10 @@
           <tbody id="tbody-customers">
             <tr th:each="c, stat : ${customers}"
                 th:classappend="${stat.first} ? 'row-selected'"
-                th:onclick="'selectRow(this);customer.loadDetail(\'' + ${c.id} + '\')'"
-                th:data-id="${c.id}">
-              <td th:text="${c.name}">최지훈</td>
-              <td th:text="${c.phone}">010-4567-8901</td>
+                th:onclick="'selectRow(this);customer.loadDetail(\'' + ${c.memberNo} + '\')'"
+                th:data-id="${c.memberNo}">
+              <td th:text="${c.memberName}">최지훈</td>
+              <td th:text="${c.memberPhone}">010-4567-8901</td>
               <td th:text="${c.reservationCount} + '회'">6회</td>
             </tr>
             <tr th:if="${#lists.isEmpty(customers)}">
@@ -43,27 +45,23 @@
     <div class="card">
       <div class="card-head"><span class="card-title">고객 상세 정보</span></div>
       <div class="card-body">
-        <div th:if="${selectedCustomer != null}" class="detail-kv mt-8">
+        <div class="detail-kv mt-8">
           <div class="kv-row"><span class="kv-key">고객명</span>
-            <span class="kv-val fw700" id="cust-name"   th:text="${selectedCustomer.name}"></span></div>
+            <span class="kv-val fw700" id="cust-name"></span></div>
           <div class="kv-row"><span class="kv-key">연락처</span>
-            <span class="kv-val" id="cust-phone"  th:text="${selectedCustomer.phone}"></span></div>
+            <span class="kv-val" id="cust-phone"></span></div>
           <div class="kv-row"><span class="kv-key">생년월일</span>
-            <span class="kv-val" id="cust-birth"  th:text="${selectedCustomer.birthdate}"></span></div>
+            <span class="kv-val" id="cust-birth"></span></div>
           <div class="kv-row"><span class="kv-key">누적 예약</span>
-            <span class="kv-val fw700" id="cust-cnt"   style="color:var(--c-blue)"
-                  th:text="${selectedCustomer.reservationCount} + '회'"></span></div>
+            <span class="kv-val fw700" id="cust-cnt"></span></div>
           <div class="kv-row"><span class="kv-key">누적 결제</span>
-            <span class="kv-val fw700" id="cust-pay"
-                  th:text="'₩' + ${#numbers.formatInteger(selectedCustomer.totalPayment,1,'COMMA')}"></span></div>
+            <span class="kv-val fw700" id="cust-pay"></span></div>
           <div class="kv-row"><span class="kv-key">누적 포인트</span>
-            <span class="kv-val" id="cust-point"  th:text="${selectedCustomer.point} + ' pt'"></span></div>
+            <span class="kv-val" id="cust-point"></span></div>
           <div class="kv-row"><span class="kv-key">최근 방문</span>
-            <span class="kv-val" id="cust-visit"  th:text="${selectedCustomer.lastVisit}"></span></div>
+            <span class="kv-val" id="cust-visit"></span></div>
         </div>
-        <div th:if="${selectedCustomer == null}"
-             id="cust-detail-empty"
-             style="text-align:center;padding:40px 0;color:var(--c-txt-3);font-size:13px">
+        <div id="cust-detail-empty" style="text-align:center;padding:40px 0;color:var(--c-txt-3);font-size:13px">
           고객을 선택하면 상세 정보가 표시됩니다.
         </div>
         <!-- AJAX 갱신 영역 (id 만 선언, JS 가 채움) -->
@@ -83,7 +81,11 @@
     document.addEventListener('DOMContentLoaded', () => {
       // 첫 번째 고객 자동 선택
       const first = document.querySelector('#tbody-customers tr[data-id]');
-      if (first) { selectRow(first); customer.loadDetail(first.dataset.id); }
+      console.log(first)
+      if (first) {
+        selectRow(first);
+        customer.loadDetail(first.dataset.id);
+      }
     });
   </script>
 

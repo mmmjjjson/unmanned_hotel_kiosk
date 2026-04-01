@@ -28,8 +28,10 @@ class MemberReadServiceTest {
     @Test
     void readByName() {
         String name = "테스트";
-        MemberDTO memberDTO = memberReadService.readByName(name);
-        log.info(memberDTO);
+        List<MemberDTO> memberDTOS = memberReadService.readByName(name);
+        for (MemberDTO memberDTO : memberDTOS) {
+            log.info(memberDTO);
+        }
     }
 
     @Test

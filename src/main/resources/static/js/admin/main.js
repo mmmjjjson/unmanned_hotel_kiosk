@@ -57,24 +57,13 @@ function filterAccounts(el, type) {
 ══════════════════════════════════════════════════════ */
 function _ajax(method, url, data, cb) {
 
-  /* ── jQuery $.ajax 패턴 ─────────────────────────
-  $.ajax({
-    method,
-    url,
-    contentType : 'application/json',
-    data        : method === 'GET' ? data : JSON.stringify(data),
-    headers     : { 'X-CSRF-TOKEN': $('meta[name="_csrf"]').attr('content') },
-    success : res  => cb && cb(null, res),
-    error   : err  => cb && cb(err,  null),
-  });
-  ──────────────────────────────────────────────── */
-
-  /* ── fetch 패턴 ─────────────────────────────────
+   // ── fetch 패턴 ─────────────────────────────────
   const csrfToken  = document.querySelector('meta[name="_csrf"]')?.content;
   const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
 
   const opts = {
     method,
+    credential: 'include',
     headers: {
       'Content-Type': 'application/json',
       ...(csrfHeader && { [csrfHeader]: csrfToken }),
@@ -83,14 +72,21 @@ function _ajax(method, url, data, cb) {
   if (method !== 'GET') opts.body = JSON.stringify(data);
 
   fetch(url, opts)
-    .then(r => r.json())
+    .then(r => {
+      if (!r.ok) {
+        throw new Error(`HTTP error: ${r.status}`)
+      }
+      return r.json();
+    })
     .then(res => cb && cb(null, res))
-    .catch(err => cb && cb(err,  null));
-  ──────────────────────────────────────────────── */
+    .catch(err => {
+      console.log(err);
+      cb && cb(err,  null)});
+  // ────────────────────────────────────────────────
 
   // 개발 중 mock
-  console.log(`[AJAX] ${method} ${url}`, data);
-  cb && cb(null, { success: true });
+/*  console.log(`[AJAX] ${method} ${url}`, data);
+  cb && cb(null, { success: true });*/
 }
 
 /* ── 초기화 ── */

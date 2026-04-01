@@ -9,7 +9,9 @@ import java.util.List;
 public interface MemberReadService {
     List<MemberDTO> read();
 
-    MemberDTO readByName(String name);
+    MemberDTO find(int id);
+
+    List<MemberDTO> readByName(String name);
 
     List<MemberDTO> readByPhone(String phone);
 
