@@ -21,4 +21,8 @@ public class ExtendedReservationService {
     public List<AvailableRoomForExtendedDTO> getReservationDetail(String reservationId) {
         return extendedReservationMapper.selectReservationDetail(reservationId);
     }
+
+    public int getAvailableRoom(Reservations reservations) {
+        return extendedReservationMapper.selectAvailableRoom(reservations);
+    }
 }

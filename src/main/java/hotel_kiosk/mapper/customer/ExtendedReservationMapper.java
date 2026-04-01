@@ -1,5 +1,6 @@
 package hotel_kiosk.mapper.customer;
 
+import hotel_kiosk.domain.admin.RoomMaster;
 import hotel_kiosk.domain.customer.Reservations;
 import hotel_kiosk.dto.customer.AvailableRoomForExtendedDTO;
 import org.apache.ibatis.annotations.Mapper;
@@ -15,4 +16,7 @@ public interface ExtendedReservationMapper {
 
     /* '예약 정보의 객실번호 = 객실 테이블의 객실번호'인 객실 정보 들고 오기 */
     List<AvailableRoomForExtendedDTO> selectReservationDetail(@Param("reservationId") String reservationId);
+
+    /* 해당 객실이 체크인, 체크아웃 날짜에 숙박이 가능한지 판단 */
+    int selectAvailableRoom(@Param("reservations") Reservations reservations);
 }

@@ -1,11 +1,13 @@
 package hotel_kiosk.service.customer;
 
+import hotel_kiosk.domain.customer.Reservations;
 import hotel_kiosk.dto.customer.AvailableRoomForExtendedDTO;
 import lombok.extern.log4j.Log4j2;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -29,5 +31,15 @@ class ExtendedReservationServiceTest {
         for (AvailableRoomForExtendedDTO dto : result) {
             log.info(dto);
         }
+    }
+
+    @Test
+    void testGetAvailableRoom() {
+        Reservations reservations = Reservations.builder()
+                .reservationId("260330-206569")
+                .roomNo(1101)
+                .checkinDate(LocalDate.of(2026, 3, 30))
+                .checkoutDate(LocalDate.of(2026, 4, 1)).build();
+        log.info(extendedReservationService.getAvailableRoom(reservations));
     }
 }

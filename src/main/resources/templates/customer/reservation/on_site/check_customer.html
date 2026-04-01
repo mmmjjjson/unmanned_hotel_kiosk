@@ -267,7 +267,7 @@
         <div class="modal-box">
             <span class="modal-msg" style="white-space: pre-line;">모든 정보를 필수로 입력해 주세요.</span>
             <div class="modal-btns" style="grid-template-columns: 1fr;">
-                <button class="btn-modal-yes" onclick="closeModal()">확 인</button>
+                <button class="btn-modal-yes" onclick="closeModal('checkModal')">확 인</button>
                 <!--// -->
             </div>
         </div>
@@ -327,10 +327,10 @@
         const privacyAgree = document.getElementById('privacyAgree').checked;
 
         if (!guestName || phoneMiddle.length !== 4 || phoneLast.length !== 4 || !birth) {
-            openModal()
+            openModal('checkModal')
             return
         } else if (!privacyAgree) {
-            openModal()
+            openModal('checkModal')
             document.querySelector('.modal-msg').textContent = '개인정보 수집 동의란에 체크해주세요.'
             return
         }

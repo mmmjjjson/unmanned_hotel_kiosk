@@ -356,7 +356,7 @@
         <div class="modal-box">
             <span class="modal-msg" style="white-space: pre-line;"></span>
             <div class="modal-btns" style="grid-template-columns: 1fr;">
-                <button class="btn-modal-yes" onclick="closeModal()">확 인</button>
+                <button class="btn-modal-yes" onclick="closeModal('noRoomsModal')">확 인</button>
             </div>
         </div>
     </div>
@@ -367,6 +367,7 @@
 <script th:src="@{/js/customer/modal.js}"></script>
 
 <script>
+    // todo!!!!!!! 객실 조회했을 때 아무것도 없으면 조회 객실이 없습니다 문구 뜨도록
     /* Session에서 값 꺼내기 */
     let rooms = JSON.parse(sessionStorage.getItem('rooms'))
     const checkinDate = sessionStorage.getItem('checkinDate')
@@ -489,17 +490,19 @@
     function goReserve() {
         let maxPeople = 0
         for (let i = 0; i < selectedRooms.length; i++) {
-            maxPeople += selectedRooms[i].room.maxPeople
+            maxPeople += Number(selectedRooms[i].room.maxPeople)
         }
         // console.log(maxPeople)
 
         if (selectedRooms.length === 0) { // 선택한 객실이 없을 때
-            openModal()
+            openModal('noRoomsModal')
             document.querySelector('.modal-msg').textContent = '선택된 객실이 없습니다.\n객실을 선택해 주세요.'
             return
         } else if (regPeople > maxPeople) { // 예약 인원이 객실 최대 수용 인원보다 많을 때
-            openModal()
-            document.querySelector('.modal-msg').textContent = '예약 인원이 객실 최대 인원 수보다 많습니다.\n추가 객실을 선택해 주세요.'
+            openModal('noRoomsModal')
+            document.querySelector('.modal-msg').textContent =
+                `예약 인원이 객실 최대 인원 수보다 많습니다.\n추가 객실을 선택해 주세요.\n
+                예약인원 : ${regPeople}명, 객실 총 수용 인원 : ${maxPeople}명`
             return
         }
 

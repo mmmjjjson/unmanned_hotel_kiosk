@@ -2,140 +2,292 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hotel Kiosk</title>
-  <link rel="stylesheet" href="/static/css/customer/kiosk.css"> <!-- 공통 css -->
-  <link rel="stylesheet" href="/static/css/customer/2action_btns.css"> <!-- 메인 버튼 2개 css -->
-  <link rel="stylesheet" href="/static/css/customer/header_main.css">
-  <link rel="stylesheet" href="/static/css/customer/top_title.css">
-  <link rel="stylesheet" href="/css/customer/flatpickrCalendar.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Kiosk</title>
+    <link rel="stylesheet" th:href="@{/css/customer/kiosk.css}"> <!-- 공통 css -->
+    <link rel="stylesheet" th:href="@{/css/customer/2action_btns.css}"> <!-- 메인 버튼 2개 css -->
+    <link rel="stylesheet" th:href="@{/css/customer/header_main.css}">
+    <link rel="stylesheet" th:href="@{/css/customer/top_title.css}">
+    <link rel="stylesheet" th:href="@{/css/customer/flatpickrCalendar.css}">
+    <link rel="stylesheet" th:href="@{/css/customer/modal.css}">
 
-  <style>
-    .kiosk {
-      overflow: clip;
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-    }
-    .center-block {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 2.5cqw;
-      overflow: hidden;
-    }
-    .page-title-bar { margin: 0; padding: 0 1cqw; }
-    /* ── 안내 바 ── */
-    .guide-bar {
-      margin: 0 4cqw;
-      background: #4a4a4a;
-      border-radius: 1.2cqw;
-      padding: 1.8cqw 3cqw;
-      text-align: center;
-      font-size: 2.6cqw; font-weight: 400;
-      color: rgba(255,255,255,0.9);
-      letter-spacing: 0.03em;
-      animation: fadeUp 0.4s ease both 0.2s; opacity: 0;
-    }
+    <!-- flatpickr 라이브러리 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
 
-    /* ── 콘텐츠 ── */
-    .content-area {
-      margin: 0 4cqw;
-      overflow-y: auto; scrollbar-width: none;
-      display: flex; flex-direction: column; gap: 2.5cqw;
-      animation: fadeUp 0.4s ease both 0.25s; opacity: 0;
-    }
-    .content-area::-webkit-scrollbar { display: none; }
+    <style>
+        .kiosk {
+            overflow: clip;
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+        }
 
-    /* ── 카드 ── */
-    .card {
-      background: var(--surface);
-      border-radius: 2cqw;
-      border: 1px solid var(--border);
-      box-shadow: 0 0.5cqw 2.5cqw var(--shadow);
-      padding: 3cqw 3.5cqw;
-      flex-shrink: 0;
-    }
+        .center-block {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 2.5cqw;
+            overflow: hidden;
+        }
 
-    .card-title {
-      font-family: 'Noto Serif KR', serif;
-      font-size: 3.8cqw; font-weight: 500;
-      color: var(--text); margin-bottom: 2.5cqw;
-    }
+        .page-title-bar {
+            margin: 0;
+            padding: 0 1cqw;
+        }
 
-    /* ── 하단 버튼 ── */
-    .footer {
-      padding: 3cqw 4cqw 4cqw;
-      animation: fadeUp 0.4s ease both 0.35s; opacity: 0;
-    }
+        /* ── 안내 바 ── */
+        .guide-bar {
+            margin: 0 4cqw;
+            background: #4a4a4a;
+            border-radius: 1.2cqw;
+            padding: 1.8cqw 3cqw;
+            text-align: center;
+            font-size: 3cqw;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.9);
+            letter-spacing: 0.03em;
+            animation: fadeUp 0.4s ease both 0.2s;
+            opacity: 0;
+        }
 
-    .btn-confirm {
-      width: 100%;
-      font-size: 4.2cqw; font-weight: 500;
-      color: #fff; background: #2e2e2e;
-      border: none; border-radius: 2cqw;
-      padding: 3.5cqw; cursor: pointer;
-      letter-spacing: 0.06em;
-      box-shadow: 0 1cqw 3cqw rgba(0,0,0,0.2);
-      transition: all 0.2s ease;
-    }
-    .btn-confirm:hover  { background: #1a1a1a; }
-    .btn-confirm:active { transform: scale(0.99); }
+        /* ── 콘텐츠 ── */
+        .content-area {
+            margin: 0 4cqw;
+            overflow-y: auto;
+            scrollbar-width: none;
+            display: flex;
+            flex-direction: column;
+            gap: 2.5cqw;
+            animation: fadeUp 0.4s ease both 0.25s;
+            opacity: 0;
+        }
 
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(2cqw); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-    .header         { animation: fadeUp 0.4s ease both 0.05s; opacity: 0; }
-    .page-title-bar { animation: fadeUp 0.4s ease both 0.15s; opacity: 0; }
-  </style>
+        .content-area::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* ── 카드 ── */
+        .card {
+            background: var(--surface);
+            border-radius: 2cqw;
+            border: 1px solid var(--border);
+            box-shadow: 0 0.5cqw 2.5cqw var(--shadow);
+            padding: 3cqw 3.5cqw;
+            flex-shrink: 0;
+        }
+
+        .card-title {
+            font-size: 3.8cqw;
+            font-weight: 500;
+            color: var(--text);
+            margin-bottom: 2.5cqw;
+        }
+
+        /* ── 하단 버튼 ── */
+        .footer {
+            padding: 3cqw 4cqw 4cqw;
+            animation: fadeUp 0.4s ease both 0.35s;
+            opacity: 0;
+        }
+
+        .btn-confirm {
+            width: 100%;
+            font-size: 4.2cqw;
+            font-weight: 500;
+            color: #fff;
+            background: #2e2e2e;
+            border: none;
+            border-radius: 2cqw;
+            padding: 3.5cqw;
+            cursor: pointer;
+            letter-spacing: 0.06em;
+            box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        .btn-confirm:hover {
+            background: #1a1a1a;
+        }
+
+        .btn-confirm:active {
+            transform: scale(0.99);
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(2cqw);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            animation: fadeUp 0.4s ease both 0.05s;
+            opacity: 0;
+        }
+
+        .page-title-bar {
+            animation: fadeUp 0.4s ease both 0.15s;
+            opacity: 0;
+        }
+
+        }
+    </style>
 </head>
 <body>
 
 <div class="kiosk">
 
-  <!-- 상단 네비 -->
-  <div class="header">
-    <button class="btn-home" onclick="goHome()">홈</button>
-    <div class="tab-bar">
-      <button class="tab active">호텔 안내</button>
-    </div>
-  </div>
-
-  <div class="center-block">
-    <div class="page-title-bar">
-    <div class="page-title-ko">숙박 연장</div>
-    <div class="page-title-en">EXTENDED STAY</div>
-  </div>
-
-  <!-- 안내 바 -->
-  <div class="guide-bar">체크아웃 날짜를 설정해 주세요.</div>
-
-  <div class="content-area">
-    <div class="card">
-      <div class="card-title">숙박 날짜</div>
-      <div class="calendar-wrap">
-        <div class="cal-nav">
-          <button class="cal-nav-btn" id="prevBtn" onclick="moveMonth(-1)">&#8249;</button>
-          <span class="cal-month" id="calMonth"></span>
-          <button class="cal-nav-btn" onclick="moveMonth(1)">&#8250;</button>
+    <!-- 상단 네비 -->
+    <div class="header">
+        <div class="header-left">
+            <button class="btn-home" onclick="goHome()">홈</button>
+            <div class="tab-bar">
+                <button class="tab active">호텔 안내</button>
+            </div>
         </div>
-        <div class="cal-grid" id="calGrid"></div>
-      </div>
-    </div>
-  </div>
-  </div>
 
-  <div class="footer">
-    <button class="btn-confirm" onclick="confirmRoom()">객실 확인</button>
-  </div>
+        <button class="btn-back" onclick="goBack()">
+            <svg class="back-icon" viewBox="0 0 24 24">
+                <path d="M11.67 3.87L9.9 2.1 0 12l9.9 9.9 1.77-1.77L3.54 12z"/>
+            </svg>
+        </button>
+    </div>
+
+    <div class="center-block">
+        <div class="page-title-bar">
+            <div class="page-title-ko">숙박 연장</div>
+            <div class="page-title-en">EXTENDED STAY</div>
+        </div>
+
+        <!-- 안내 바 -->
+        <div class="guide-bar">
+            <span id="currentStay"></span>
+        </div>
+
+        <div class="content-area">
+            <div class="card">
+                <div class="card-title">체크아웃 날짜를 설정해 주세요.</div>
+                <div class="calendar-wrap">
+                    <div id="kiosk-calendar-container">
+                        <div id="date-picker"></div>
+                    </div>
+
+                    <input type="hidden" id="checkinDate">
+                    <input type="hidden" id="newCheckoutDate">
+                    <div class="cal-grid" id="calGrid"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 안내 바 -->
+    <div class="guide-bar">
+        <span id="changeStay"></span>
+    </div>
+
+    <div class="footer">
+        <button class="btn-confirm" onclick="confirmRoom()">객실 확인</button>
+    </div>
+
+    <!-- yes or no 모달 -->
+    <div class="modal-overlay hidden" id="yesOrNoModal">
+        <div class="modal-box">
+      <span class="modal-msg" style="white-space: pre-line";></span>
+      <div class=" modal-btns">
+            <button class="btn-modal-no" onclick="closeModal('yesOrNoModal')">아니오</button>
+            <button class="btn-modal-yes" onclick="printReceipt()">예</button>
+            <!--// -->
+        </div>
+    </div>
+</div>
 
 </div>
 
-<script src="/js/customer/flatpickrCalendar.js"></script>
+<script th:src="@{/js/customer/header.js}"></script>
+<script th:src="@{/js/customer/modal.js}"></script>
+
 <script>
-  /********** 클로드가 만들어준 코드임 (참고용) **************/
-  CalendarModule.init({ fixCheckin: true });
+    const reservation = JSON.parse(sessionStorage.getItem('reservation'))
+    const checkinDate = reservation.checkinDate
+    const checkoutDate = reservation.checkoutDate
+    console.log(checkinDate)
+    console.log(checkoutDate)
+
+    /* 숙박 기간 설정 달력 */
+    document.getElementById('currentStay').textContent = '기존 숙박 기간 : ' + checkinDate + ' ~ ' + checkoutDate
+    document.getElementById('changeStay').textContent = '변경 숙박 기간 : ' + checkinDate + ' ~ ' + checkoutDate
+
+    const fp = flatpickr('#date-picker', {
+        inline: true,
+        locale: 'ko',
+        dateFormat: 'Y-m-d',
+        defaultDate: checkoutDate,
+        minDate: new Date(checkoutDate).fp_incr(1),
+        onChange: function (selectedDates, dateStr) {
+            console.log(dateStr)
+            document.getElementById('newCheckoutDate').value = dateStr
+            document.getElementById('changeStay').innerHTML =
+                `변경 숙박 기간 : ${checkinDate} ~ <span style="color:#ff3131; font-weight: bold;">${dateStr}</span>`
+        }
+    })
+    fp.setDate([checkinDate, checkoutDate])
+
+    function confirmRoom() {
+        const newCheckoutDate = document.getElementById('newCheckoutDate').value
+        const noModal = document.getElementById('noModal');
+
+        if (!newCheckoutDate) {
+            noModal.querySelector('.modal-msg').textContent = '체크아웃 날짜를 선택해 주세요.'
+            noModal.classList.remove('hidden');
+            return
+        }
+
+        const requestData = {
+          reservationId: reservation.reservationId,
+          roomNo: reservation.roomNo,
+          checkinDate: reservation.checkinDate,
+          checkoutDate: newCheckoutDate
+    }
+
+        console.log(requestData)
+
+        fetch('/extended/set_checkoutDate', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(requestData)
+        })
+            .then(res => res.json())
+            .then(count => {
+                if (count > 0) { // 해당 기간의 객실 예약 존재
+                  yesOrNoModal.querySelector('.modal-msg').textContent = '해당 기간에 예약이 불가능한 객실 정보입니다.\n다른 객실을 예약하시겠습니까?'
+                  const yesBtn = yesOrNoModal.querySelector('.btn-modal-yes')
+                  yesBtn.onclick = function () {
+                    // window.locatoin.href = '/extended/room'
+                  }
+                  yesOrNoModal.classList.remove('hidden')
+                } else {
+                    const yesOrNoModal = document.getElementById('yesOrNoModal')
+                    yesOrNoModal.querySelector('.modal-msg').innerHTML =
+                        `해당 객실의 숙박 기간을 변경하시겠습니까?<br>[${checkinDate} ~ ${newCheckoutDate}]`
+
+                    const yesBtn = yesOrNoModal.querySelector('.btn-modal-yes')
+                    yesBtn.onclick = function () {
+                        // window.locatoin.href = '/extended/room'
+                    }
+                    yesOrNoModal.classList.remove('hidden');
+                }
+            })
+                .catch(err => console.error("서버에서 보낸 에러 내용:", err));
+
+    }
+
+
 </script>
-<script src="/static/js/customer/header.js"></script>
+
+
 </body>
 </html>

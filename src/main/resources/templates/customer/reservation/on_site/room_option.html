@@ -8,6 +8,7 @@
     <link rel="stylesheet" th:href="@{/css/customer/kiosk.css}"> <!-- 공통 css -->
     <link rel="stylesheet" th:href="@{/css/customer/header_main.css}"> <!-- 메인 헤더 css -->
     <link rel="stylesheet" th:href="@{/css/customer/top_title.css}"> <!-- 최상단 타이틀 css -->
+    <link rel="stylesheet" th:href="@{/css/customer/modal.css}">
 
     <style>
         .kiosk {
@@ -443,8 +444,20 @@
         </div>
     </div>
 
+    <!-- 모달 -->
+    <div class="modal-overlay hidden" id="noRoomsModal">
+        <div class="modal-box">
+            <span class="modal-msg" style="white-space: pre-line;"></span>
+            <div class="modal-btns" style="grid-template-columns: 1fr;">
+                <button class="btn-modal-yes" onclick="closeModal('noRoomsModal')">확 인</button>
+            </div>
+        </div>
+    </div>
+
 </div>
 
+<script th:src="@{/js/customer/header.js}"></script>
+<script th:src="@{/js/customer/modal.js}"></script>
 <script>
     /* 객실 상세 정보 */
     const roomDescription = ({
@@ -579,7 +592,7 @@
     function directReserve() {
         let selectedRooms = JSON.parse(sessionStorage.getItem('selectedRooms') || '[]')
 
-        let alreadyAdded = false;
+        let alreadyAdded = false
         for (let i = 0; i < selectedRooms.length; i++) {
             if (selectedRooms[i].room.roomNo === selectedRoom.roomNo) {
                 selectedRooms[i].optionsQty = optionsQty
@@ -596,6 +609,20 @@
         }
         console.log(selectedRooms)
 
+        const regPeople = Number(sessionStorage.getItem('regPeople') || 0)
+        let totalMaxPeople = 0
+        for (let i = 0; i < selectedRooms.length; i++) {
+            totalMaxPeople += Number(selectedRooms[i].room.maxPeople)
+        }
+
+        if (regPeople > totalMaxPeople) { // 예약 인원이 객실 최대 수용 인원보다 많을 때
+            openModal('noRoomsModal')
+            document.querySelector('.modal-msg').textContent =
+                `예약 인원이 객실 최대 인원 수보다 많습니다.\n추가 객실을 선택해 주세요.\n
+                예약인원 : ${regPeople}명, 객실 총 수용 인원 : ${totalMaxPeople}명`
+            return
+        }
+
         sessionStorage.setItem('selectedRooms', JSON.stringify(selectedRooms))
         window.location.replace('/onsite/checking')
     }
@@ -610,6 +637,5 @@
     /************* ai 생성 코드임! 객실 클릭했을 때 상세 페이지로 가야하는데 선택됨으로 뜸 수정 */
 
 </script>
-<script th:src="@{/js/customer/header.js}"></script>
 </body>
 </html>

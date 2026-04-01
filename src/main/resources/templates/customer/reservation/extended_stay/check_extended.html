@@ -249,7 +249,7 @@
   }
 
   /* 객실 선택 활성화 및 선택 객실번호 저장 */
-  let selectedRoomNo = null
+  var selectedRoomNo = null
 
   function selectRoom(roomNo) {
     // 선택한 객실 재클릭 -> 선택 취소
@@ -274,10 +274,9 @@
   function confirmSelection() {
     if (!selectedRoomNo) return
 
-    // todo!!!!!!!!!! 로그에 undefined 찍힘
     console.log(selectedRoomNo)
     sessionStorage.setItem('selectedRoomNo', selectedRoomNo); // roomNo 저장
-    // window.location.href = '/extended/extend';
+    window.location.href = '/extended/set_checkoutDate';
   }
 </script>
 <script th:src="@{/js/customer/header.js}"></script>

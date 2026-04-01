@@ -10,11 +10,22 @@
 
     <!-- '예약 정보의 객실번호 = 객실 테이블의 객실번호'인 객실 정보 들고 오기 -->
     <select id="selectReservationDetail" resultType="hotel_kiosk.dto.customer.AvailableRoomForExtendedDTO">
-        SELECT r.reservation_id, r.checkin_date, r.checkout_date,
+        SELECT r.reservation_id, r.checkin_date, r.checkout_date, r.room_no,
                m.member_name, m.member_phone, rm.room_name, rm.image_url, rm.room_view
         FROM reservations r
                  JOIN members m ON r.member_no = m.member_no
                  JOIN room_master rm ON r.room_no = rm.room_no
         WHERE r.reservation_id = #{reservationId} AND r.checkout_date > CURDATE();
+
     </select>
+
+    <!-- 해당 객실이 체크인, 체크아웃 날짜에 숙박이 가능한지 판단 -->
+    <select id="selectAvailableRoom" resultType="int">
+        <![CDATA[
+        SELECT COUNT(*) FROM reservations WHERE room_no = #{reservations.roomNo}
+        AND status = 'Reserved' AND reservation_id != #{reservations.reservationId}
+        AND checkin_date < #{reservations.checkoutDate} AND checkout_date > #{reservations.checkinDate};
+        ]]>
+    </select>
+
 </mapper>

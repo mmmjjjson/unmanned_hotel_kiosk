@@ -209,7 +209,7 @@
         <div class="modal-box">
             <span class="modal-msg">숙박 기간을 선택해 주세요.</span>
             <div class="modal-btns" style="grid-template-columns: 1fr;">
-                <button class="btn-modal-yes" onclick="closeModal()">확 인</button>
+                <button class="btn-modal-yes" onclick="closeModal('noDateModal')">확 인</button>
             </div>
         </div>
     </div>
@@ -244,7 +244,7 @@
         // 숙박 기간 미설정 시
         if (!checkinDate || !checkoutDate) {
             // alert('숙박 기간을 선택해 주세요.')
-            openModal();
+            openModal('noDateModal');
             return;
         }
         // console.log(checkinDate)
