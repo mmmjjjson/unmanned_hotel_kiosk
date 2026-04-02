@@ -1,7 +1,8 @@
-package hotel_kiosk.security;
+package hotel_kiosk.controller.admin;
 
 import hotel_kiosk.domain.admin.Admin;
-import hotel_kiosk.service.admin.AdminAccountService;
+import hotel_kiosk.security.AuthMapper;
+import hotel_kiosk.service.admin.AdminAuthService;
 import hotel_kiosk.service.admin.EmailService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +29,7 @@ import java.util.Map;
 @Controller
 @RequiredArgsConstructor
 public class AdminAuthController {
-    private final AdminAccountService adminAccountService;
+    private final AdminAuthService adminAuthService;
     private final EmailService emailService;
     private final AuthMapper authMapper;
 
@@ -70,7 +71,7 @@ public class AdminAuthController {
             Model model
     ) {
         // 최고 관리자 연락처 (DB 또는 설정에서 가져오기)
-        model.addAttribute("superAdminPhone", adminAccountService.findSuperAdminPhone());
+        model.addAttribute("superAdminPhone", adminAuthService.findSuperAdminPhone());
 
         String username = (String) session.getAttribute(SESSION_LAST_ID);
 
@@ -163,7 +164,7 @@ public class AdminAuthController {
         }
 
         // ──────────── 이메일 존재 여부 확인 ───────────────
-        boolean exists = adminAccountService.existsByEmail(email);
+        boolean exists = adminAuthService.existsByEmail(email);
 
         if (!exists) {
             return ResponseEntity.ok(
@@ -235,7 +236,7 @@ public class AdminAuthController {
 
         // TODO: 비밀번호 재설정 링크 발송 또는 임시 비밀번호 발급
         // String email = (String) session.getAttribute("VERIFY_EMAIL");
-        // adminAccountService.sendTempPassword(email);
+        // adminAuthService.sendTempPassword(email);
 
         return ResponseEntity.ok(
                 Map.of("success", true, "message", "인증이 완료되었습니다."));

@@ -649,14 +649,32 @@ const statistic = (() => {
 ══════════════════════════════════════════════════════ */
 const accounts = (() => {
 
+    _ajax('GET', '/api/admin/account', {}, (err, data) => {
+        renderAccountTable(data.list);
+    });
+
+    function renderAccountTable(list) {
+        const tbody = document.getElementById('tbody-accounts');
+
+        tbody.innerHTML = list.map((a, i) => `
+        <tr>
+            <td>${i + 1}</td>
+            <td>${a.adminId}</td>
+            <td>${a.adminEmail}</td>
+            <td>${a.adminGrade}</td>
+            <td>${a.statement}</td>
+        </tr>
+    `).join('');
+    }
+
     function register() {
         const payload = {
-            username: document.querySelector('#reg-username')?.value,
-            email: document.querySelector('#reg-email')?.value,
-            phone: document.querySelector('#reg-phone')?.value,
-            role: document.querySelector('input[name="reg-role"]:checked')?.value,
+            adminId: document.querySelector('#reg-username')?.value,
+            adminEmail: document.querySelector('#reg-email')?.value,
+            adminPhone: document.querySelector('#reg-phone')?.value,
+            adminGrade: document.querySelector('input[name="reg-role"]:checked')?.value,
         };
-        _ajax('POST', '/api/admin/accounts', payload, (err) => {
+        _ajax('POST', '/api/admin/account', payload, (err) => {
             if (err) {
                 alert('등록 실패');
                 return;
@@ -669,12 +687,11 @@ const accounts = (() => {
 
     function update(id) {
         const payload = {
-            email: document.querySelector('#edit-email')?.value,
-            phone: document.querySelector('#edit-phone')?.value,
-            status: document.querySelector('#edit-status')?.value,
-            role: document.querySelector('input[name="edit-role"]:checked')?.value,
+            adminEmail: document.querySelector('#edit-email')?.value,
+            adminPhone: document.querySelector('#edit-phone')?.value,
         };
-        _ajax('PUT', `/api/admin/accounts/${id}`, payload, (err) => {
+
+        _ajax('PUT', `/api/admin/account/${id}`, payload, (err) => {
             if (err) {
                 alert('수정 실패');
                 return;
@@ -684,16 +701,25 @@ const accounts = (() => {
         });
     }
 
-    function updatePermission(id, permType) {
-        _ajax('PATCH', `/api/admin/accounts/${id}/permission`, {permType}, (err) => {
+    function updatePermission(adminId, adminGrade) {
+        _ajax('PATCH', `/api/admin/account/${adminId}/adminGrade`, {adminGrade}, (err) => {
             if (err) {
                 alert('권한 변경 실패');
-
             }
         });
     }
 
-    return {register, update, updatePermission};
+    function updateStatement(id, statement) {
+        _ajax('PATCH', `/api/admin/account/${id}/statement`,
+            { statement },
+            (err) => {
+                if (err) {
+                    alert('상태 변경 실패');
+                }
+            });
+    }
+
+    return {register, update, updatePermission, updateStatement};
 })();
 
 function renderAccountTable(list) { /* TODO: tbody-accounts 렌더 */

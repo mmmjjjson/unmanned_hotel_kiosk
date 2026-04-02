@@ -29,7 +29,7 @@ function updateClock() {
   const n = new Date(), p = v => String(v).padStart(2,'0');
   const el = document.getElementById('clock');
   if (el) el.textContent =
-    `${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())} ${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
+      `${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())} ${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
 }
 
 /* ── 모달 ── */
@@ -73,30 +73,24 @@ function filterAccounts(el, type) {
 }
 
 /* ══════════════════════════════════════════════════════
-   공통 AJAX 래퍼
-   실제 사용 시 아래 주석 해제하고 mock 부분 삭제
+   공통 AJAX 래퍼 (axios 사용)
 ══════════════════════════════════════════════════════ */
 function _ajax(method, url, data, cb) {
-  const opts = {
-    method,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(csrfHeader && { [csrfHeader]: csrfToken }),
-    },
+  const config = {
+    method: method.toLowerCase(),
+    url,
+    headers: { 'Content-Type': 'application/json' },
   };
-  if (method !== 'GET') opts.body = JSON.stringify(data);
 
-  fetch(url, opts)
-    .then(res => {
-      if (!res.ok) throw new Error('서버 오류');
-      return res.json().catch(() => ({}));
-    })
-    .then(res => cb && cb(null, res))
-    .catch(err => cb && cb(err,  null));
-  //
-  // // 개발 중 mock
-  // console.log(`[AJAX] ${method} ${url}`, data);
-  // cb && cb(null, { success: true });
+  if (method === 'GET') {
+    config.params = data;
+  } else {
+    config.data = data;
+  }
+
+  axios(config)
+      .then(res => cb && cb(null, res.data))
+      .catch(err => cb && cb(err, null));
 }
 
 /* ── 초기화 ── */

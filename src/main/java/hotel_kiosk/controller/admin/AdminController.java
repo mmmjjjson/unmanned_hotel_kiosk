@@ -25,10 +25,6 @@ public class AdminController {
         // 로그인 사용자 정보
         model.addAttribute("adminId", authentication.getName());
 
-        // 권한
-        String role = authentication.getAuthorities().iterator().next().getAuthority();
-        model.addAttribute("adminRole", role.replace("ROLE_", ""));
-
         // 메뉴 활성화
         model.addAttribute("currentMenu", "dashboard");
 

@@ -1,6 +1,8 @@
-package hotel_kiosk.security;
+package hotel_kiosk.config;
 
 import hotel_kiosk.domain.admin.Admin;
+import hotel_kiosk.security.AdminDetailsService;
+import hotel_kiosk.security.AuthMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.context.annotation.Bean;

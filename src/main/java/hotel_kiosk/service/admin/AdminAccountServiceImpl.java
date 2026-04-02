@@ -1,23 +1,23 @@
 package hotel_kiosk.service.admin;
 
-import hotel_kiosk.security.AuthMapper;
+import hotel_kiosk.mapper.admin.AdminMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
 public class AdminAccountServiceImpl implements AdminAccountService {
-    private final AuthMapper authMapper;
+    private final AdminMapper adminMapper;
 
-    /* 관리자 이메일 존재 여부 */
+    /* 관리자 권한 변경 */
     @Override
-    public boolean existsByEmail(String email) {
-        return authMapper.existsByEmail(email) > 0;
+    public void updateRole(String adminId, String adminGrade) {
+        adminMapper.updateRole(adminId, adminGrade);
     }
 
-    /* 최고 관리자 연락처 조회 */
+    /* 관리자 상태 변경 */
     @Override
-    public String findSuperAdminPhone() {
-        return authMapper.findSuperAdminPhone();
+    public void updateStatement(String adminId, String statement) {
+        adminMapper.updateStatement(adminId, statement);
     }
 }

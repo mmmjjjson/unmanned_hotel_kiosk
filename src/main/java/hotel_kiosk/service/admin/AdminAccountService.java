@@ -1,9 +1,9 @@
 package hotel_kiosk.service.admin;
 
 public interface AdminAccountService {
-    /* 관리자 이메일 존재 여부 */
-    boolean existsByEmail(String email);
+    /* 관리자 권한 변경 */
+    void updateRole(String adminId, String adminGrade);
 
-    /* 최고 관리자 연락처 조회 */
-    String findSuperAdminPhone();
+    /* 관리자 상태 변경 */
+    void updateStatement(String adminId, String statement);
 }

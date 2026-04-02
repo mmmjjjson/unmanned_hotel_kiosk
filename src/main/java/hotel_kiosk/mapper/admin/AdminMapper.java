@@ -13,9 +13,21 @@ public interface AdminMapper {
     /* 관리자 계정 목록 */
     List<Admin> selectAll ();
 
-    /* 관리자 계정 조회 */
+    /* 관리자 개인정보 조회 */
     Admin selectOne (String adminId);
 
-    /* 관리자 계정 수정 (비밀번호, 연락처) */
+    /* 관리자 개인정보 수정 (연락처, 이메일 등) */
     void update (Admin admin);
+
+    /* 현재 비밀번호 조회 */
+    String findPasswordById(String adminId);
+
+    /* 비밀번호 변경 */
+    void updatePassword(String adminId, String password);
+
+    /* 관리자 권한 변경 */
+    void updateRole(String adminId, String adminGrade);
+
+    /* 관리자 상태 변경 */
+    void updateStatement(String adminId, String statement);
 }
