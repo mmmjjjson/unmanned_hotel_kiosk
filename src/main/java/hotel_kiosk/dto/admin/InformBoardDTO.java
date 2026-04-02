@@ -1,4 +1,4 @@
-package hotel_kiosk.dto.customer;
+package hotel_kiosk.dto.admin;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -11,7 +11,7 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class InformBoard {
+public class InformBoardDTO {
     private Long inform_id; // '게시글 ID'
     private String title; // '게시글 제목'
     private String content; // '게시글 내용'
