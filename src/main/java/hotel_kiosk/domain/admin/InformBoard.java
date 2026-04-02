@@ -1,7 +1,16 @@
 package hotel_kiosk.domain.admin;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 import java.time.LocalDate;
 
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 public class InformBoard {
     private Long informId; // '게시글 ID'
     private String title; // '게시글 제목'
