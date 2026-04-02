@@ -28,4 +28,14 @@
         ]]>
     </select>
 
+    <!-- 고객이 예약한 객실의 객실 정보(room_master) 들고 오기 -->
+    <select id="selectRoomInfo" resultType="hotel_kiosk.domain.admin.RoomMaster">
+        SELECT * FROM room_master WHERE room_no = #{roomNo};
+    </select>
+
+    <!-- 예약 고객 정보(members) 불러오기 -->
+    <select id="selectMemberInfo" resultType="hotel_kiosk.domain.customer.Members">
+        SELECT * FROM members WHERE member_no = #{memberNo};
+    </select>
+
 </mapper>

@@ -42,4 +42,16 @@ class ExtendedReservationServiceTest {
                 .checkoutDate(LocalDate.of(2026, 4, 1)).build();
         log.info(extendedReservationService.getAvailableRoom(reservations));
     }
+
+    @Test
+    void testGetRoomInfo() {
+        int roomNo = 1201;
+        log.info(extendedReservationService.getRoomInfo(roomNo));
+    }
+
+    @Test
+    void testGetMemberInfo() {
+        Long memberNo = 1L;
+        log.info(extendedReservationService.getMemberInfo(memberNo));
+    }
 }

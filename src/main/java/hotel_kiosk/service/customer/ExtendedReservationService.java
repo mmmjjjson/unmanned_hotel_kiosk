@@ -1,5 +1,7 @@
 package hotel_kiosk.service.customer;
 
+import hotel_kiosk.domain.admin.RoomMaster;
+import hotel_kiosk.domain.customer.Members;
 import hotel_kiosk.domain.customer.Reservations;
 import hotel_kiosk.dto.customer.AvailableRoomForExtendedDTO;
 import hotel_kiosk.mapper.customer.ExtendedReservationMapper;
@@ -24,5 +26,13 @@ public class ExtendedReservationService {
 
     public int getAvailableRoom(Reservations reservations) {
         return extendedReservationMapper.selectAvailableRoom(reservations);
+    }
+
+    public RoomMaster getRoomInfo(int roomNo) {
+        return extendedReservationMapper.selectRoomInfo(roomNo);
+    }
+
+    public Members getMemberInfo(Long memberNo) {
+        return extendedReservationMapper.selectMemberInfo(memberNo);
     }
 }

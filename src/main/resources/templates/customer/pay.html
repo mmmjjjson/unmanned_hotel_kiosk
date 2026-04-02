@@ -398,14 +398,15 @@
     // todo!!!!!! 포인트 사용 처리, 결제 수단 선택 active
     const selectedRooms = JSON.parse(sessionStorage.getItem('selectedRooms'))
     const guestInfo = JSON.parse(sessionStorage.getItem('guestInfo'))
+    console.log(selectedRooms)
     console.log(guestInfo)
 
     fetch('/pay', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({
-            memberPhone: guestInfo.guestPhone,
-            memberBirth: guestInfo.guestBirth
+            memberPhone: guestInfo.guestPhone || guestInfo.memberPhone,
+            memberBirth: guestInfo.guestBirth || guestInfo.memberBirth
         })
     })
         .then(res => {
@@ -422,6 +423,8 @@
                 document.getElementById('availPoint').textContent = '0'
             }
         })
+
+    // todo!!!!!!! 포인트 사용 함수
 
     /* 객실 확인 정보 출력 */
     function renderPayRoomInfo() {
@@ -461,6 +464,7 @@
                 </div>
             </div>
         `
+            document.getElementById('totalAmt').textContent = (r.room.basePrice + optionTotal).toLocaleString() + '원'
         }
 
         billRows.innerHTML = html

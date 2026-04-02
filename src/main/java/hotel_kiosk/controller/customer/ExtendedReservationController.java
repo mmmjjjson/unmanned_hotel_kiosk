@@ -1,6 +1,7 @@
 package hotel_kiosk.controller.customer;
 
 import hotel_kiosk.domain.admin.RoomMaster;
+import hotel_kiosk.domain.customer.Members;
 import hotel_kiosk.domain.customer.Reservations;
 import hotel_kiosk.dto.customer.AvailableRoomForExtendedDTO;
 import hotel_kiosk.dto.customer.RoomSearchRequestDTO;
@@ -16,6 +17,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -74,21 +76,59 @@ public class ExtendedReservationController {
 
     @PostMapping("/set_checkoutDate")
     @ResponseBody
-    public ResponseEntity<Integer> checkAvailability(@RequestBody Map<String, Object> params) {
+    public ResponseEntity<Map<String, Object>> checkAvailability(@RequestBody Map<String, Object> params) {
         log.info("연장 가능 여부 확인");
+
         String reservationId = (String) params.get("reservationId");
         Integer roomNo = (Integer) params.get("roomNo");
         LocalDate checkinDate = LocalDate.parse((String) params.get("checkinDate"));
         LocalDate checkoutDate = LocalDate.parse((String) params.get("checkoutDate"));
         String status = (String) params.get("status");
+        Long memberNo = Long.parseLong(params.get("memberNo").toString());
 
+        // 연장 가능 여부 확인
         Reservations reservation = Reservations.builder()
                 .reservationId(reservationId)
                 .roomNo(roomNo)
+                .memberNo(memberNo)
                 .checkinDate(checkinDate)
                 .checkoutDate(checkoutDate)
                 .status(status).build();
         int count = extendedReservationService.getAvailableRoom(reservation);
-        return ResponseEntity.ok(count);
+
+        // 2. 응답 데이터
+        Map<String, Object> response = new HashMap<>();
+        response.put("count", count);
+
+        if (count == 0) { // 연장 가능한 객실인 경우, 객실 정보, 회원 정보 넘겨주기
+            RoomMaster roomInfo = extendedReservationService.getRoomInfo(roomNo);
+            Members memberInfo = extendedReservationService.getMemberInfo(memberNo);
+            response.put("roomInfo", roomInfo);
+            response.put("memberInfo", memberInfo);
+        }
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/option")
+    public String setOption() {
+        log.info("연장할 객실 옵션 설정 페이지 접근");
+        return "/customer/reservation/extended_stay/room_option";
+    }
+
+    @GetMapping("/rooms")
+    public String getAnotherRoom() {
+        log.info("예약 가능한 다른 객실 찾기");
+        return "/customer/reservation/extended_stay/room_selection";
+    }
+
+    /* 객실 목록 JSON 전달용 */
+    @PostMapping("/rooms")
+    @ResponseBody
+    public List<RoomMaster> getAvailableRooms(@RequestBody Map<String, Object> params) {
+        LocalDate checkinDate = LocalDate.parse(params.get("checkinDate").toString());
+        LocalDate checkoutDate = LocalDate.parse(params.get("checkoutDate").toString());
+        int regPeople = Integer.parseInt(params.get("regPeople").toString());
+
+        return onSiteReservationService.getAvailableRooms(checkinDate, checkoutDate, regPeople);
     }
 }

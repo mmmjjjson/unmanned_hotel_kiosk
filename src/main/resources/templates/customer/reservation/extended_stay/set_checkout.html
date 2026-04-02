@@ -205,6 +205,17 @@
     </div>
 </div>
 
+    <!-- ok 모달 -->
+    <div class="modal-overlay hidden" id="okModal">
+        <div class="modal-box">
+            <span class="modal-msg" style="white-space: pre-line;">.</span>
+            <div class="modal-btns" style="grid-template-columns: 1fr;">
+                <button class="btn-modal-yes" onclick="closeModal()">확 인</button>
+                <!--// -->
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <script th:src="@{/js/customer/header.js}"></script>
@@ -212,6 +223,7 @@
 
 <script>
     const reservation = JSON.parse(sessionStorage.getItem('reservation'))
+    console.log(reservation)
     const checkinDate = reservation.checkinDate
     const checkoutDate = reservation.checkoutDate
     console.log(checkinDate)
@@ -236,6 +248,7 @@
     })
     fp.setDate([checkinDate, checkoutDate])
 
+    /* <객실 확인> 버튼 */
     function confirmRoom() {
         const newCheckoutDate = document.getElementById('newCheckoutDate').value
         const noModal = document.getElementById('noModal');
@@ -249,8 +262,10 @@
         const requestData = {
           reservationId: reservation.reservationId,
           roomNo: reservation.roomNo,
+          memberNo: reservation.memberNo,
           checkinDate: reservation.checkinDate,
-          checkoutDate: newCheckoutDate
+          checkoutDate: newCheckoutDate,
+          status: reservation.status
     }
 
         console.log(requestData)
@@ -261,12 +276,16 @@
             body: JSON.stringify(requestData)
         })
             .then(res => res.json())
-            .then(count => {
-                if (count > 0) { // 해당 기간의 객실 예약 존재
+            .then(data => {
+                if (data.count > 0) { // 해당 기간의 객실 예약 존재
                   yesOrNoModal.querySelector('.modal-msg').textContent = '해당 기간에 예약이 불가능한 객실 정보입니다.\n다른 객실을 예약하시겠습니까?'
                   const yesBtn = yesOrNoModal.querySelector('.btn-modal-yes')
                   yesBtn.onclick = function () {
-                    // window.locatoin.href = '/extended/room'
+                      sessionStorage.setItem('checkinDate', checkinDate)
+                      sessionStorage.setItem('checkoutDate', newCheckoutDate)
+                      sessionStorage.setItem('regPeople', JSON.stringify(reservation.regPeople))
+
+                    window.location.href = '/extended/rooms'
                   }
                   yesOrNoModal.classList.remove('hidden')
                 } else {
@@ -276,13 +295,30 @@
 
                     const yesBtn = yesOrNoModal.querySelector('.btn-modal-yes')
                     yesBtn.onclick = function () {
-                        // window.locatoin.href = '/extended/room'
+                        // 체크아웃 날짜 업데이트해 세션 재저장
+                        reservation.checkoutDate = newCheckoutDate
+                        sessionStorage.setItem('reservation', JSON.stringify(reservation))
+
+                        // 객실 상세 정보, 회원 정보 세션 저장
+                        if (data.roomInfo && data.memberInfo) {
+                            const selectedRoom = [{
+                                room: data.roomInfo,
+                                optionsQty: {}
+                            }]
+                            sessionStorage.setItem('selectedRooms', JSON.stringify(selectedRoom))
+                            sessionStorage.setItem('guestInfo', JSON.stringify(data.memberInfo))
+
+                            window.location.href = '/extended/option'
+                        } else {
+                            console.error("필요 데이터 누락")
+                            openModal('okModal')
+                            yesOrNoModal.querySelector('.modal-msg').textContent = '데이터 누락 발생!\n관리자에게 문의하세요'
+                        }
                     }
                     yesOrNoModal.classList.remove('hidden');
                 }
             })
                 .catch(err => console.error("서버에서 보낸 에러 내용:", err));
-
     }
 
 
