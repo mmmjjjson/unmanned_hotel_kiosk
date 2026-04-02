@@ -25,4 +25,6 @@ public class Reservations {
     private int addOption;            // 옵션 추가 여부 (0 = false, 1 = true)
     private String payStatus;         // 결제 여부 ('Success', 'Waiting', 'Refund', 'Failed')
     private String smsStatus;         // 예약 완료 문자 발송 여부 ('Success', 'Sending', 'Failed')
+
+    private String memberName;
 }

@@ -14,8 +14,14 @@ public interface ReservationReadMapper {
     List<Reservations> findReservationByCheckin(String checkIn);    // 체크인 날짜
     List<Reservations> findReservationByStatus(String status);     // 상태
     Reservations findReservationByNum(int reservationId);        // 예약번호
+    List<Reservations> findAllReservationByNum(int reservationId);        // 예약번호
     Reservations findReservationByName(String name);       // 고객명
+    List<Reservations> findAllReservationByName(String name);       // 고객명
 
     /* 예약 수정 */
     void updateReservation(Reservations reservations);
+    /* 예약 상태 수정 */
+    void updateReservationStatus(int reservationId, String status);
+
+    List<Integer> findAllRoomNos();
 }

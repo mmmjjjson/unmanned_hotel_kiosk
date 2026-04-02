@@ -30,7 +30,19 @@
         ON r.member_no = m.member_no
         WHERE r.reservation_id = #{reservationId}
     </select>
+    <select id="findAllReservationByNum" resultType="hotel_kiosk.domain.customer.Reservations">
+        SELECT *
+        FROM hotel_kiosk.reservations r JOIN hotel_kiosk.members m
+        ON r.member_no = m.member_no
+        WHERE r.reservation_id = #{reservationId}
+    </select>
     <select id="findReservationByName">
+        SELECT *
+        FROM hotel_kiosk.reservations r JOIN hotel_kiosk.members m
+        ON r.member_no = m.member_no
+        WHERE m.member_name = #{memberName}
+    </select>
+    <select id="findAllReservationByName">
         SELECT *
         FROM hotel_kiosk.reservations r JOIN hotel_kiosk.members m
         ON r.member_no = m.member_no
@@ -40,7 +52,16 @@
     <!-- 예약 수정 -->
     <update id="updateReservation">
         UPDATE hotel_kiosk.reservations
-        SET status = #{status}, checkin_date = #{checkinDate}, checkout_date = #{checkoutDate}, room_no = #{roomNo}
+        SET checkin_date = #{checkinDate}, checkout_date = #{checkoutDate}, room_no = #{roomNo}
         WHERE reservation_id = #{reservationId}
     </update>
+    <update id="updateReservationStatus">
+        UPDATE hotel_kiosk.reservations
+        SET status = #{status}
+        WHERE reservation_id = #{reservationId}
+    </update>
+
+    <select id="findAllRoomNos" resultType="int">
+        SELECT room_no FROM room_master ORDER BY room_no
+    </select>
 </mapper>

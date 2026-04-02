@@ -58,10 +58,30 @@ public class ReservationReadServiceImpl implements ReservationReadService {
     }
 
     @Override
+    public List<ReservationDTO> readALLByNum(int reservationId) {
+        List<Reservations> reservationsList = reservationReadMapper.findAllReservationByNum(reservationId);
+        List<ReservationDTO> dtoList = new ArrayList<>();
+        for (Reservations reservations : reservationsList) {
+            dtoList.add(modelMapper.map(reservations, ReservationDTO.class));
+        }
+        return dtoList;
+    }
+
+    @Override
     public ReservationDTO readByName(String name) {
         Reservations reservations = reservationReadMapper.findReservationByName(name);
         ReservationDTO reservationDTO = modelMapper.map(reservations, ReservationDTO.class);
         return reservationDTO;
+    }
+
+    @Override
+    public List<ReservationDTO> readAllByName(String name) {
+        List<Reservations> reservationsList = reservationReadMapper.findAllReservationByName(name);
+        List<ReservationDTO> dtoList = new ArrayList<>();
+        for (Reservations reservations : reservationsList) {
+            dtoList.add(modelMapper.map(reservations, ReservationDTO.class));
+        }
+        return dtoList;
     }
 
     @Override
@@ -71,5 +91,15 @@ public class ReservationReadServiceImpl implements ReservationReadService {
         Reservations reservations = modelMapper.map(reservationDTO, Reservations.class);
         log.info(reservations);
         reservationReadMapper.updateReservation(reservations);
+    }
+
+    @Override
+    public void modifyStatus(int id, String status) {
+        reservationReadMapper.updateReservationStatus(id, status);
+    }
+
+    @Override
+    public List<Integer> getAllRoomNumbers() {
+        return reservationReadMapper.findAllRoomNos();
     }
 }

@@ -28,19 +28,11 @@ document.addEventListener('DOMContentLoaded', () => {
 ══════════════════════════════════════════════════════ */
 const reservation = (() => {
 
-  const STATUS_BADGE = {
-    CONFIRMED : 'badge-green',
-    CHECKIN   : 'badge-blue',
-    CHECKOUT  : 'badge-orange',
-    CANCELLED : 'badge-red',
-    PENDING   : 'badge-yellow',
-  };
-  const STATUS_LABEL = {
-    CONFIRMED : '확정',
-    CHECKIN   : '체크인',
-    CHECKOUT  : '체크아웃',
-    CANCELLED : '취소',
-    PENDING   : '대기',
+  const STATUS_MAP = {
+    Reserved: { label: '대기', class: 'badge-yellow' },
+    In: { label: '체크인', class: 'badge-blue' },
+    Out: { label: '체크아웃', class: 'badge-orange' },
+    Cancelled: { label: '취소', class: 'badge-red' }
   };
 
   /** 예약 목록 조회 */
@@ -48,16 +40,68 @@ const reservation = (() => {
     const keyword = document.querySelector('#res-keyword')?.value.trim();
     const date    = document.querySelector('#res-date')?.value;
     const status  = document.querySelector('#res-status')?.value;
-    _ajax('GET', '/api/admin/reservations', { keyword, date, status }, (err, data) => {
+    console.log(keyword, date, status)
+    if (!keyword && !date && !status) {
+      alert("검색어를 입력하세요");
+      return;
+    }
+
+    const params = new URLSearchParams();
+
+    if (keyword) params.append("keyword", keyword);
+    if (date) params.append("date", date);
+
+    const statusMap = {
+      CONFIRMED: "Reserved",
+      CHECKIN: "In",
+      CHECKOUT: "Out",
+      CANCELLED: "Cancelled",
+      PENDING: "Reserved"
+    };
+
+    if (status) {
+      params.append("status", statusMap[status]);
+      console.log(statusMap[status])
+    }
+
+    _ajax('GET', `/admin/reservation/search?${params.toString()}`, {}, (err, data) => {
       if (err) return;
-      renderTable(data?.list ?? []);
+      renderTable(data);
     });
   }
 
   /** 예약 상세 로드 → 모달 */
   function loadDetail(id) {
-    _ajax('GET', `/api/admin/reservations/${id}`, {}, (err, data) => {
+    console.log("checked id:", id)
+    currentResId = id;
+    _ajax('GET', `/admin/reservation/${id}`, {}, (err, data) => {
       if (err) return;
+
+      document.querySelector('#res-edit-checkin').value = data.checkinDate;
+      document.querySelector('#res-edit-checkout').value = data.checkoutDate;
+
+      console.log("detail data:", data);
+
+      const set = (sel, val) => {
+        const el = document.querySelector(sel);
+        if (el) el.textContent = val ?? '-';
+      };
+
+      set('#detail-id', data.reservationId);
+      console.log(data.reservationId);
+      set('#detail-guest', data.memberName);
+      console.log(data.memberName);
+      set('#detail-room', data.roomNo);
+      console.log(data.roomNo);
+      set('#detail-checkin', data.checkinDate);
+      console.log(data.checkinDate);
+      set('#detail-checkout', data.checkoutDate);
+      console.log(data.checkoutDate);
+      set('#detail-people', data.regPeople);
+      console.log(data.regPeople);
+
+      loadRoomOptions(data.roomNo);
+
       // _fillDetailModal(data);
       openModal('modal-res-detail');
     });
@@ -66,23 +110,25 @@ const reservation = (() => {
   /** 저장 */
   function save(id) {
     const payload = {
-      checkIn  : document.querySelector('#res-edit-checkin')?.value,
-      checkOut : document.querySelector('#res-edit-checkout')?.value,
-      roomId   : document.querySelector('#res-edit-room')?.value,
+      checkinDate  : document.querySelector('#res-edit-checkin')?.value,
+      checkoutDate : document.querySelector('#res-edit-checkout')?.value,
+      roomNo   : Number(document.querySelector('#res-edit-room')?.value),
       memo     : document.querySelector('#res-edit-memo')?.value,
     };
-    _ajax('PUT', `/api/admin/reservations/${id}`, payload, (err) => {
+    _ajax('PUT', `/admin/reservation/${id}`, payload, (err) => {
       if (err) { alert('저장 실패'); return; }
       closeModal('modal-res-detail');
-      search();
+      loadReservations();
     });
   }
 
   /** 상태 변경 */
   function changeStatus(id, status) {
-    _ajax('PATCH', `/api/admin/reservations/${id}/status`, { status }, (err) => {
+    console.log("id: " + id)
+
+    _ajax('PUT', `/admin/reservation/${id}/status`, { status }, (err) => {
       if (err) { alert('상태 변경 실패'); return; }
-      search();
+      alert(status + '으로 변경되었습니다.')
     });
   }
 
@@ -91,17 +137,39 @@ const reservation = (() => {
     if (!tbody) return;
     tbody.innerHTML = list.map(r => `
       <tr onclick="selectRow(this)">
-        <td class="fw700">${r.id}</td>
-        <td>${r.guestName}</td>
+        <td class="fw700">${r.reservationId}</td>
+        <td>${r.memberName}</td>
         <td>${r.roomNo}</td>
-        <td>${r.checkIn}</td>
-        <td>${r.checkOut}</td>
-        <td><span class="badge ${STATUS_BADGE[r.status] || 'badge-gray'}">${STATUS_LABEL[r.status] || r.status}</span></td>
+        <td>${r.checkinDate}</td>
+        <td>${r.checkoutDate}</td>
+        <td><span class="badge ${STATUS_MAP[r.status]?.class || 'badge-gray'}">${STATUS_MAP[r.status]?.label || r.status}</span></td>
         <td>
           <button class="btn btn-ghost btn-xs"
-            onclick="reservation.loadDetail('${r.id}');event.stopPropagation()">상세</button>
+            onclick="reservation.loadDetail('${r.reservationId}');event.stopPropagation()">상세</button>
         </td>
       </tr>`).join('');
+  }
+
+  function loadRoomOptions(selectedRoomNo = null) {
+    _ajax('GET', '/admin/reservation/rooms', {}, (err, list) => {
+      if (err) return;
+
+      const select = document.getElementById('res-edit-room');
+      if (!select) return;
+
+      select.innerHTML = list.map(roomNo => `
+      <option value="${roomNo}" ${roomNo === selectedRoomNo ? 'selected' : ''}>
+        ${roomNo}호
+      </option>
+    `).join('');
+    });
+  }
+
+  function loadReservations() {
+    _ajax('GET', '/admin/reservation/list', {}, (err, data) => {
+      if (err) return;
+      renderTable(data);
+    });
   }
 
   return { search, loadDetail, save, changeStatus };

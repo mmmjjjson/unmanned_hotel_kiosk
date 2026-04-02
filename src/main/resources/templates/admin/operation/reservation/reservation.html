@@ -38,12 +38,12 @@
         <tbody id="tbody-reservations">
           <!-- th:each 로 서버 데이터 초기 렌더 -->
           <tr th:each="r : ${reservations}" onclick="selectRow(this)"
-              th:data-id="${r.id}">
-            <td class="fw700" th:text="${r.id}">R2026-000312</td>
-            <td th:text="${r.guestName}">김민준</td>
+              th:data-id="${r.reservationId}">
+            <td class="fw700" th:text="${r.reservationId}">R2026-000312</td>
+            <td th:text="${r.memberName}">김민준</td>
             <td th:text="${r.roomNo}">1101</td>
-            <td th:text="${r.checkIn}">03/12</td>
-            <td th:text="${r.checkOut}">03/14</td>
+            <td th:text="${r.checkinDate}">03/12</td>
+            <td th:text="${r.checkoutDate}">03/14</td>
             <td>
               <span class="badge"
                     th:classappend="${r.status == 'CONFIRMED'  ? 'badge-green'  :
@@ -57,7 +57,7 @@
             </td>
             <td>
               <button class="btn btn-ghost btn-xs"
-                      th:onclick="'reservation.loadDetail(\'' + ${r.id} + '\');event.stopPropagation()'">상세</button>
+                      th:onclick="'reservation.loadDetail(\'' + ${r.reservationId} + '\');event.stopPropagation()'">상세</button>
             </td>
           </tr>
           <!-- 데이터 없음 -->
@@ -101,11 +101,11 @@
             <div class="section-hd">예약 상태 변경</div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
               <button class="btn btn-ghost btn-sm"
-                      onclick="reservation.changeStatus(currentResId, 'PENDING')">결제 대기</button>
+                      onclick="reservation.changeStatus(currentResId, 'Reserved')">결제 대기</button>
               <button class="btn btn-primary btn-sm"
-                      onclick="reservation.changeStatus(currentResId, 'CONFIRMED')">결제 확정</button>
+                      onclick="reservation.changeStatus(currentResId, 'Reserved')">결제 확정</button>
               <button class="btn btn-danger btn-sm"
-                      onclick="reservation.changeStatus(currentResId, 'CANCELLED')">취소</button>
+                      onclick="reservation.changeStatus(currentResId, 'Cancelled')">취소</button>
             </div>
             <div class="section-hd">선택 옵션</div>
             <div class="detail-kv">
