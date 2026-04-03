@@ -6,4 +6,10 @@
     <select id="selectAllInformBoard" resultType="hotel_kiosk.domain.admin.InformBoard">
         select * from inform_board;
     </select>
+    <select id="selectOneReservation" resultType="hotel_kiosk.domain.customer.Reservations">
+        select * from reservations where reservation_id = #{reservationId}
+    </select>
+    <select id="selectOneMember" resultType="hotel_kiosk.domain.customer.Members">
+        select * from members where member_no = #{memberNo}
+    </select>
 </mapper>

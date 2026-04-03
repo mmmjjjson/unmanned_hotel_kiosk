@@ -2,6 +2,7 @@ package hotel_kiosk.controller.customer;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import hotel_kiosk.dto.admin.InformBoardDTO;
 import hotel_kiosk.service.customer.InformBoardService;
@@ -26,8 +27,9 @@ public class InformBoardController {
     public String list(Model model) throws JsonProcessingException {
         List<InformBoardDTO> informBoards = informBoardService.getAllInformBoard();
         ObjectMapper objectMapper = new ObjectMapper();
+        // 날짜/시간을 JSON으로 주고받을 때 사람이 읽기 쉬운 문자열 형태로 처리하기 위한 Jackson 설정 코드
         objectMapper.registerModule(new JavaTimeModule());
-        objectMapper.disable(com.fasterxml.jackson.databind.SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+        objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
         String informBoardsJson = objectMapper.writeValueAsString(informBoards);
         model.addAttribute("informBoardsJson", informBoardsJson);
         return "customer/hotel_info";

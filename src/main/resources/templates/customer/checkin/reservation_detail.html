@@ -1,5 +1,5 @@
-<!DOCTYPE html>
-<html lang="ko">
+﻿<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,9 +9,9 @@
           rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat:wght@400;600&display=swap"
           rel="stylesheet">
-    <link rel="stylesheet" href="/static/css/customer/kiosk.css"> <!-- 공통 css -->
-    <link rel="stylesheet" href="/static/css/customer/header_main.css"> <!-- 메인 헤더 css -->
-    <link rel="stylesheet" href="/static/css/customer/top_title.css"> <!-- 최상단 타이틀 css -->
+    <link rel="stylesheet" th:href="@{/css/customer/kiosk.css}"> <!-- 공통 css -->
+    <link rel="stylesheet" th:href="@{/css/customer/header_main.css}"> <!-- 메인 헤더 css -->
+    <link rel="stylesheet" th:href="@{/css/customer/top_title.css}"> <!-- 최상단 타이틀 css -->
 
     <style>
         .kiosk {
@@ -227,7 +227,7 @@
           <div class="info-avatar"></div>
           <div class="info-box">
             <span class="info-label">예약자 명</span>
-            <span class="info-value">예약자 이름</span>
+            <span class="info-value" th:text="${reservation.member.memberName}"></span>
           </div>
         </div>
 
@@ -236,7 +236,7 @@
           <div class="info-avatar"></div>
           <div class="info-box">
             <span class="info-label">연락처</span>
-            <span class="info-value">예약자 연락처</span>
+            <span class="info-value" th:text="${reservation.member.memberPhone}"></span>
           </div>
         </div>
 
@@ -245,7 +245,7 @@
           <div class="info-avatar"></div>
           <div class="info-box">
             <span class="info-label">숙박 기간</span>
-            <span class="info-value">YYYY.MM.DD ~ YYYY.MM.DD</span>
+            <span class="info-value" th:text="${reservation.checkinDate} + ' ~ ' + ${reservation.checkoutDate}"></span>
           </div>
         </div>
 
@@ -254,8 +254,7 @@
           <div class="info-avatar"></div>
           <div class="info-box">
             <span class="info-label">예약 객실</span>
-            <span class="info-value">예약 객실 명 / 객실 뷰</span>
-            <span class="info-value-sub">추가 옵션<br>옵션1<br>옵션2</span>
+            <span class="info-value" th:text="${reservation.roomNo} + '호'"></span>
           </div>
         </div>
 
@@ -320,6 +319,6 @@
   // setState('b'); // 체크인 가능
   // setState('c'); // 재결제 필요
 </script>
-<script src="/static/js/customer/header.js"></script>
+<script th:src="@{/js/customer/header.js}"></script>
 </body>
 </html>
