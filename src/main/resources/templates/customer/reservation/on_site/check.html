@@ -56,16 +56,22 @@
 
     /* 객실명 + 버튼 행 */
     .room-name-row {
-      display: flex; align-items: center;
-      justify-content: space-between; gap: 1.5cqw;
+      display: flex; justify-content: space-between; align-items: center;
     }
     .room-name {
-      font-size: 3.2cqw; font-weight: 600; color: var(--text);
+      font-size: 3.2cqw; font-weight: 600; color: var(--text); line-height: 1.2;
     }
 
-    /* 버튼 그룹 */
+    .room-date-row {
+      margin-top: -0.5cqw;
+    }
+    .room-date {
+      font-size: 2.7cqw; word-break: keep-all;
+    }
+
+      /* 버튼 그룹 */
     .room-btns {
-      display: flex; gap: 1.2cqw; align-items: center; flex-shrink: 0;
+      display: flex; gap: 1.2cqw; align-items: center;
     }
     .btn-edit-option {
       font-size: 2.2cqw; font-weight: 500;
@@ -103,8 +109,10 @@
 
     /* 총 금액 */
     .room-total-row {
-      display: flex; flex-direction: column; align-items: flex-end;
-      gap: 0.3cqw; margin-top: auto;
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
     }
     .room-total-label {
       font-size: 2.4cqw; font-weight: 400; color: var(--text-sub);
@@ -225,6 +233,13 @@
 </div>
 
 <script>
+  const checkinDate = sessionStorage.getItem('checkinDate')
+  const checkoutDate = sessionStorage.getItem('checkoutDate')
+  const period = (new Date(checkoutDate) - new Date(checkinDate)) / (1000 * 60 * 60 * 24)
+  console.log(period)
+
+  console.log(checkinDate)
+  console.log(checkoutDate)
   /* 조건 상관없이 checking 화면에서 '이전으로' 누르면 무조건 selection 화면으로 가기 위함 */
   function goBack() {
     window.location.href = '/onsite/selection'
@@ -252,26 +267,32 @@
       }
       html += `
       <div class="room-card" id="room-${r.room.roomNo}">
-                <div class="room-photo">
-                    <span class="room-photo-label">객실 사진</span>
-                </div>
-                <div class="room-info-col">
-                    <div class="room-name-row">
-                        <span class="room-name">${r.room.roomName}</span>
-                        <div class="room-btns">
-                            <button class="btn-edit-option" onclick="editOption(${r.room.roomNo})">옵션 수정</button>
-                            <button class="btn-remove" onclick="removeRoom(${r.room.roomNo})">✕</button>
-                        </div>
-                    </div>
-                    <div class="option-list">
-                        ${htmlWithOptions}
-                    </div>
-                    <div class="room-total-row">
-                        <span class="room-total-label">객실 금액</span>
-                        <span class="room-total-value">${r.room.basePrice.toLocaleString()}원</span>
-                    </div>
-                </div>
+    <div class="room-photo">
+        <span class="room-photo-label">객실 사진</span>
+    </div>
+    <div class="room-info-col">
+        <div class="room-name-row">
+            <span class="room-name">${r.room.roomName}</span>
+            <div class="room-btns">
+                <button class="btn-edit-option" onclick="editOption(${r.room.roomNo})">옵션 수정</button>
+                <button class="btn-remove" onclick="removeRoom(${r.room.roomNo})">✕</button>
             </div>
+        </div>
+
+        <div class="room-date-row">
+            <span class="room-date">${checkinDate} ~ ${checkoutDate} (총 ${period}박)</span>
+        </div>
+
+        <div class="option-list">
+            ${htmlWithOptions}
+        </div>
+
+        <div class="room-total-row">
+            <span class="room-total-label">객실 금액</span>
+            <span class="room-total-value">${r.room.basePrice.toLocaleString()}원</span>
+        </div>
+    </div>
+</div>
       `
     }
     roomList.innerHTML = html
@@ -311,7 +332,7 @@
   let basePrice = 0
   for (let i = 0; i < selectedRooms.length; i++) {
     const r = selectedRooms[i]
-    basePrice += selectedRooms[i].room.basePrice
+    basePrice += selectedRooms[i].room.basePrice * period
     for (let id in r.optionsQty) {
       optionPrice += r.optionsQty[id].qty * r.optionsQty[id].optionPrice
     }
