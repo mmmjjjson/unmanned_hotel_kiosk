@@ -23,6 +23,20 @@
         WHERE stock_status = 'Shortage' OR stock_status = 'Warning'
     </select>
 
+    <!-- 재고 품목 조회 -->
+    <select id="findStockByName" resultType="hotel_kiosk.domain.admin.Stocks">
+        SELECT *
+        FROM hotel_kiosk.stocks
+        WHERE stock_name = #{stockName}
+    </select>
+
+    <!-- 재고 상태 조회 -->
+    <select id="findStockByStatus" resultType="hotel_kiosk.domain.admin.Stocks">
+        SELECT *
+        FROM hotel_kiosk.stocks
+        WHERE stock_status = #{stockStatus}
+    </select>
+
     <!-- 재고 수량 수정 -->
     <update id="updateStockUp">
         UPDATE hotel_kiosk.stocks
@@ -32,6 +46,11 @@
     <update id="updateStockDown">
         UPDATE hotel_kiosk.stocks
         SET stock_count = (stock_count - 1)
+        WHERE stock_id = #{stockId}
+    </update>
+    <update id="updateStock">
+        UPDATE hotel_kiosk.stocks
+        SET stock_count = #{stockCount}, min_stock = #{minStock}
         WHERE stock_id = #{stockId}
     </update>
 

@@ -61,3 +61,75 @@
 .rs-divider { border: none; border-top: 1px solid var(--c-border); margin: 8px 0; }
 .rs-total .rl { font-weight: 700; }
 .rs-total .rv { font-size: 16px; color: var(--c-red); font-weight: 700; }
+
+
+/* 입력 필드 스타일 */
+#modal-inv-edit .modal-body input {
+  height: 42px;
+  padding: 0 12px;
+
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+
+  font-size: 14px;
+  color: var(--c-txt-1);
+  background: var(--c-surface);
+
+  transition: all var(--t);
+}
+
+/* 포커스 효과 */
+#modal-inv-edit .modal-body input:focus {
+  outline: none;
+  border-color: var(--c-gold);
+  box-shadow: 0 0 0 2px rgba(201,169,106,0.2);
+}
+
+/* placeholder 톤 */
+#modal-inv-edit .modal-body input::placeholder {
+  color: var(--c-txt-3);
+  font-size: 13px;
+}
+
+/* 저장 버튼 강화 */
+#modal-inv-edit .modal-foot button {
+  min-width: 90px;
+  height: 38px;
+
+  border-radius: var(--r-md);
+  border: none;
+
+  background: var(--c-gold);
+  color: #fff;
+  font-weight: 600;
+
+  transition: all var(--t);
+}
+
+/* hover 효과 */
+#modal-inv-edit .modal-foot button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+}
+
+/* 클릭 느낌 */
+#modal-inv-edit .modal-foot button:active {
+  transform: scale(0.97);
+}
+
+/* 닫기 버튼 개선 (기존 클래스 유지) */
+#modal-inv-edit .modal-head button {
+  font-size: 20px;
+}
+
+#modal-inv-edit .form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#modal-inv-edit .form-row label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--c-txt-2);
+}

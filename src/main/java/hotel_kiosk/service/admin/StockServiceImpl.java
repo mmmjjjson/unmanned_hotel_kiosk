@@ -22,12 +22,13 @@ public class StockServiceImpl implements StockService {
     private final ModelMapper modelMapper;
 
     @Override
-    public void add(StocksDTO stocksDTO) {
+    public void addStock(StocksDTO stocksDTO) {
         log.info(stocksDTO);
 
         Stocks stocks = modelMapper.map(stocksDTO, Stocks.class);
         log.info(stocks);
         stockMapper.insertStock(stocks);
+        stockMapper.updateStockStatus();
     }
 
     @Override
@@ -52,13 +53,41 @@ public class StockServiceImpl implements StockService {
     }
 
     @Override
+    public List<StocksDTO> readByName(String stockName) {
+        List<Stocks> stocksList = stockMapper.findStockByName(stockName);
+        List<StocksDTO> dtoList = new ArrayList<>();
+        for (Stocks stocks : stocksList) {
+            dtoList.add(modelMapper.map(stocks, StocksDTO.class));
+        }
+        return dtoList;
+    }
+
+    @Override
+    public List<StocksDTO> readByStatus(String stockStatus) {
+        List<Stocks> stocksList = stockMapper.findStockByStatus(stockStatus);
+        List<StocksDTO> dtoList = new ArrayList<>();
+        for (Stocks stocks : stocksList) {
+            dtoList.add(modelMapper.map(stocks, StocksDTO.class));
+        }
+        return dtoList;
+    }
+
+    @Override
     public void stockUp(int stockId) {
         stockMapper.updateStockUp(stockId);
+        stockMapper.updateStockStatus();
     }
 
     @Override
     public void stockDown(int stockId) {
         stockMapper.updateStockDown(stockId);
+        stockMapper.updateStockStatus();
+    }
+
+    @Override
+    public void modifyStock(StocksDTO stocksDTO) {
+        stockMapper.updateStock(stocksDTO);
+        stockMapper.updateStockStatus();
     }
 
     @Override

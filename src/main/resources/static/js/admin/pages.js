@@ -370,36 +370,82 @@ const refund = (() => {
 ══════════════════════════════════════════════════════ */
 const stock = (() => {
   function load(filter) {
-    _ajax('GET', '/api/admin/stock', { filter }, (err, data) => {
+    _ajax('GET', `/admin/stock/list`, {}, (err, data) => {
       if (err) return;
-      renderList(data?.list ?? []);
+      renderList(data);
     });
+  }
+  function search() {
+    const keyword = document.querySelector('#search-keyword')?.value.trim();
+    const status = document.querySelector('#search-status')?.value;
+    console.log(keyword)
+    console.log(status)
+
+    const params = new URLSearchParams();
+
+    if (keyword) params.append("keyword", keyword);
+
+    const statusMap = {
+      DANGER: "Warning",
+      WARNING: "Shortage",
+      NORMAL: "Clear"
+    };
+
+    if (status) params.append("status", statusMap[status]);
+    console.log(params.toString());
+
+    _ajax('GET', `/admin/stock/search?${params.toString()}`, {}, (err, data) => {
+      if (err) {
+        console.log(err)
+        return;
+      }
+      renderList(data);
+    });
+  }
+
+  function openEdit(id, name, qty, min, loc) {
+    document.getElementById('inv-edit-id').value = id || 0;
+    document.getElementById('inv-edit-title').textContent = `재고 수정 - ${name || ''}`;
+    document.getElementById('inv-edit-qty').value = qty || 0;
+    document.getElementById('inv-edit-min').value = min || 0;
+    document.getElementById('inv-edit-loc').value = loc || '';
+
+    openModal('modal-inv-edit');
   }
 
   function register() {
     const payload = {
-      name    : document.querySelector('#inv-name')?.value,
-      qty     : document.querySelector('#inv-qty')?.value,
-      minQty  : document.querySelector('#inv-min')?.value,
-      location: document.querySelector('#inv-loc')?.value,
+      stockName   : document.querySelector('#inv-name')?.value,
+      stockCount  : document.querySelector('#inv-qty')?.value,
+      minStock    : document.querySelector('#inv-min')?.value,
+      location    : document.querySelector('#inv-loc')?.value,
     };
-    _ajax('POST', '/api/admin/stock', payload, (err) => {
+    console.log(payload);
+    _ajax('POST', '/admin/stock', payload, (err) => {
       if (err) { alert('등록 실패'); return; }
       document.querySelector('#inv-name').value = '';
       document.querySelector('#inv-qty').value  = '';
       document.querySelector('#inv-min').value  = '';
       document.querySelector('#inv-loc').value  = '';
+      alert("등록 성공");
       load();
     });
   }
 
-  function update(id) {
+  function update() {
+    const id = document.querySelector('#inv-edit-id')?.value;
+
+    if (!id) {
+      alert("잘못된 접근입니다. (ID 없음)");
+      return;
+    }
     const payload = {
-      qty     : document.querySelector('#inv-edit-qty')?.value,
-      minQty  : document.querySelector('#inv-edit-min')?.value,
-      location: document.querySelector('#inv-edit-loc')?.value,
+      stockCount  : document.querySelector('#inv-edit-qty')?.value,
+      minStock    : document.querySelector('#inv-edit-min')?.value,
+      location    : document.querySelector('#inv-edit-loc')?.value,
     };
-    _ajax('PUT', `/api/admin/stock/${id}`, payload, (err) => {
+    console.log(payload);
+    _ajax('PUT', `/admin/stock/${id}`, payload, (err) => {
       if (err) { alert('수정 실패'); return; }
       closeModal('modal-inv-edit');
       load();
@@ -410,27 +456,27 @@ const stock = (() => {
     const container = document.getElementById('inv-list');
     if (!container) return;
     container.innerHTML = list.map(item => {
-      const pct = Math.min(100, Math.round(item.qty / item.minQty * 100));
+      const pct = Math.min(100, Math.round(item.stockCount / item.minStock * 100));
       const { color, badge, badgeCls } =
-        item.qty < item.minQty * 0.5  ? { color: 'var(--c-red)',    badge: '부족', badgeCls: 'badge-red' } :
-        item.qty < item.minQty        ? { color: 'var(--c-yellow)', badge: '경고', badgeCls: 'badge-yellow' } :
+        item.stockCount < item.minStock * 0.5  ? { color: 'var(--c-red)',    badge: '부족', badgeCls: 'badge-red' } :
+        item.stockCount < item.minStock        ? { color: 'var(--c-yellow)', badge: '경고', badgeCls: 'badge-yellow' } :
                                         { color: 'var(--c-green)',  badge: '정상', badgeCls: 'badge-green' };
       return `
         <div class="inv-item">
           <div class="inv-ico">📦</div>
           <div class="inv-info">
-            <div class="inv-name">${item.name}</div>
+            <div class="inv-name">${item.stockName}</div>
             <div class="inv-loc">${item.location}</div>
           </div>
           <div class="inv-bar-col">
-            <div class="inv-bar-labels"><span>${item.qty}개</span><span>최소 ${item.minQty}개</span></div>
+            <div class="inv-bar-labels"><span>${item.stockCount}개</span><span>최소 ${item.minStock}개</span></div>
             <div class="inv-bar-bg">
               <div class="inv-bar-fill" style="width:${pct}%;background:${color}"></div>
             </div>
           </div>
           <div class="inv-qty" style="color:${color}">
-            ${item.qty} / ${item.minQty}<br>
-            <span class="badge ${badgeCls}" style="font-size:10px">${badge}</span>
+            ${item.stockCount} / ${item.minStock}<br>
+            <span class="badge ${badgeCls}">${badge}</span>
           </div>
           <div class="inv-actions">
             <button class="btn btn-ghost btn-sm" onclick="openModal('modal-inv-edit');/* TODO: fill id=${item.id} */">수정</button>
@@ -439,7 +485,16 @@ const stock = (() => {
     }).join('');
   }
 
-  return { load, register, update };
+  function openEditFromBtn(btn) {
+    const id = btn.dataset.id;
+    const name = btn.dataset.name;
+    const qty = btn.dataset.qty;
+    const min = btn.dataset.min;
+
+    openEdit(id, name, qty, min);
+  }
+
+  return { load, register, update, search, openEditFromBtn };
 })();
 
 

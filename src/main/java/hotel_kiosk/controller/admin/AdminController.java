@@ -53,12 +53,7 @@ public class AdminController {
         return "admin/operation/reservation/refund";
     }
 
-    @GetMapping("/stock")
-    public String stock() {
-        return "admin/operation/room/stock";
-    }
-
-    @GetMapping("/statistic")
+@GetMapping("/statistic")
     public String statistic() {
         return "admin/management/report/statistic";
     }

@@ -60,7 +60,7 @@ class ReservationReadServiceTest {
     @Test
     void modify() {
         ReservationDTO reservationDTO = ReservationDTO.builder()
-                .reservationId(40L)
+                .reservationId(40)
                 .status("Reserved")
                 .checkinDate(LocalDate.of(2026, 4, 1))
                 .checkoutDate(LocalDate.of(2026, 4, 30))

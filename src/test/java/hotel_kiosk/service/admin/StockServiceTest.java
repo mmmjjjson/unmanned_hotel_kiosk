@@ -10,8 +10,6 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 @Log4j2
 @SpringBootTest
 @ExtendWith(SpringExtension.class)
@@ -22,11 +20,11 @@ class StockServiceTest {
     @Test
     void add() {
         StocksDTO stocksDTO = StocksDTO.builder()
-                .stockName("서비스 테스트")
-                .stockCount(3)
+                .stockName("서비스 테스트2")
+                .stockCount(1)
                 .minStock(4)
                 .build();
-        stockService.add(stocksDTO);
+        stockService.addStock(stocksDTO);
         stockService.modifyAllStock();
     }
 
@@ -55,7 +53,7 @@ class StockServiceTest {
 
     @Test
     void stockDown() {
-        int stockId = 3;
+        int stockId = 5;
         stockService.stockDown(stockId);
         stockService.modifyAllStock();
     }

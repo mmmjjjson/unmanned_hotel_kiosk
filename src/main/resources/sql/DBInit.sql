@@ -137,6 +137,7 @@ CREATE TABLE reservations
     add_option     TINYINT                                     NOT NULL COMMENT '옵션 추가 여부',
     pay_status     ENUM ('Success', 'Waiting', 'Refund', 'Failed') COMMENT '결제 여부',
     sms_status     ENUM ('Success', 'Sending', 'Failed') COMMENT '예약 완료 문자 발송 여부',
+    memo           TEXT
     FOREIGN KEY (room_no) REFERENCES room_master (room_no),
     FOREIGN KEY (member_no) REFERENCES members (member_no)
 );

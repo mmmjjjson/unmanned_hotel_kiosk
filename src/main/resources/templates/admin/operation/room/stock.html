@@ -11,14 +11,15 @@
       <input type="text" id="search-keyword" placeholder="품목명 / 보관 위치 검색">
     </div>
 
-    <select class="flt-select" onchange="stock.load(this.value)">
+    <select id="search-status" class="flt-select">
       <option value="">전체</option>
       <option value="DANGER">부족</option>
       <option value="WARNING">경고</option>
       <option value="NORMAL">정상</option>
     </select>
+    <button class="btn btn-primary" onclick="stock.search()">검색</button>
 
-    <button class="btn btn-gold ml-auto" onclick="openModal('modal-inv-reg')">+ 품목 등록</button>
+    <!--<button class="btn btn-gold ml-auto" onclick="openModal('modal-inv-reg')">+ 품목 등록</button>-->
   </div>
 
   <div class="dash-grid" style="grid-template-columns:1fr 300px">
@@ -32,45 +33,46 @@
 
         <div class="inv-info">
           <div class="inv-name"
-               th:text="${item.name != null ? item.name : '이름 없음'}">수건</div>
+               th:text="${item.stockName != null ? item.stockName : '이름 없음'}">수건</div>
 
-          <div class="inv-loc"
-               th:text="${item.location != null ? item.location : '위치 없음'}">1층 창고</div>
+<!--          <div class="inv-loc"
+               th:text="${item.location != null ? item.location : '위치 없음'}">1층 창고</div>-->
         </div>
 
         <div class="inv-bar-col">
           <div class="inv-bar-labels">
-            <span th:text="${item.qty != null ? item.qty : 0} + '개'">0개</span>
-            <span th:text="'최소 ' + ${item.minQty != null ? item.minQty : 0} + '개'">최소 0개</span>
+            <span th:text="${item.stockCount != null ? item.stockCount : 0} + '개'">0개</span>
+            <span th:text="'최소 ' + ${item.minStock != null ? item.minStock : 0} + '개'">최소 0개</span>
           </div>
 
           <div class="inv-bar-bg">
             <div class="inv-bar-fill"
-                 th:style="'width:' + (${item.pct != null ? item.pct : 0}) + '%;background:' +
-                 (${item.level == 'DANGER'} ? 'var(--c-red)' :
-                  (${item.level == 'WARNING'} ? 'var(--c-yellow)' : 'var(--c-green)'))">
+                 th:with="pct=${(item.minStock != null and item.minStock > 0) ? ((item.stockCount ?: 0) * 100.0 / item.minStock) : 0}"
+                 th:style="'width:' + ${pct > 100 ? 100 : pct} + '%; background:' +
+                 (${item.stockStatus == 'Warning'} ? 'var(--c-red)' :
+                  (${item.stockStatus == 'Shortage'} ? 'var(--c-yellow)' : 'var(--c-green)'))">
             </div>
           </div>
         </div>
 
         <div class="inv-qty">
-          <span th:text="(${item.qty != null ? item.qty : 0}) + ' / ' + (${item.minQty != null ? item.minQty : 0})"></span><br>
+          <span th:style="'color:' + (${item.stockStatus == 'Warning'} ? 'red' : (${item.stockStatus == 'Shortage'} ? 'orange' : 'green'))"
+                  th:text="(${item.stockCount != null ? item.stockCount : 0}) + ' / ' + (${item.minStock != null ? item.minStock : 0})"></span><br>
 
           <span class="badge"
-                th:classappend="${item.level == 'DANGER'} ? 'badge-red' :
-                               (${item.level == 'WARNING'} ? 'badge-yellow' : 'badge-green')"
-                th:text="${item.level == 'DANGER'} ? '부족' :
-                       (${item.level == 'WARNING'} ? '경고' : '정상')">정상</span>
+                th:classappend="${item.stockStatus == 'Warning'} ? 'badge-red' :
+                               (${item.stockStatus == 'Shortage'} ? 'badge-yellow' : 'badge-green')"
+                th:text="${item.stockStatus == 'Warning'} ? '부족' :
+                       (${item.stockStatus == 'Shortage'} ? '경고' : '정상')">정상</span>
         </div>
 
         <div class="inv-actions">
           <button class="btn btn-ghost btn-sm"
-                  th:onclick="'stock.openEdit(' +
-                  (${item.id != null ? item.id : 0}) + ', \'' +
-                  (${item.name != null ? item.name : ''}) + '\',' +
-                  (${item.qty != null ? item.qty : 0}) + ',' +
-                  (${item.minQty != null ? item.minQty : 0}) + ', \'' +
-                  (${item.location != null ? item.location : ''}) + '\')'">
+                  th:data-id="${item.stockId}"
+                  th:data-name="${item.stockName}"
+                  th:data-qty="${item.stockCount}"
+                  th:data-min="${item.minStock}"
+                  onclick="stock.openEditFromBtn(this)">
             수정
           </button>
         </div>
@@ -109,10 +111,23 @@
       </div>
 
       <div class="modal-body">
+
         <input type="hidden" id="inv-edit-id">
-        <input type="number" id="inv-edit-qty">
-        <input type="number" id="inv-edit-min">
-        <input id="inv-edit-loc">
+
+        <div class="form-row">
+          <label for="inv-edit-qty">수량</label>
+          <input type="number" id="inv-edit-qty" placeholder="재고 수량 입력">
+        </div>
+
+        <div class="form-row">
+          <label for="inv-edit-min">최소 수량</label>
+          <input type="number" id="inv-edit-min" placeholder="최소 수량 입력">
+        </div>
+
+        <div class="form-row">
+          <label for="inv-edit-loc">위치</label>
+          <input id="inv-edit-loc" placeholder="보관 위치 입력">
+        </div>
       </div>
 
       <div class="modal-foot">
@@ -121,47 +136,7 @@
     </div>
   </div>
 
-  <script>
-    const stock = {
 
-      load(level) {
-        const keyword = document.getElementById('search-keyword').value || '';
-        location.href = `/admin/stock?level=${level || ''}&keyword=${keyword}`;
-      },
-
-      openEdit(id, name, qty, min, loc) {
-        document.getElementById('inv-edit-id').value = id || 0;
-        document.getElementById('inv-edit-title').textContent = `재고 수정 - ${name || ''}`;
-        document.getElementById('inv-edit-qty').value = qty || 0;
-        document.getElementById('inv-edit-min').value = min || 0;
-        document.getElementById('inv-edit-loc').value = loc || '';
-
-        openModal('modal-inv-edit');
-      },
-
-      register() {
-        const payload = {
-          name: document.getElementById('inv-name').value || '',
-          qty: Number(document.getElementById('inv-qty').value || 0),
-          minQty: Number(document.getElementById('inv-min').value || 0),
-          location: document.getElementById('inv-loc').value || ''
-        };
-
-        _ajax('POST','/api/stock', payload, () => location.reload());
-      },
-
-      update() {
-        const payload = {
-          id: document.getElementById('inv-edit-id').value || 0,
-          qty: Number(document.getElementById('inv-edit-qty').value || 0),
-          minQty: Number(document.getElementById('inv-edit-min').value || 0),
-          location: document.getElementById('inv-edit-loc').value || ''
-        };
-
-        _ajax('PUT','/api/stock', payload, () => location.reload());
-      }
-    }
-  </script>
 
 </main>
 </body>
