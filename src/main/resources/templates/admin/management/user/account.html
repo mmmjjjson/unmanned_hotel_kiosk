@@ -35,44 +35,42 @@
                 </tr>
                 </thead>
                 <tbody id="tbody-accounts">
-                <tr th:each="a, stat : ${accounts}" th:data-id="${a.id}">
-                    <td th:text="${stat.count}">1</td>
-                    <td class="fw700" th:text="${a.username}">superadmin1</td>
-                    <td th:text="${a.email}">hong@hotel.com</td>
-                    <td>
-              <span class="badge"
-                    th:classappend="${a.role == 'SUPER_ADMIN'} ? 'badge-gold' : 'badge-blue'"
-                    th:text="${a.role == 'SUPER_ADMIN'} ? '최고관리자' : '일반관리자'">최고관리자</span>
-                    </td>
-                    <td>
-              <span class="badge"
-                    th:classappend="${a.enabled} ? 'badge-green' : 'badge-gray'"
-                    th:text="${a.enabled} ? '활성' : '비활성'">활성</span>
-                    </td>
-                    <td th:text="${a.lastLogin}">2026-03-12</td>
-                    <td>
-                        <div class="perm-toggle" th:data-account-id="${a.id}">
-                            <div class="perm-btn super"
-                                 th:classappend="${a.role == 'SUPER_ADMIN'} ? 'on'"
-                                 onclick="togglePerm(${a.id},'SUPER_ADMIN')">최고
-                            </div>
-                            <div class="perm-btn general"
-                                 th:classappend="${a.role == 'GENERAL_ADMIN'} ? 'on'"
-                                 onclick="togglePerm(this,'GENERAL_ADMIN')">일반
-                            </div>
-                        </div>
-                    </td>
-                    <td>
-                        <button class="btn btn-ghost btn-xs"
-                                th:onclick="'openModal(\'modal-acct-edit\');document.getElementById(\'edit-acct-id\').value=\'' + ${a.id} + '\';
-                                   document.getElementById(\'edit-email\').value=\'' + ${a.email} + '\';
-                                   document.getElementById(\'edit-phone\').value=\'' + ${a.phone} + '\''">수정
-                        </button>
-                    </td>
-                </tr>
-                <tr th:if="${#lists.isEmpty(accounts)}">
-                    <td colspan="8" style="text-align:center;padding:28px;color:var(--c-txt-3)">계정이 없습니다.</td>
-                </tr>
+                <!--                    <td th:text="${stat.count}">1</td>-->
+                <!--                    <td class="fw700" th:text="${a.username}">superadmin1</td>-->
+                <!--                    <td th:text="${a.email}">hong@hotel.com</td>-->
+                <!--                    <td>-->
+                <!--              <span class="badge"-->
+                <!--                    th:classappend="${a.role == 'SUPER_ADMIN'} ? 'badge-gold' : 'badge-blue'"-->
+                <!--                    th:text="${a.role == 'SUPER_ADMIN'} ? '최고관리자' : '일반관리자'">최고관리자</span>-->
+                <!--                    </td>-->
+                <!--                    <td>-->
+                <!--              <span class="badge"-->
+                <!--                    th:classappend="${a.enabled} ? 'badge-green' : 'badge-gray'"-->
+                <!--                    th:text="${a.enabled} ? '활성' : '비활성'">활성</span>-->
+                <!--                    </td>-->
+                <!--                    <td th:text="${a.lastLogin}">2026-03-12</td>-->
+                <!--                    <td>-->
+                <!--                        <div class="perm-toggle" th:data-account-id="${a.id}">-->
+                <!--                            <div class="perm-btn super"-->
+                <!--                                 th:classappend="${a.role == 'SUPER_ADMIN'} ? 'on'"-->
+                <!--                                 onclick="togglePerm(${a.id},'SUPER_ADMIN')">최고-->
+                <!--                            </div>-->
+                <!--                            <div class="perm-btn general"-->
+                <!--                                 th:classappend="${a.role == 'GENERAL_ADMIN'} ? 'on'"-->
+                <!--                                 onclick="togglePerm(this,'GENERAL_ADMIN')">일반-->
+                <!--                            </div>-->
+                <!--                        </div>-->
+                <!--                    </td>-->
+                <!--                    <td>-->
+                <!--                        <button class="btn btn-ghost btn-xs"-->
+                <!--                                th:onclick="'openModal(\'modal-acct-edit\');document.getElementById(\'edit-acct-id\').value=\'' + ${a.id} + '\';-->
+                <!--                                   document.getElementById(\'edit-email\').value=\'' + ${a.email} + '\';-->
+                <!--                                   document.getElementById(\'edit-phone\').value=\'' + ${a.phone} + '\''">수정-->
+                <!--                        </button>-->
+                <!--                    </td>-->
+                <!--                <tr th:if="${#lists.isEmpty(accounts)}">-->
+                <!--                    <td colspan="8" style="text-align:center;padding:28px;color:var(&#45;&#45;c-txt-3)">계정이 없습니다.</td>-->
+                <!--                </tr>-->
                 </tbody>
             </table>
         </div>
@@ -87,8 +85,10 @@
             </div>
             <div class="modal-body">
                 <div class="form-grid">
+                    <div class="fg full"><label class="lbl">이름</label>
+                        <input class="inp" id="reg-username" placeholder="이름을 입력해주세요"></div>
                     <div class="fg full"><label class="lbl">아이디</label>
-                        <input class="inp" id="reg-username" placeholder="아이디를 입력해주세요"></div>
+                        <input class="inp" id="reg-userId" placeholder="아이디를 입력해주세요"></div>
                     <div class="fg full">
                         <label class="lbl">비밀번호
                             <span style="color:var(--c-green);font-size:11px">(자동 생성)</span></label>
@@ -101,10 +101,10 @@
                         <label class="lbl">권한</label>
                         <div style="display:flex;gap:16px">
                             <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
-                                <input type="radio" name="reg-role" value="SUPER_ADMIN"> 최고 관리자
+                                <input type="radio" name="reg-role" value="SUPER"> 최고 관리자
                             </label>
                             <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
-                                <input type="radio" name="reg-role" value="GENERAL_ADMIN" checked> 일반 관리자
+                                <input type="radio" name="reg-role" value="GENERAL" checked> 일반 관리자
                             </label>
                         </div>
                     </div>
@@ -171,7 +171,11 @@
             </div>
         </div>
     </div>
-
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            accounts.load();
+        });
+    </script>
 </main>
 </body>
 </html>

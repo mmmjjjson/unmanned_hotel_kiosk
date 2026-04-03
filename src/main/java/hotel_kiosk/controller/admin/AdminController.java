@@ -1,10 +1,14 @@
 package hotel_kiosk.controller.admin;
 
+import hotel_kiosk.domain.admin.Admin;
+import hotel_kiosk.dto.admin.AdminDTO;
 import hotel_kiosk.dto.admin.PricingPolicyDTO;
+import hotel_kiosk.service.admin.AdminService;
 import hotel_kiosk.service.admin.PolicyService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -19,6 +23,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class AdminController {
     private final PolicyService policyService;
+    private final AdminService adminService;
 
     @GetMapping("/dashboard")
     public String dashboard(Model model, Authentication authentication) {
@@ -52,7 +57,20 @@ public class AdminController {
     }
 
     @GetMapping("/mypage")
-    public String mypage() {
+    public String mypage(
+            Model model,
+            Authentication authentication
+    ) {
+        User user = (User) authentication.getPrincipal();
+
+        String adminId = user.getUsername();
+
+        AdminDTO admin = adminService.getOne(adminId);
+
+        log.info(admin);
+
+        model.addAttribute("auth", admin);
+
         return "admin/management/user/mypage";
     }
 

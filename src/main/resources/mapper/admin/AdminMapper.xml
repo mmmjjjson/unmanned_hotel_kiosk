@@ -6,8 +6,8 @@
     <!-- 관리자 계정 생성 -->
     <insert id="insert">
         INSERT INTO admin
-        (admin_id, password, admin_name, admin_email, admin_phone, admin_grade, last_login_ip, statement)
-        VALUES (#{adminId}, #{password}, #{adminName}, #{adminEmail}, #{adminPhone}, #{adminGrade}, #{lastLoginIp}, #{statement})
+        (admin_id, password, admin_name, admin_email, admin_phone, admin_grade, last_login_ip)
+        VALUES (#{adminId}, #{password}, #{adminName}, #{adminEmail}, #{adminPhone}, #{adminGrade}, #{lastLoginIp})
     </insert>
 
     <!-- 관리자 계정 목록 -->
@@ -41,9 +41,7 @@
             <if test="adminEmail != null">
                 admin_email = #{adminEmail},
             </if>
-            <if test="lastLogin != null">
-                last_login = NOW(),
-            </if>
+            last_login = NOW(),
             <if test="lastLoginIp != null">
                 last_login_ip = #{lastLoginIp},
             </if>

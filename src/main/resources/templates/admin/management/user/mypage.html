@@ -5,178 +5,119 @@
 <body>
 <main>
 
-  <div class="mypage-wrap">
-    <div class="card">
-      <div class="card-head"><span class="card-title">정보 수정</span></div>
-      <div class="card-body">
-        <div class="form-grid" style="margin-top:4px">
+    <div class="mypage-wrap">
+        <div class="card">
+            <div class="card-head"><span class="card-title">정보 수정</span></div>
+            <div class="card-body">
+                <div class="form-grid" style="margin-top:4px">
 
-          <!-- 아이디 -->
-          <div class="fg full">
-            <label class="lbl">아이디</label>
-            <input class="inp"
-                   th:value="${auth != null && auth.username != null ? auth.username : ''}"
-                   readonly>
-          </div>
+                    <!-- 아이디 -->
+                    <div class="fg full">
+                        <label class="lbl">아이디</label>
+                        <input class="inp"
+                               th:value="${auth != null && auth.adminId != null ? auth.adminId : ''}"
+                               readonly>
+                    </div>
 
-          <!-- 비밀번호 -->
-          <div class="fg">
-            <label class="lbl">새 비밀번호</label>
-            <input type="password" class="inp" id="new-pw" placeholder="비밀번호를 입력해주세요">
-            <span class="hint">영문, 숫자, 특수문자 포함 8자 이상</span>
-          </div>
-          <div class="fg">
-            <label class="lbl">비밀번호 확인</label>
-            <input type="password" class="inp" id="confirm-pw" placeholder="비밀번호를 확인해주세요">
-          </div>
+                    <!-- 비밀번호 -->
+                    <div class="fg">
+                        <label class="lbl">현재 비밀번호</label>
+                        <input type="password" class="inp" id="current-pw" placeholder="현재 비밀번호를 입력해주세요">
+                    </div>
+                    <div class="fg">
+                        <label class="lbl">새 비밀번호</label>
+                        <input type="password" class="inp" id="new-pw" placeholder="새로운 비밀번호를 입력해주세요">
+                        <span class="hint">영문, 숫자, 특수문자 포함 8자 이상</span>
+                    </div>
+                    <div class="fg">
+                        <label class="lbl">비밀번호 확인</label>
+                        <input type="password" class="inp" id="confirm-pw" placeholder="비밀번호를 확인해주세요">
+                    </div>
 
-          <!-- 이메일 -->
-          <div class="fg full">
-            <label class="lbl">이메일</label>
-            <div style="display:flex;gap:8px">
-              <input class="inp" id="email-input"
-                     th:value="${auth != null && auth.email != null ? auth.email : ''}"
-                     style="flex:1">
-              <button class="btn btn-ghost" onclick="sendEmailVerify()">인증번호 발송</button>
+                    <!-- 이메일 -->
+                    <div class="fg full">
+                        <label class="lbl">이메일</label>
+                        <div style="display:flex;gap:8px">
+                            <input class="inp" id="email-input"
+                                   th:value="${auth != null && auth.adminEmail != null ? auth.adminEmail : ''}"
+                                   style="flex:1">
+                            <button class="btn btn-ghost" onclick="mypage.sendEmailVerify()">인증번호 발송</button>
+                        </div>
+                    </div>
+
+                    <!-- 연락처 -->
+                    <div class="fg full">
+                        <label class="lbl">연락처</label>
+                        <input class="inp" id="phone-input"
+                               th:value="${auth != null && auth.adminPhone != null ? auth.adminPhone : ''}">
+                    </div>
+
+                </div>
+
+                <div class="form-actions mt-20">
+                    <button class="btn btn-gold" onclick="mypage.submitMypage()">수정</button>
+                    <a class="btn btn-ghost" th:href="@{/admin/dashboard}">취소</a>
+                </div>
             </div>
-          </div>
-
-          <!-- 연락처 -->
-          <div class="fg full">
-            <label class="lbl">연락처</label>
-            <input class="inp" id="phone-input"
-                   th:value="${auth != null && auth.phone != null ? auth.phone : ''}">
-          </div>
-
         </div>
+    </div>
 
-        <div class="form-actions mt-20">
-          <button class="btn btn-gold" onclick="submitMypage()">수정</button>
-          <a class="btn btn-ghost" th:href="@{/admin/dashboard}">취소</a>
+    <!-- 이메일 인증 모달 -->
+    <div class="overlay" id="modal-email-verify">
+        <div class="modal modal-sm">
+            <div class="modal-head">
+                <span class="modal-title">이메일 인증</span>
+                <button class="modal-close" onclick="closeModal('modal-email-verify')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="fg" style="margin-bottom:12px">
+                    <label class="lbl">이메일</label>
+                    <input class="inp" id="verify-email-display" readonly>
+                </div>
+                <div class="fg">
+                    <label class="lbl">인증번호</label>
+                    <input class="inp" id="verify-code" placeholder="인증번호 6자리 입력" maxlength="6">
+                    <span class="hint" id="verify-timer" style="color:var(--c-orange)">남은 시간 05:00</span>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" onclick="closeModal('modal-email-verify')">취소</button>
+                <button class="btn btn-gold" onclick="mypage.confirmEmailVerify()">인증 확인</button>
+            </div>
         </div>
-      </div>
     </div>
-  </div>
 
-  <!-- 이메일 인증 모달 -->
-  <div class="overlay" id="modal-email-verify">
-    <div class="modal modal-sm">
-      <div class="modal-head">
-        <span class="modal-title">이메일 인증</span>
-        <button class="modal-close" onclick="closeModal('modal-email-verify')">×</button>
-      </div>
-      <div class="modal-body">
-        <div class="fg" style="margin-bottom:12px">
-          <label class="lbl">이메일</label>
-          <input class="inp" id="verify-email-display" readonly>
+    <!-- 이메일 인증 미완료 -->
+    <div class="overlay" id="modal-mypage-unverified">
+        <div class="modal modal-sm modal-alert">
+            <div class="modal-body">
+                <span class="alert-ico">✉️</span>
+                <div class="alert-msg">이메일 인증 후 수정 가능합니다</div>
+                <div class="alert-sub">이메일 인증을 먼저 완료해 주세요.</div>
+            </div>
+            <div class="modal-foot" style="justify-content:center">
+                <button class="btn btn-gold" onclick="closeModal('modal-mypage-unverified')">확인</button>
+            </div>
         </div>
-        <div class="fg">
-          <label class="lbl">인증번호</label>
-          <input class="inp" id="verify-code" placeholder="인증번호 6자리 입력" maxlength="6">
-          <span class="hint" id="verify-timer" style="color:var(--c-orange)">남은 시간 05:00</span>
+    </div>
+
+    <!-- 수정 완료 -->
+    <div class="overlay" id="modal-mypage-done">
+        <div class="modal modal-sm modal-alert">
+            <div class="modal-body">
+                <span class="alert-ico">✅</span>
+                <div class="alert-msg">정보가 수정되었습니다</div>
+            </div>
+            <div class="modal-foot" style="justify-content:center">
+                <button class="btn btn-gold" onclick="closeModal('modal-mypage-done')">확인</button>
+            </div>
         </div>
-      </div>
-      <div class="modal-foot">
-        <button class="btn btn-ghost" onclick="closeModal('modal-email-verify')">취소</button>
-        <button class="btn btn-gold" onclick="confirmEmailVerify()">인증 확인</button>
-      </div>
     </div>
-  </div>
-
-  <!-- 이메일 인증 미완료 -->
-  <div class="overlay" id="modal-mypage-unverified">
-    <div class="modal modal-sm modal-alert">
-      <div class="modal-body">
-        <span class="alert-ico">✉️</span>
-        <div class="alert-msg">이메일 인증 후 수정 가능합니다</div>
-        <div class="alert-sub">이메일 인증을 먼저 완료해 주세요.</div>
-      </div>
-      <div class="modal-foot" style="justify-content:center">
-        <button class="btn btn-gold" onclick="closeModal('modal-mypage-unverified')">확인</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 수정 완료 -->
-  <div class="overlay" id="modal-mypage-done">
-    <div class="modal modal-sm modal-alert">
-      <div class="modal-body">
-        <span class="alert-ico">✅</span>
-        <div class="alert-msg">정보가 수정되었습니다</div>
-      </div>
-      <div class="modal-foot" style="justify-content:center">
-        <button class="btn btn-gold" onclick="closeModal('modal-mypage-done')">확인</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    let emailVerified = false;
-    let timerInterval = null;
-
-    function sendEmailVerify() {
-      const email = document.getElementById('email-input').value.trim();
-      if (!email) { alert('이메일을 입력해주세요.'); return; }
-
-      document.getElementById('verify-email-display').value = email;
-      openModal('modal-email-verify');
-      startTimer(300);
-
-      _ajax('POST', '/api/admin/email/verify', { email }, (err) => {
-        if (err) { alert('인증번호 발송 실패'); closeModal('modal-email-verify'); }
-      });
-    }
-
-    function startTimer(sec) {
-      clearInterval(timerInterval);
-      timerInterval = setInterval(() => {
-        const el = document.getElementById('verify-timer');
-        if (!el || sec <= 0) { clearInterval(timerInterval); if (el) el.textContent = '시간 초과'; return; }
-        const m = String(Math.floor(sec / 60)).padStart(2,'0');
-        const s = String(sec % 60).padStart(2,'0');
-        el.textContent = `남은 시간 ${m}:${s}`;
-        sec--;
-      }, 1000);
-    }
-
-    function confirmEmailVerify() {
-      const code = document.getElementById('verify-code').value.trim();
-      if (!code) { alert('인증번호를 입력해주세요.'); return; }
-
-      _ajax('POST', '/api/admin/email/verify/confirm', { code }, (err, data) => {
-        if (err || !data?.success) { alert('인증 실패. 다시 시도해주세요.'); return; }
-        emailVerified = true;
-        clearInterval(timerInterval);
-        closeModal('modal-email-verify');
-        alert('이메일 인증이 완료되었습니다.');
-      });
-    }
-
-    function submitMypage() {
-      const email = document.getElementById('email-input').value.trim();
-      const originalEmail = /*[[${auth != null && auth.email != null ? auth.email : ''}]]*/ '';
-
-      if (email !== originalEmail && !emailVerified) {
-        openModal('modal-mypage-unverified'); return;
-      }
-
-      const pw        = document.getElementById('new-pw').value;
-      const confirmPw = document.getElementById('confirm-pw').value;
-      if (pw && pw !== confirmPw) { alert('비밀번호가 일치하지 않습니다.'); return; }
-
-      const payload = {
-        email : email || '',
-        phone : document.getElementById('phone-input').value.trim() || '',
-        ...(pw && { password: pw }),
-      };
-
-      _ajax('PUT', '/api/admin/mypage', payload, (err) => {
-        if (err) { alert('수정 실패'); return; }
-        openModal('modal-mypage-done');
-      });
-    }
-  </script>
-
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            mypage.load();
+        });
+    </script>
 </main>
 </body>
 </html>

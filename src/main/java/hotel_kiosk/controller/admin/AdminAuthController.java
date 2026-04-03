@@ -3,6 +3,7 @@ package hotel_kiosk.controller.admin;
 import hotel_kiosk.domain.admin.Admin;
 import hotel_kiosk.security.AuthMapper;
 import hotel_kiosk.service.admin.AdminAuthService;
+import hotel_kiosk.service.admin.EmailAuthService;
 import hotel_kiosk.service.admin.EmailService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
@@ -31,25 +32,15 @@ import java.util.Map;
 public class AdminAuthController {
     private final AdminAuthService adminAuthService;
     private final EmailService emailService;
+    private final EmailAuthService emailAuthService;
     private final AuthMapper authMapper;
 
-    // ───────────────── 세션 키 상수 ───────────────────────
     /* 마지막 로그인 아이디 세션 키 */
     private static final String SESSION_LAST_ID = "LAST_LOGIN_ID";
-
-    /* 이메일 인증번호 세션 키 */
-    private static final String SESSION_VERIFY_CODE = "emailVerifyCode";
-
-    /* 이메일 인증번호 만료 시각 세션 키 (System.currentTimeMillis 기준) */
-    private static final String SESSION_VERIFY_EXPIRE = "emailVerifyExpire";
-
-    /* 인증번호 유효 시간 (밀리초, 5분) */
-    private static final long VERIFY_EXPIRE_MS = 5 * 60 * 1000L;
 
     /* ═══════════════════════════════════════════════════
        1. 로그인 페이지 (GET /admin/login)
     ═══════════════════════════════════════════════════ */
-
     /**
      * 로그인 폼을 렌더링합니다.
      *
@@ -134,27 +125,19 @@ public class AdminAuthController {
         return "redirect:/admin/login";
     }
 
-
-
     /* ═══════════════════════════════════════════════════
        2. 이메일 인증번호 발송 (POST /api/admin/email/verify)
     ═══════════════════════════════════════════════════ */
-
     /**
      * 입력된 이메일로 6자리 인증번호를 발송합니다.
      *
      * <p>인증번호와 만료 시각을 세션에 저장하고,
      * 실제 이메일 발송은 {@code EmailService} 에 위임합니다.</p>
-     *
-     * @param body    요청 바디 {@code { "email": "..." }}
-     * @param session HTTP 세션 (인증번호 저장용)
-     * @return {@code { "success": true/false, "message": "..." }}
      */
     @PostMapping("/api/admin/email/verify")
     @ResponseBody
     public ResponseEntity<Map<String, Object>> sendVerifyCode(
-            @RequestBody Map<String, String> body,
-            HttpSession session
+            @RequestBody Map<String, String> body
     ) {
         String email = body.get("email");
 
@@ -164,81 +147,52 @@ public class AdminAuthController {
         }
 
         // ──────────── 이메일 존재 여부 확인 ───────────────
-        boolean exists = adminAuthService.existsByEmail(email);
-
-        if (!exists) {
+        if (!adminAuthService.existsByEmail(email)) {
             return ResponseEntity.ok(
                     Map.of("success", false, "message", "등록된 이메일이 아닙니다."));
         }
 
-        // ──────────── 6자리 인증번호 생성 ─────────────────
-        String code = String.format("%06d", (int) (Math.random() * 900000) + 100000);
+        // ──────────── 인증 번호 Redis 저장 및 이메일 발송 ─────────────────
+        emailService.sendAuthCode(email);
 
-        // 세션에 인증번호 + 만료 시각 저장
-        session.setAttribute(SESSION_VERIFY_CODE, code);
-        session.setAttribute(SESSION_VERIFY_EXPIRE, System.currentTimeMillis() + VERIFY_EXPIRE_MS);
-
-        // ───────────────── 이메일 발송 ────────────────────
-        emailService.sendVerifyCode(email, code);
-
-        log.info("인증번호 발송 완료: {}, {}", email, code);
+        log.info("인증번호 발송 완료: {}", email);
 
         return ResponseEntity.ok(
                 Map.of("success", true, "message", "인증번호가 발송되었습니다."));
     }
 
-
     /* ═══════════════════════════════════════════════════
        3. 인증번호 확인 (POST /api/admin/email/verify/confirm)
     ═══════════════════════════════════════════════════ */
-
     /**
      * 사용자가 입력한 인증번호를 세션에 저장된 값과 비교합니다.
      * <p>
      * 일치하고 만료 시각 이내이면 성공,
      * 그 외에는 실패 응답을 반환합니다.
-     *
-     * @param body    요청 바디 {@code { "code": "123456" }}
-     * @param session HTTP 세션 (저장된 인증번호 조회용)
-     * @return {@code { "success": true/false, "message": "..." }}
      */
     @PostMapping("/api/admin/email/verify/confirm")
     @ResponseBody
     public ResponseEntity<Map<String, Object>> confirmVerifyCode(
-            @RequestBody Map<String, String> body,
-            HttpSession session
+            @RequestBody Map<String, String> body
     ) {
+        String email = body.get("email");
         String inputCode = body.get("code");
-        String savedCode = (String) session.getAttribute(SESSION_VERIFY_CODE);
-        Long expireTime = (Long) session.getAttribute(SESSION_VERIFY_EXPIRE);
 
-        // 세션에 인증번호 없음
-        if (savedCode == null || expireTime == null) {
-            return ResponseEntity.ok(
-                    Map.of("success", false, "message", "인증번호를 먼저 발송해주세요."));
+        if (email == null || inputCode == null) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("success", false, "message", "잘못된 요청입니다."));
         }
 
-        // 시간 초과 확인
-        if (System.currentTimeMillis() > expireTime) {
+        try {
+            // Redis에서 인증번호 검증
+            emailAuthService.verifyCode(email, inputCode);
+
             return ResponseEntity.ok(
-                    Map.of("success", false, "message", "인증번호가 만료되었습니다. 다시 발송해주세요."));
-        }
+                    Map.of("success", true, "message", "인증이 완료되었습니다."));
 
-        // 코드 일치 여부 확인
-        if (!savedCode.equals(inputCode)) {
+        } catch (RuntimeException e) {
             return ResponseEntity.ok(
-                    Map.of("success", false, "message", "인증번호가 올바르지 않습니다."));
+                    Map.of("success", false, "message", e.getMessage()));
         }
-
-        // ──────────── 인증 성공: 세션 정리 ────────────────
-        session.removeAttribute(SESSION_VERIFY_CODE);
-        session.removeAttribute(SESSION_VERIFY_EXPIRE);
-
-        // TODO: 비밀번호 재설정 링크 발송 또는 임시 비밀번호 발급
-        // String email = (String) session.getAttribute("VERIFY_EMAIL");
-        // adminAuthService.sendTempPassword(email);
-
-        return ResponseEntity.ok(
-                Map.of("success", true, "message", "인증이 완료되었습니다."));
     }
 }

@@ -538,7 +538,7 @@ const policy = (() => {
 
             let value = input.value.trim();
             // % 제거 + 숫자 변환
-            value = parseFloat(value.replace('%','').replace('+','')) || 0;
+            value = parseFloat(value.replace('%', '').replace('+', '')) || 0;
 
             if (!map[value]) {
                 map[value] = [];
@@ -649,31 +649,66 @@ const statistic = (() => {
 ══════════════════════════════════════════════════════ */
 const accounts = (() => {
 
-    _ajax('GET', '/api/admin/account', {}, (err, data) => {
-        renderAccountTable(data.list);
-    });
+    function load() {
+        _ajax('GET', '/api/admin/account', {}, (err, data) => {
+            if (err) {
+                alert('목록 조회 실패');
+                return;
+            }
+            renderAccountTable(data.list || []);
+        });
+    }
 
     function renderAccountTable(list) {
         const tbody = document.getElementById('tbody-accounts');
+        if (!tbody) return;
 
         tbody.innerHTML = list.map((a, i) => `
-        <tr>
-            <td>${i + 1}</td>
-            <td>${a.adminId}</td>
-            <td>${a.adminEmail}</td>
-            <td>${a.adminGrade}</td>
-            <td>${a.statement}</td>
-        </tr>
-    `).join('');
+            <tr>
+                <td>${i + 1}</td>
+                <td>${a.adminId}</td>
+                <td>${a.adminEmail}</td>
+
+                <td>
+                    <span class="badge ${a.adminGrade === 'SUPER_ADMIN' ? 'badge-gold' : 'badge-blue'}">
+                        ${a.adminGrade === 'SUPER_ADMIN' ? '최고관리자' : '일반관리자'}
+                    </span>
+                </td>
+
+                <td>
+                    <span class="badge ${a.statement === 'ACTIVE' ? 'badge-green' : 'badge-gray'}">
+                        ${a.statement}
+                    </span>
+                </td>
+
+                <td>
+                    <button onclick="accounts.updatePermission('${a.adminId}','SUPER_ADMIN')">최고</button>
+                    <button onclick="accounts.updatePermission('${a.adminId}','GENERAL_ADMIN')">일반</button>
+                </td>
+
+                <td>
+                    <button onclick="accounts.updateStatement('${a.adminId}','ACTIVE')">활성</button>
+                    <button onclick="accounts.updateStatement('${a.adminId}','INACTIVE')">비활성</button>
+                </td>
+
+                <td>
+                    <button onclick="accounts.openEditModal('${a.adminId}','${a.adminEmail}','${a.adminPhone}')">
+                        수정
+                    </button>
+                </td>
+            </tr>
+        `).join('');
     }
 
     function register() {
         const payload = {
-            adminId: document.querySelector('#reg-username')?.value,
+            adminName: document.querySelector('#reg-username')?.value,
+            adminId: document.querySelector('#reg-userId')?.value,
             adminEmail: document.querySelector('#reg-email')?.value,
             adminPhone: document.querySelector('#reg-phone')?.value,
             adminGrade: document.querySelector('input[name="reg-role"]:checked')?.value,
         };
+
         _ajax('POST', '/api/admin/account', payload, (err) => {
             if (err) {
                 alert('등록 실패');
@@ -681,7 +716,7 @@ const accounts = (() => {
             }
             closeModal('modal-acct-reg');
             openModal('modal-acct-reg-done');
-            location.reload(); // 또는 renderAccountTable 재호출
+            load();
         });
     }
 
@@ -697,7 +732,7 @@ const accounts = (() => {
                 return;
             }
             closeModal('modal-acct-edit');
-            location.reload();
+            load();
         });
     }
 
@@ -705,22 +740,212 @@ const accounts = (() => {
         _ajax('PATCH', `/api/admin/account/${adminId}/adminGrade`, {adminGrade}, (err) => {
             if (err) {
                 alert('권한 변경 실패');
+                return;
             }
+            load();
         });
     }
 
-    function updateStatement(id, statement) {
-        _ajax('PATCH', `/api/admin/account/${id}/statement`,
-            { statement },
-            (err) => {
-                if (err) {
-                    alert('상태 변경 실패');
-                }
-            });
+    function updateStatement(adminId, statement) {
+        _ajax('PATCH', `/api/admin/account/${adminId}/statement`, {statement}, (err) => {
+            if (err) {
+                alert('상태 변경 실패');
+                return;
+            }
+            load();
+        });
     }
 
-    return {register, update, updatePermission, updateStatement};
+    function openEditModal(id, email, phone) {
+        document.getElementById('edit-acct-id').value = id;
+        document.getElementById('edit-email').value = email;
+        document.getElementById('edit-phone').value = phone;
+        openModal('modal-acct-edit');
+    }
+
+    return {
+        load,
+        register,
+        update,
+        updatePermission,
+        updateStatement,
+        openEditModal
+    };
 })();
 
 function renderAccountTable(list) { /* TODO: tbody-accounts 렌더 */
 }
+
+/* ═══════════════════════════════════════════════
+   mypage.js
+══════════════════════════════════════════════ */
+const mypage = (() => {
+    let originalEmail = '';
+    let emailVerified = false;
+    let timerInterval = null;
+    let remainSeconds = 300;
+
+    function load() {
+
+        originalEmail = document.getElementById('email-input')?.value || '';
+
+        console.log('originalEmail:', originalEmail);
+
+        _ajax('GET', '/api/admin/mypage', {}, (err, data) => {
+            if (err) {
+                alert('목록 조회 실패');
+                return;
+            }
+
+            const emailInput = document.getElementById('email-input');
+
+            if (emailInput) {
+                emailInput.addEventListener('input', () => {
+                    emailVerified = false;
+                });
+            }
+        });
+    }
+
+    function sendEmailVerify() {
+        const email = document.getElementById('email-input').value.trim();
+
+        if (!email) {
+            alert('이메일을 입력해주세요.');
+            return;
+        }
+
+        _ajax('POST', '/api/admin/email/verify', { email }, (err, res) => {
+            if (err || !res.success) {
+                alert(res?.message || '인증번호 발송 실패');
+                return;
+            }
+
+            emailVerified = false;
+
+            document.getElementById('verify-email-display').value = email;
+            openModal('modal-email-verify');
+
+            startTimer();
+        });
+    }
+
+    function confirmEmailVerify() {
+        const email = document.getElementById('verify-email-display').value;
+        const code = document.getElementById('verify-code').value.trim();
+
+        if (!code) {
+            alert('인증번호를 입력해주세요.');
+            return;
+        }
+
+        _ajax('POST', '/api/admin/email/verify/confirm', { email, code }, (err, res) => {
+            if (err || !res.success) {
+                alert(res?.message || '인증 실패');
+                return;
+            }
+
+            emailVerified = true;
+
+            stopTimer();
+            closeModal('modal-email-verify');
+
+            alert('이메일 인증 완료');
+        });
+    }
+
+    function startTimer() {
+        stopTimer();
+        remainSeconds = 300;
+        updateTimerText();
+
+        timerInterval = setInterval(() => {
+            remainSeconds--;
+            updateTimerText();
+
+            if (remainSeconds <= 0) {
+                stopTimer();
+                alert('인증 시간이 만료되었습니다.');
+            }
+        }, 1000);
+    }
+
+    function stopTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+    }
+
+    function updateTimerText() {
+        const el = document.getElementById('verify-timer');
+        if (!el) return;
+
+        const min = String(Math.floor(remainSeconds / 60)).padStart(2, '0');
+        const sec = String(remainSeconds % 60).padStart(2, '0');
+
+        el.textContent = `남은 시간 ${min}:${sec}`;
+    }
+
+    function submitMypage() {
+        const email = document.getElementById('email-input').value.trim();
+        const phone = document.getElementById('phone-input').value.trim();
+
+        const currentPw = document.getElementById('current-pw').value;
+        const newPw = document.getElementById('new-pw').value;
+        const confirmPw = document.getElementById('confirm-pw').value;
+
+        // 이메일 변경 시 인증 체크
+        if (email !== originalEmail && !emailVerified) {
+            openModal('modal-mypage-unverified');
+            return;
+        }
+
+        // 비밀번호 검증
+        if (newPw) {
+            if (!currentPw) {
+                alert('현재 비밀번호를 입력해주세요.');
+                return;
+            }
+            if (newPw !== confirmPw) {
+                alert('비밀번호가 일치하지 않습니다.');
+                return;
+            }
+        }
+
+        // 기본 정보 수정
+        _ajax('PUT', '/api/admin/mypage', {
+            adminEmail: email,
+            adminPhone: phone
+        }, (err) => {
+            if (err) {
+                alert('정보 수정 실패');
+                return;
+            }
+
+            // 비밀번호 변경
+            if (newPw) {
+                _ajax('PATCH', '/api/admin/mypage/password', {
+                    currentPassword: currentPw,
+                    newPassword: newPw
+                }, (err2) => {
+                    if (err2) {
+                        alert('비밀번호 변경 실패');
+                        return;
+                    }
+                    openModal('modal-mypage-done');
+                });
+            } else {
+                openModal('modal-mypage-done');
+            }
+        });
+    }
+
+    return {
+        load,
+        sendEmailVerify,
+        confirmEmailVerify,
+        submitMypage
+    };
+
+})();

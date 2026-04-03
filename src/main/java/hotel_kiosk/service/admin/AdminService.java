@@ -6,7 +6,7 @@ import java.util.List;
 
 public interface AdminService {
     /* 관리자 계정 생성 */
-    void add(AdminDTO adminDTO);
+    void add(AdminDTO adminDTO, String ip);
 
     /* 관리자 계정 목록 */
     List<AdminDTO> getAll();
@@ -16,4 +16,7 @@ public interface AdminService {
 
     /* 관리자 계정 수정 */
     void modify(AdminDTO adminDTO);
+
+    /* 관리자 계정 랜덤 비밀번호 자동 생성 */
+    String generateTempPassword();
 }

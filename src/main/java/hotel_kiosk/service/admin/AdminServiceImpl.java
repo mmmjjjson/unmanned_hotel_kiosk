@@ -6,28 +6,49 @@ import hotel_kiosk.mapper.admin.AdminMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.modelmapper.ModelMapper;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 @Log4j2
 @Service
 @RequiredArgsConstructor
 public class AdminServiceImpl implements AdminService {
     private final AdminMapper adminMapper;
+    private final EmailService emailService;
     private final ModelMapper modelMapper;
+    private final PasswordEncoder passwordEncoder;
 
     /* 관리자 계정 생성 */
     @Override
-    public void add(AdminDTO adminDTO) {
+    public void add(AdminDTO adminDTO, String ip) {
         log.info("AdminDTO : {}", adminDTO);
 
-        // DTO -> VO
+        // 1. 랜덤 비밀번호 생성
+        String tempPw = generateTempPassword();
+
+        // 2. 암호화
+        String encodedPw = passwordEncoder.encode(tempPw);
+
+        // 3. DTO에 세팅
+        adminDTO.setPassword(encodedPw);
+        adminDTO.setLastLoginIp(ip);
+
+        // 4. DTO -> VO
         Admin admin = modelMapper.map(adminDTO, Admin.class);
         log.info("Admin : {}", admin);
 
         adminMapper.insert(admin);
+
+        // 5. 이메일 발송
+        try {
+            emailService.sendTempPassword(adminDTO.getAdminEmail(), tempPw);
+        } catch (Exception e) {
+            log.error("메일 발송 실패", e);
+        }
     }
 
     /* 관리자 계정 목록 */
@@ -72,5 +93,19 @@ public class AdminServiceImpl implements AdminService {
         log.info("Admin : {}", admin);
 
         adminMapper.update(admin);
+    }
+
+    /* 관리자 계정 랜덤 비밀번호 자동 생성 */
+    @Override
+    public String generateTempPassword() {
+        String chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$";
+        StringBuilder sb = new StringBuilder();
+        Random random = new Random();
+
+        for (int i = 0; i < 10; i++) {
+            sb.append(chars.charAt(random.nextInt(chars.length())));
+        }
+
+        return sb.toString();
     }
 }

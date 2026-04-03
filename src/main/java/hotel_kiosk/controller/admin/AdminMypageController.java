@@ -1,6 +1,7 @@
 package hotel_kiosk.controller.admin;
 
 import hotel_kiosk.dto.admin.AdminDTO;
+import hotel_kiosk.service.admin.AdminMypageService;
 import hotel_kiosk.service.admin.AdminService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +15,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class AdminMypageController {
     private final AdminService adminService;
+    private final AdminMypageService adminMypageService;
 
     /* 관리자 개인정보 조회 */
     @GetMapping("")
@@ -53,7 +55,7 @@ public class AdminMypageController {
             throw new IllegalArgumentException("비밀번호 값이 없습니다.");
         }
 
-        adminService.changePassword(adminId, currentPw, newPw);
+        adminMypageService.changePassword(adminId, currentPw, newPw);
 
         return ResponseEntity.noContent().build();
     }

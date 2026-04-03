@@ -19,12 +19,12 @@ CREATE TABLE admin
     password      VARCHAR(60)               NOT NULL COMMENT '관리자 비밀번호',
     admin_name    VARCHAR(20)               NOT NULL COMMENT '관리자 이름',
     admin_email   VARCHAR(50)               NOT NULL UNIQUE COMMENT '관리자 이메일',
-    admin_phone   VARCHAR(13)               NOT NULL UNIQUE COMMENT '관리자 연락처',
+    admin_phone   VARCHAR(13)               NOT NULL COMMENT '관리자 연락처',
     admin_grade   ENUM ('SUPER', 'GENERAL') NOT NULL COMMENT '관리자 등급',
     last_login    DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '마지막 로그인 날짜',
     last_login_ip VARCHAR(45) COMMENT '마지막 로그인 IP',
     created_at    DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '관리자 계정 생성일',
-    statement     ENUM ('Working', 'Absence', 'Leave', 'Locked') COMMENT '관리자 계정 상태',
+    statement     ENUM ('Working', 'Absence', 'Leave', 'Locked') DEFAULT 'Working' COMMENT '관리자 계정 상태',
     fail_count    INT      DEFAULT 0 COMMENT '로그인 실패 횟수'
 );
 

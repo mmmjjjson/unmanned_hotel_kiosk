@@ -3,6 +3,7 @@ package hotel_kiosk.controller.admin;
 import hotel_kiosk.dto.admin.AdminDTO;
 import hotel_kiosk.service.admin.AdminAccountService;
 import hotel_kiosk.service.admin.AdminService;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.http.ResponseEntity;
@@ -28,14 +29,19 @@ public class AdminAccountController {
 
     /* 관리자 계정 등록 */
     @PostMapping("")
-    public ResponseEntity<Void> registerAccount(@RequestBody AdminDTO adminDTO) {
+    public ResponseEntity<Void> registerAccount(
+            @RequestBody AdminDTO adminDTO,
+            HttpServletRequest request
+    ) {
         log.info("계정 등록 - adminId={}", adminDTO.getAdminId());
+
+        String ip = request.getRemoteAddr();
 
         if (adminDTO.getAdminId() == null || adminDTO.getAdminId().isBlank()) {
             throw new IllegalArgumentException("관리자 아이디는 필수입니다.");
         }
 
-        adminService.add(adminDTO);
+        adminService.add(adminDTO, ip);
 
         return ResponseEntity.status(201).build(); // 새로운 리소스(데이터) 생성됨 (201)
     }
