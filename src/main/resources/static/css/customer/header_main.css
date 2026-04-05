@@ -31,6 +31,49 @@
       gap: 1.5cqw;
     }
 
+    .header-left {
+      display: flex;
+      gap: 2cqw;
+    }
+
+    .btn-back {
+      width: 6cqw;
+      height: 6cqw;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1.8cqw;
+      cursor: pointer;
+      box-shadow: 0 0.4cqw 1.2cqw var(--shadow);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      margin-left: auto;
+    }
+
+    .btn-back:hover {
+      background: #fff;
+      border-color: var(--green);
+      transform: translateY(-0.2cqw);
+      box-shadow: 0 0.6cqw 2cqw rgba(0, 0, 0, 0.1);
+    }
+
+    .back-icon {
+      width: 3cqw;
+      height: 3cqw;
+      stroke: var(--text);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      transition: stroke 0.2s ease;
+      transform: translateX(0.4cqw);
+    }
+
+    .btn-back:hover .back-icon {
+      stroke: var(--green);
+    }
+
     .tab {
       font-family: 'Montserrat', sans-serif;
       font-size: 2.3cqw;
