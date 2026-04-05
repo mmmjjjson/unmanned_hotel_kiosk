@@ -18,220 +18,221 @@
         /* ── 콘텐츠 영역 ── */
         .content-area {
             margin: 3cqw 4cqw 0;
-          overflow-y: auto;
-          scrollbar-width: none;
-          display: flex;
-          flex-direction: column;
-          gap: 2.5cqw;
-          animation: fadeUp 0.4s ease both 0.25s; opacity: 0;
+            overflow-y: auto;
+            scrollbar-width: none;
+            display: flex;
+            flex-direction: column;
+            gap: 2.5cqw;
+            animation: fadeUp 0.4s ease both 0.25s; opacity: 0;
         }
 
         .content-area::-webkit-scrollbar { display: none; }
 
         /* ── 공통 카드 ── */
         .card {
-          background: var(--surface);
-          border-radius: 2cqw;
-          border: 1px solid var(--border);
-          box-shadow: 0 0.5cqw 2.5cqw var(--shadow);
-          padding: 3.5cqw 4cqw;
-          display: flex;
-          flex-direction: column;
-          gap: 2.5cqw;
-          flex-shrink: 0;
+            background: var(--surface);
+            border-radius: 2cqw;
+            border: 1px solid var(--border);
+            box-shadow: 0 0.5cqw 2.5cqw var(--shadow);
+            padding: 3.5cqw 4cqw;
+            display: flex;
+            flex-direction: column;
+            gap: 2.5cqw;
+            flex-shrink: 0;
         }
 
         .card-title {
-          font-size: 3.8cqw; font-weight: 500;
-          color: var(--text); letter-spacing: 0.02em;
+            font-size: 3.8cqw; font-weight: 500;
+            color: var(--text); letter-spacing: 0.02em;
         }
 
         /* ── 결제 수단 선택 ── */
         .pay-methods {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 2cqw;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2cqw;
         }
 
         .pay-method-btn {
-          aspect-ratio: 2 / 1;
-          background: var(--surface);
-          border: 0.3cqw solid var(--border);
-          border-radius: 2cqw;
-          font-size: 3.2cqw; font-weight: 400;
-          color: var(--text-sub);
-          cursor: pointer;
-          transition: all 0.2s ease;
-          display: flex; align-items: center; justify-content: center;
+            aspect-ratio: 2 / 1;
+            background: var(--surface);
+            border: 0.3cqw solid var(--border);
+            border-radius: 2cqw;
+            font-size: 3.2cqw; font-weight: 400;
+            color: var(--text-sub);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex; align-items: center; justify-content: center;
         }
 
         .pay-method-btn.active {
-          border-color: var(--green);
-          border-width: 0.4cqw;
-          background: rgba(30,77,58,0.05);
-          color: var(--green);
-          font-weight: 600;
+            border-color: var(--green);
+            border-width: 0.4cqw;
+            background: rgba(30,77,58,0.05);
+            color: var(--green);
+            font-weight: 600;
         }
 
         /* ── 포인트 사용 ── */
         .point-avail {
-          font-size: 2.8cqw;
-          color: var(--text-sub);
-          margin-top: -0.5cqw;
+            font-size: 2.8cqw;
+            color: var(--text-sub);
+            margin-top: -0.5cqw;
         }
 
         .point-input-row {
-          display: flex;
-          gap: 2cqw;
-          align-items: center;
+            display: flex;
+            gap: 2cqw;
+            align-items: center;
         }
 
         .point-input {
-          flex: 1;
-          font-size: 3cqw;
-          color: var(--text);
-          background: var(--bg);
-          border: 1px solid var(--border);
-          border-radius: 1.2cqw;
-          padding: 2cqw 2.5cqw;
-          outline: none;
-          transition: border-color 0.2s, box-shadow 0.2s;
+            flex: 1;
+            font-size: 3cqw;
+            color: var(--text);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 1.2cqw;
+            padding: 2cqw 2.5cqw;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
         .point-input:focus {
-          border-color: var(--green);
-          box-shadow: 0 0 0 0.4cqw rgba(30,77,58,0.1);
-          background: var(--surface);
+            border-color: var(--green);
+            box-shadow: 0 0 0 0.4cqw rgba(30,77,58,0.1);
+            background: var(--surface);
         }
 
         .btn-point-use, .btn-point-cancel {
-          font-size: 2.8cqw; font-weight: 500;
-          border: none; border-radius: 1.2cqw;
-          padding: 2cqw 3cqw;
-          cursor: pointer;
-          transition: all 0.2s ease;
-          white-space: nowrap;
+            font-size: 2.8cqw; font-weight: 500;
+            border: none; border-radius: 1.2cqw;
+            padding: 2cqw 3cqw;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
         }
         .btn-point-use {
-          background: #2e2e2e; color: #fff;
-          box-shadow: 0 0.3cqw 1cqw rgba(0,0,0,0.18);
+            background: #2e2e2e; color: #fff;
+            box-shadow: 0 0.3cqw 1cqw rgba(0,0,0,0.18);
         }
         .btn-point-use:hover { background: #1a1a1a; }
 
         .btn-point-cancel {
-          background: #e0e0e0; color: var(--text);
+            background: #e0e0e0; color: var(--text);
         }
         .btn-point-cancel:hover { background: #c8c8c8; }
 
         /* ── 결제 확인 ── */
         .bill-rows {
-          display: flex;
-          flex-direction: column;
-          gap: 1.8cqw;
+            display: flex;
+            flex-direction: column;
+            gap: 1.8cqw;
         }
 
         .bill-row {
-          display: flex;
-          justify-content: space-between;
-          align-items: flex-start;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
         }
 
         .bill-item {
-          display: flex;
-          flex-direction: column;
-          gap: 0.6cqw;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6cqw;
         }
 
         .bill-name {
-          font-size: 3cqw; font-weight: 500;
-          color: var(--text);
+            font-size: 3cqw; font-weight: 500;
+            color: var(--text);
         }
 
         .bill-option {
-          font-size: 2.4cqw; font-weight: 400;
-          color: var(--text-sub);
+            font-size: 2.4cqw; font-weight: 400;
+            color: var(--text-sub);
+            padding-left: 1cqw;
         }
 
         .bill-prices {
-          display: flex;
-          flex-direction: column;
-          align-items: flex-end;
-          gap: 0.6cqw;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.6cqw;
         }
 
         .bill-price {
-          font-size: 3.2cqw; font-weight: 600;
-          color: var(--text);
+            font-size: 3.2cqw; font-weight: 600;
+            color: var(--text);
         }
 
         .bill-price-sub {
-          font-size: 2.6cqw; font-weight: 400;
-          color: var(--text-sub);
+            font-size: 2.6cqw; font-weight: 400;
+            color: var(--text-sub);
         }
 
         /* ── 하단 고정 영역 ── */
         .footer {
-          background: var(--surface);
-          border-top: 1px solid var(--border);
-          padding: 2.5cqw 4cqw 3.5cqw;
-          display: flex;
-          flex-direction: column;
-          gap: 1.8cqw;
-          animation: fadeUp 0.4s ease both 0.35s; opacity: 0;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 2.5cqw 4cqw 3.5cqw;
+            display: flex;
+            flex-direction: column;
+            gap: 1.8cqw;
+            animation: fadeUp 0.4s ease both 0.35s; opacity: 0;
         }
 
         .summary-row {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
         .summary-label {
-          font-size: 2.8cqw; font-weight: 400;
-          color: var(--text);
+            font-size: 2.8cqw; font-weight: 400;
+            color: var(--text);
         }
 
         .summary-value {
-          font-size: 2.8cqw; font-weight: 500;
-          color: var(--text-sub);
+            font-size: 2.8cqw; font-weight: 500;
+            color: var(--text-sub);
         }
 
         .summary-total-label {
-          font-size: 3.2cqw; font-weight: 500;
-          color: var(--text);
+            font-size: 3.2cqw; font-weight: 500;
+            color: var(--text);
         }
 
         .summary-total-value {
-          font-size: 4cqw; font-weight: 700;
-          color: var(--green);
+            font-size: 4cqw; font-weight: 700;
+            color: var(--green);
         }
 
         .footer-btns {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 2cqw;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2cqw;
         }
 
         .btn-prev {
-          font-size: 3.5cqw; font-weight: 500;
-          color: #fff; background: #616060;
-          border: none; border-radius: 1.8cqw;
-          padding: 3cqw;
-          cursor: pointer;
-          box-shadow: 0 0.5cqw 2cqw rgba(0,0,0,0.15);
-          transition: all 0.2s ease;
+            font-size: 3.5cqw; font-weight: 500;
+            color: #fff; background: #616060;
+            border: none; border-radius: 1.8cqw;
+            padding: 3cqw;
+            cursor: pointer;
+            box-shadow: 0 0.5cqw 2cqw rgba(0,0,0,0.15);
+            transition: all 0.2s ease;
         }
         .btn-prev:hover  { background: #3a3a3a; }
         .btn-prev:active { transform: scale(0.99); }
 
         .btn-pay {
-          font-size: 3.5cqw; font-weight: 500;
-          color: #fff; background: var(--red);
-          border: none; border-radius: 1.8cqw;
-          padding: 3cqw;
-          cursor: pointer;
-          letter-spacing: 0.04em;
-          box-shadow: 0 0.5cqw 2cqw rgba(192,57,43,0.35);
-          transition: all 0.2s ease;
+            font-size: 3.5cqw; font-weight: 500;
+            color: #fff; background: var(--red);
+            border: none; border-radius: 1.8cqw;
+            padding: 3cqw;
+            cursor: pointer;
+            letter-spacing: 0.04em;
+            box-shadow: 0 0.5cqw 2cqw rgba(192,57,43,0.35);
+            transition: all 0.2s ease;
         }
         .btn-pay:hover  { background: var(--red-dark); }
         .btn-pay:active { transform: scale(0.99); }
@@ -304,10 +305,18 @@
 
     <!-- 상단 네비 -->
     <div class="header">
-        <button class="btn-home" onclick="goHome()">홈</button>
-        <div class="tab-bar">
-            <button class="tab active" onclick="goInfo()">호텔 안내</button>
+        <div class="header-left">
+            <button class="btn-home" onclick="goHome()">홈</button>
+            <div class="tab-bar">
+                <button class="tab active">호텔 안내</button>
+            </div>
         </div>
+
+        <button class="btn-back" onclick="goBack()">
+            <svg class="back-icon" viewBox="0 0 24 24">
+                <path d="M11.67 3.87L9.9 2.1 0 12l9.9 9.9 1.77-1.77L3.54 12z" />
+            </svg>
+        </button>
     </div>
 
     <!-- 페이지 타이틀 바 -->
@@ -386,18 +395,94 @@
 </div>
 
 <script>
-    function doPay() {
-        document.getElementById('receiptModal').classList.remove('hidden');
+    // todo!!!!!! 포인트 사용 처리, 결제 수단 선택 active
+    const selectedRooms = JSON.parse(sessionStorage.getItem('selectedRooms'))
+    const guestInfo = JSON.parse(sessionStorage.getItem('guestInfo'))
+    console.log(selectedRooms)
+    console.log(guestInfo)
+
+    fetch('/pay', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            memberPhone: guestInfo.guestPhone || guestInfo.memberPhone,
+            memberBirth: guestInfo.guestBirth || guestInfo.memberBirth
+        })
+    })
+        .then(res => {
+            if (res.ok && res.headers.get('content-length') !== '0') {
+                return res.json()
+            }
+            return null
+        })
+        .then(function(member) {
+            console.log('회원 정보: ', member)
+            if (member) {
+                document.getElementById('availPoint').textContent = member.memberPoint.toLocaleString()
+            } else {
+                document.getElementById('availPoint').textContent = '0'
+            }
+        })
+
+    // todo!!!!!!! 포인트 사용 함수
+
+    /* 객실 확인 정보 출력 */
+    function renderPayRoomInfo() {
+        const billRows = document.getElementById('billRows')
+        let html = ''
+
+        for (let i = 0; i < selectedRooms.length; i++) {
+            const r = selectedRooms[i]
+            let optionHtml = ''
+            let optionTotal = 0
+            let hasOption = false
+
+            for (const id in r.optionsQty) {
+                if (r.optionsQty[id].qty > 0) {
+                    hasOption = true
+                    const option = r.optionsQty[id]
+                    optionTotal += option.qty * option.optionPrice
+                    optionHtml += `
+                    <span class="bill-option">${option.optionName}</span>
+                `
+                }
+            }
+
+            if (!hasOption) {
+                optionHtml = `<span class="bill-price-sub">- 옵션 선택 사항 없음</span>`
+            }
+
+            html += `
+            <div class="bill-row">
+                <div class="bill-item">
+                    <span class="bill-name">${r.room.roomName}</span>
+                    ${optionHtml}
+                </div>
+                <div class="bill-prices">
+                    <span class="bill-price">${r.room.basePrice.toLocaleString()}원</span>
+                    ${hasOption ? `<span class="bill-price-sub">옵션 +${optionTotal.toLocaleString()}원</span>` : ''}
+                </div>
+            </div>
+        `
+            document.getElementById('totalAmt').textContent = (r.room.basePrice + optionTotal).toLocaleString() + '원'
+        }
+
+        billRows.innerHTML = html
     }
-    function closeModal() {
-        document.getElementById('receiptModal').classList.add('hidden');
-    }
-    function printReceipt() {
-        closeModal();
-        alert('영수증을 출력합니다.');
-    }
+
+    renderPayRoomInfo()
+
+    // function doPay() {
+    //     document.getElementById('receiptModal').classList.remove('hidden');
+    // }
+    // function closeModal() {
+    //     document.getElementById('receiptModal').classList.add('hidden');
+    // }
+    // function printReceipt() {
+    //     closeModal();
+    //     alert('영수증을 출력합니다.');
+    // }
 </script>
 <script th:src="@{/js/customer/header.js}"></script>
-<script th:src="@{/js/customer/goBack.js}"></script>
 </body>
 </html>

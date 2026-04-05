@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hotel_kiosk.mapper.customer.PayMapper">
+    <!-- 회원 조회 -->
+    <select id="selectMemberByPhoneAndBirth" resultType="hotel_kiosk.domain.customer.Members">
+        SELECT * FROM members WHERE member_phone = #{memberPhone} AND member_birth = #{memberBirth};
+    </select>
+
+</mapper>
