@@ -6,6 +6,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import java.util.Optional;
+
 @Log4j2
 @SpringBootTest
 class ReservationIdServiceImplTest {
@@ -15,7 +17,11 @@ class ReservationIdServiceImplTest {
     @Test
     void getOneReservation() {
         String reservationId = "260210-468031";
-        ReservationsDTO reservationsDTO = reservationIdService.getOneReservation(reservationId);
-        log.info(reservationsDTO);
+        Optional<ReservationsDTO> result = reservationIdService.getOneReservation(reservationId);
+        if (result.isPresent()) {
+            log.info(result.get());
+        } else {
+            log.info("예약 없음: {}", reservationId);
+        }
     }
 }

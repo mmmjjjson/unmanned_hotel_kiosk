@@ -2,6 +2,8 @@ package hotel_kiosk.service.customer;
 
 import hotel_kiosk.dto.customer.ReservationsDTO;
 
+import java.util.Optional;
+
 public interface ReservationIdService {
-    ReservationsDTO getOneReservation(String reservationId);
+    Optional<ReservationsDTO> getOneReservation(String reservationId);
 }

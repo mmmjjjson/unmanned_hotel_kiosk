@@ -44,12 +44,9 @@ public class SecurityConfiguration {
 
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/customer/**", "/static/**", "/css/**", "/js/**").permitAll()
-                        .anyRequest().authenticated()
+                        .anyRequest().permitAll()
                 )
-                .csrf(csrf -> csrf
-                        .ignoringRequestMatchers("/customer/**")
-                )
+                .csrf(csrf -> csrf.disable())
                 .formLogin(form -> form.disable());
 
         return http.build();
