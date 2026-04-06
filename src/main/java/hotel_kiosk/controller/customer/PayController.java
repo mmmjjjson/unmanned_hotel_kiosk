@@ -4,7 +4,6 @@ import hotel_kiosk.domain.customer.Members;
 import hotel_kiosk.service.customer.PayService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.cglib.core.Local;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;

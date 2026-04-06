@@ -1,5 +1,5 @@
-<!DOCTYPE html>
-<html lang="ko">
+﻿<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,9 +9,9 @@
           rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat:wght@400;600&display=swap"
           rel="stylesheet">
-    <link rel="stylesheet" href="/static/css/customer/kiosk.css"> <!-- 공통 css -->
-    <link rel="stylesheet" href="/static/css/customer/header_main.css"> <!-- 메인 헤더 css -->
-    <link rel="stylesheet" href="/static/css/customer/top_title.css"> <!-- 최상단 타이틀 css -->
+    <link rel="stylesheet" th:href="@{/css/customer/kiosk.css}"> <!-- 공통 css -->
+    <link rel="stylesheet" th:href="@{/css/customer/header_main.css}"> <!-- 메인 헤더 css -->
+    <link rel="stylesheet" th:href="@{/css/customer/top_title.css}"> <!-- 최상단 타이틀 css -->
 
     <style>
         .kiosk {
@@ -207,7 +207,7 @@
     <div class="header">
         <button class="btn-home" onclick="goHome()">홈</button>
         <div class="tab-bar">
-            <button class="tab active">호텔 안내</button>
+            <button class="tab active" onclick="goInfo()">호텔 안내</button>
         </div>
     </div>
 
@@ -219,7 +219,7 @@
     </div>
 
     <!-- 콘텐츠 영역 -->
-    <div class="content-area">
+    <div class="content-area" th:if="${reservation != null}">
       <div class="reservation-card">
 
         <!-- 예약자 명 -->
@@ -227,7 +227,7 @@
           <div class="info-avatar"></div>
           <div class="info-box">
             <span class="info-label">예약자 명</span>
-            <span class="info-value">예약자 이름</span>
+            <span class="info-value" th:text="${reservation.member.memberName}"></span>
           </div>
         </div>
 
@@ -236,7 +236,7 @@
           <div class="info-avatar"></div>
           <div class="info-box">
             <span class="info-label">연락처</span>
-            <span class="info-value">예약자 연락처</span>
+            <span class="info-value" th:text="${reservation.member.memberPhone}"></span>
           </div>
         </div>
 
@@ -245,7 +245,7 @@
           <div class="info-avatar"></div>
           <div class="info-box">
             <span class="info-label">숙박 기간</span>
-            <span class="info-value">YYYY.MM.DD ~ YYYY.MM.DD</span>
+            <span class="info-value" th:text="${reservation.checkinDate} + ' ~ ' + ${reservation.checkoutDate}"></span>
           </div>
         </div>
 
@@ -254,8 +254,7 @@
           <div class="info-avatar"></div>
           <div class="info-box">
             <span class="info-label">예약 객실</span>
-            <span class="info-value">예약 객실 명 / 객실 뷰</span>
-            <span class="info-value-sub">추가 옵션<br>옵션1<br>옵션2</span>
+            <span class="info-value" th:text="${reservation.roomNo} + '호'"></span>
           </div>
         </div>
 
@@ -298,28 +297,61 @@
 
 </div>
 
-<script>
-  function setState(s) {
-    document.getElementById('stateA').classList.add('hidden');
-    document.getElementById('stateB').classList.add('hidden');
-    document.getElementById('stateC').classList.add('hidden');
-    document.getElementById('btnA').classList.remove('on');
-    document.getElementById('btnB').classList.remove('on');
-    document.getElementById('btnC').classList.remove('on');
+<script th:inline="javascript">
+  // Thymeleaf에서 예약 체크인 날짜 전달 (예: "2025-04-05")
+  const checkinDateStr = [[${reservation != null ? reservation.checkinDate : null}]];
 
-    document.getElementById('state' + s.toUpperCase()).classList.remove('hidden');
-    document.getElementById('btn' + s).classList.add('on');
+  function setState(s) {
+    ['A','B','C'].forEach(function(x) {
+      var stateEl = document.getElementById('state' + x);
+      var btnEl   = document.getElementById('btn'   + x);
+      if (stateEl) stateEl.classList.add('hidden');
+      if (btnEl)   btnEl.classList.remove('on');
+    });
+
+    var activeState = document.getElementById('state' + s.toUpperCase());
+    var activeBtn   = document.getElementById('btn' + s);
+    if (activeState) activeState.classList.remove('hidden');
+    if (activeBtn)   activeBtn.classList.add('on');
+  }
+
+  function initCheckinState() {
+    const now = new Date();
+
+    // 체크인 가능 시각: 예약일 14:00
+    const checkinAvailable = new Date(checkinDateStr + 'T14:00:00');
+
+    // 오늘이 체크인 날짜이고 14시 이후인지 확인
+    const todayStr = now.toISOString().slice(0, 10); // "YYYY-MM-DD"
+
+    console.log('[체크인 상태 확인]');
+    console.log('  현재 시각      :', now.toLocaleString('ko-KR'));
+    console.log('  오늘 날짜      :', todayStr);
+    console.log('  예약 체크인 날짜:', checkinDateStr);
+    console.log('  체크인 가능 시각:', checkinAvailable.toLocaleString('ko-KR'));
+    console.log('  날짜 일치 여부  :', todayStr === checkinDateStr);
+    console.log('  14시 이후 여부  :', now >= checkinAvailable);
+
+    if (todayStr === checkinDateStr && now >= checkinAvailable) {
+      console.log('  → 결과: ✅ 체크인 가능 (stateB 활성화)');
+      setState('b');
+    } else {
+      console.log('  → 결과: ❌ 체크인 불가 (stateA 활성화)');
+      setState('a');
+      const notice = document.getElementById('noticeText');
+      if (notice) {
+        notice.textContent = checkinDateStr + ' 오후 2시부터 체크인 가능합니다.';
+      }
+    }
   }
 
   function doCheckin() { alert('체크인 처리'); }
   function doRepay()   { alert('재결제 페이지로 이동'); }
   function goHome()    { alert('메인 화면으로 이동'); }
 
-  /* 실제 서비스에서는 서버 응답 기준으로 setState 호출 */
-  // setState('a'); // 체크인 불가
-  // setState('b'); // 체크인 가능
-  // setState('c'); // 재결제 필요
+  // 페이지 로드 시 자동으로 체크인 상태 판별
+  window.addEventListener('DOMContentLoaded', initCheckinState);
 </script>
-<script src="/static/js/customer/header.js"></script>
+<script th:src="@{/js/customer/header.js}"></script>
 </body>
 </html>
