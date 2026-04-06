@@ -1,5 +1,7 @@
 package hotel_kiosk.service.admin;
 
+import java.util.List;
+
 public interface DashboardService {
     int countAllRoom();
 
@@ -8,6 +10,8 @@ public interface DashboardService {
     int countTodayCheckin();
 
     int countTodayReservation();
+
+    List<Integer> countReservation();
 
     int countWaringStock();
 }

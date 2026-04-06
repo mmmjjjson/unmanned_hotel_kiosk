@@ -1,5 +1,7 @@
 package hotel_kiosk.mapper.admin;
 
+import java.util.List;
+
 public interface DashboardMapper {
     /* 현재 객실 수 */
     int countRoom();
@@ -13,6 +15,8 @@ public interface DashboardMapper {
     /* 오늘 체크인 예정 수 */
     int countReservationToday();
 
+    /* 예약 현황 수 */
+    List<Integer> countReservation();
 
     /* 재고 경고 수 */
     int countStockWarning();

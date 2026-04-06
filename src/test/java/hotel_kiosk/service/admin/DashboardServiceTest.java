@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 @Log4j2
@@ -41,5 +43,13 @@ class DashboardServiceTest {
     void countWaringStock() {
         int result = dashboardService.countWaringStock();
         log.info(result);
+    }
+
+    @Test
+    void countReservationTest() {
+        List<Integer> integerList = dashboardService.countReservation();
+        for (Integer result : integerList) {
+            log.info(result);
+        }
     }
 }

@@ -19,12 +19,6 @@ import java.util.Objects;
 @Log4j2
 @RequiredArgsConstructor
 public class AdminController {
-    private final DashboardService dashboardService;
-
-    @GetMapping("/dashboard")
-    public String dashboard(Model model) {
-        return "admin/main/dashboard";
-    }
 
     @GetMapping("/account")
     public String account() {

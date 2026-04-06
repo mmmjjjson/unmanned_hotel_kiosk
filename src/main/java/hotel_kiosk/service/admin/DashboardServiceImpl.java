@@ -6,6 +6,8 @@ import lombok.extern.log4j.Log4j2;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Log4j2
 @Service
 @RequiredArgsConstructor
@@ -30,6 +32,11 @@ public class DashboardServiceImpl implements DashboardService {
     @Override
     public int countTodayReservation() {
         return dashboardMapper.countReservationToday();
+    }
+
+    @Override
+    public List<Integer> countReservation() {
+        return dashboardMapper.countReservation();
     }
 
     @Override

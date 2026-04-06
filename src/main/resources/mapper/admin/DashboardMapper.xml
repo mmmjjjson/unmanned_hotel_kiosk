@@ -37,4 +37,18 @@
         FROM hotel_kiosk.stocks
         WHERE stock_status = 'Shortage' OR stock_status = 'Warning'
     </select>
+
+    <!-- 재고 경보 조회 -->
+    <select id="findStockByWarning" resultType="hotel_kiosk.domain.admin.Stocks">
+        SELECT *
+        FROM hotel_kiosk.stocks
+        WHERE stock_status = 'Shortage' OR stock_status = 'Warning'
+    </select>
+
+    <!-- 예약 현황 -->
+    <select id="countReservation">
+        SELECT COUNT(*)
+        FROM hotel_kiosk.reservations
+        GROUP BY status;
+    </select>
 </mapper>

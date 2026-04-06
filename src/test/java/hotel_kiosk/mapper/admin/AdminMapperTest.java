@@ -281,4 +281,10 @@ class AdminMapperTest {
         int stock = dashboardMapper.countStockWarning();
         log.info(stock);
     }
+
+    @Test
+    void countReservationTest() {
+        List<Integer> result = dashboardMapper.countReservation();
+        log.info(result);
+    }
 }
