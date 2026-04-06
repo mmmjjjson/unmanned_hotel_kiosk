@@ -1,9 +1,8 @@
 package hotel_kiosk.domain.admin;
 
-
+import lombok.*;
 
 import java.time.LocalDateTime;
-import lombok.*;
 
 @Getter
 @ToString
@@ -18,7 +17,8 @@ public class Admin {
     private String adminPhone; // '관리자 연락처'
     private String  adminGrade; // '관리자 등급'
     private LocalDateTime lastLogin; // '마지막 로그인 날짜'
-    private String last_loginIp; // '마지막 로그인 IP'
+    private String lastLoginIp; // '마지막 로그인 IP'
     private LocalDateTime createdAt; // '관리자 계정 생성일'
     private String statement; // '관리자 계정 상태'
+    private int failCount; // '로그인 실패 횟수'
 }

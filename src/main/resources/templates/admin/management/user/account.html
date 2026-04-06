@@ -6,163 +6,180 @@
 <body>
 <main>
 
-  <div class="toolbar">
-    <div class="search-wrap">
-      <span class="ico">🔍</span>
-      <input type="text" id="acct-keyword" placeholder="계정명 / 이메일 검색">
-    </div>
-    <div class="seg-ctrl" id="acct-seg">
-      <div class="seg-btn active" onclick="filterAccounts(this,'')">전체</div>
-      <div class="seg-btn"        onclick="filterAccounts(this,'SUPER_ADMIN')">최고</div>
-      <div class="seg-btn"        onclick="filterAccounts(this,'GENERAL_ADMIN')">일반</div>
-    </div>
-    <button class="btn btn-gold ml-auto" onclick="openModal('modal-acct-reg')">+ 계정 등록</button>
-  </div>
-
-  <div class="card">
-    <div class="tbl-wrap">
-      <table class="tbl">
-        <thead>
-          <tr>
-            <th>#</th><th>아이디</th><th>이메일</th>
-            <th>권한</th><th>상태</th><th>최근 로그인</th>
-            <th>권한 변경</th><th>관리</th>
-          </tr>
-        </thead>
-        <tbody id="tbody-accounts">
-          <tr th:each="a, stat : ${accounts}" th:data-id="${a.id}">
-            <td th:text="${stat.count}">1</td>
-            <td class="fw700" th:text="${a.username}">superadmin1</td>
-            <td th:text="${a.email}">hong@hotel.com</td>
-            <td>
-              <span class="badge"
-                    th:classappend="${a.role == 'SUPER_ADMIN'} ? 'badge-gold' : 'badge-blue'"
-                    th:text="${a.role == 'SUPER_ADMIN'} ? '최고관리자' : '일반관리자'">최고관리자</span>
-            </td>
-            <td>
-              <span class="badge"
-                    th:classappend="${a.enabled} ? 'badge-green' : 'badge-gray'"
-                    th:text="${a.enabled} ? '활성' : '비활성'">활성</span>
-            </td>
-            <td th:text="${a.lastLogin}">2026-03-12</td>
-            <td>
-              <div class="perm-toggle" th:data-account-id="${a.id}">
-                <div class="perm-btn super"
-                     th:classappend="${a.role == 'SUPER_ADMIN'} ? 'on'"
-                     onclick="togglePerm(this,'SUPER_ADMIN')">최고</div>
-                <div class="perm-btn general"
-                     th:classappend="${a.role == 'GENERAL_ADMIN'} ? 'on'"
-                     onclick="togglePerm(this,'GENERAL_ADMIN')">일반</div>
-              </div>
-            </td>
-            <td>
-              <button class="btn btn-ghost btn-xs"
-                      th:onclick="'openModal(\'modal-acct-edit\');document.getElementById(\'edit-acct-id\').value=\'' + ${a.id} + '\';
-                                   document.getElementById(\'edit-email\').value=\'' + ${a.email} + '\';
-                                   document.getElementById(\'edit-phone\').value=\'' + ${a.phone} + '\''">수정</button>
-            </td>
-          </tr>
-          <tr th:if="${#lists.isEmpty(accounts)}">
-            <td colspan="8" style="text-align:center;padding:28px;color:var(--c-txt-3)">계정이 없습니다.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- 계정 등록 모달 -->
-  <div class="overlay" id="modal-acct-reg">
-    <div class="modal modal-md">
-      <div class="modal-head">
-        <span class="modal-title">계정 등록</span>
-        <button class="modal-close" onclick="closeModal('modal-acct-reg')">×</button>
-      </div>
-      <div class="modal-body">
-        <div class="form-grid">
-          <div class="fg full"><label class="lbl">아이디</label>
-            <input class="inp" id="reg-username" placeholder="아이디를 입력해주세요"></div>
-          <div class="fg full">
-            <label class="lbl">비밀번호
-              <span style="color:var(--c-green);font-size:11px">(자동 생성)</span></label>
-            <input class="inp" value="●●●●●●●●" readonly></div>
-          <div class="fg full"><label class="lbl">이메일</label>
-            <input type="email" class="inp" id="reg-email" placeholder="이메일을 입력해주세요"></div>
-          <div class="fg full"><label class="lbl">연락처</label>
-            <input class="inp" id="reg-phone" placeholder="010-0000-0000"></div>
-          <div class="fg full">
-            <label class="lbl">권한</label>
-            <div style="display:flex;gap:16px">
-              <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
-                <input type="radio" name="reg-role" value="SUPER_ADMIN"> 최고 관리자
-              </label>
-              <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
-                <input type="radio" name="reg-role" value="GENERAL_ADMIN" checked> 일반 관리자
-              </label>
-            </div>
-          </div>
+    <div class="toolbar">
+        <div class="search-wrap">
+            <span class="ico">🔍</span>
+            <input type="text" id="acct-keyword" placeholder="계정명 / 이메일 검색">
         </div>
-      </div>
-      <div class="modal-foot">
-        <button class="btn btn-ghost" onclick="closeModal('modal-acct-reg')">취소</button>
-        <button class="btn btn-gold"  onclick="accounts.register()">등록</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 계정 수정 모달 -->
-  <div class="overlay" id="modal-acct-edit">
-    <div class="modal modal-md">
-      <div class="modal-head">
-        <span class="modal-title">계정 수정</span>
-        <button class="modal-close" onclick="closeModal('modal-acct-edit')">×</button>
-      </div>
-      <div class="modal-body">
-        <input type="hidden" id="edit-acct-id">
-        <div class="form-grid">
-          <div class="fg full"><label class="lbl">이메일</label>
-            <input type="email" class="inp" id="edit-email"></div>
-          <div class="fg"><label class="lbl">연락처</label>
-            <input class="inp" id="edit-phone"></div>
-          <div class="fg"><label class="lbl">상태</label>
-            <select class="sel" id="edit-status">
-              <option value="true">활성</option>
-              <option value="false">비활성</option>
-            </select></div>
-          <div class="fg full">
-            <label class="lbl">권한</label>
-            <div style="display:flex;gap:16px">
-              <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
-                <input type="radio" name="edit-role" value="SUPER_ADMIN"> 최고 관리자
-              </label>
-              <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
-                <input type="radio" name="edit-role" value="GENERAL_ADMIN" checked> 일반 관리자
-              </label>
-            </div>
-          </div>
+        <div class="seg-ctrl" id="acct-seg">
+            <div class="seg-btn active" onclick="filterAccounts(this,'')">전체</div>
+            <div class="seg-btn" onclick="filterAccounts(this,'SUPER_ADMIN')">최고</div>
+            <div class="seg-btn" onclick="filterAccounts(this,'GENERAL_ADMIN')">일반</div>
         </div>
-      </div>
-      <div class="modal-foot">
-        <button class="btn btn-ghost" onclick="closeModal('modal-acct-edit')">취소</button>
-        <button class="btn btn-gold"
-                onclick="accounts.update(document.getElementById('edit-acct-id').value)">수정 완료</button>
-      </div>
+        <button class="btn btn-gold ml-auto" onclick="openModal('modal-acct-reg')">+ 계정 등록</button>
     </div>
-  </div>
 
-  <!-- 등록 완료 -->
-  <div class="overlay" id="modal-acct-reg-done">
-    <div class="modal modal-sm modal-alert">
-      <div class="modal-body">
-        <span class="alert-ico">✅</span>
-        <div class="alert-msg">계정 등록 완료</div>
-        <div class="alert-sub">새 계정이 성공적으로 생성되었습니다.</div>
-      </div>
-      <div class="modal-foot" style="justify-content:center">
-        <button class="btn btn-gold" onclick="closeModal('modal-acct-reg-done')">확인</button>
-      </div>
+    <div class="card">
+        <div class="tbl-wrap">
+            <table class="tbl">
+                <thead>
+                <tr>
+                    <th>번호</th>
+                    <th>아이디</th>
+                    <th>이메일</th>
+                    <th>권한</th>
+                    <th>상태</th>
+                    <th>상태변경</th>
+                    <th>최근 로그인</th>
+                    <th>권한 변경</th>
+                </tr>
+                </thead>
+                <tbody id="tbody-accounts">
+                <!--                    <td th:text="${stat.count}">1</td>-->
+                <!--                    <td class="fw700" th:text="${a.username}">superadmin1</td>-->
+                <!--                    <td th:text="${a.email}">hong@hotel.com</td>-->
+                <!--                    <td>-->
+                <!--              <span class="badge"-->
+                <!--                    th:classappend="${a.role == 'SUPER_ADMIN'} ? 'badge-gold' : 'badge-blue'"-->
+                <!--                    th:text="${a.role == 'SUPER_ADMIN'} ? '최고관리자' : '일반관리자'">최고관리자</span>-->
+                <!--                    </td>-->
+                <!--                    <td>-->
+                <!--              <span class="badge"-->
+                <!--                    th:classappend="${a.enabled} ? 'badge-green' : 'badge-gray'"-->
+                <!--                    th:text="${a.enabled} ? '활성' : '비활성'">활성</span>-->
+                <!--                    </td>-->
+                <!--                    <td th:text="${a.lastLogin}">2026-03-12</td>-->
+                <!--                    <td>-->
+                <!--                        <div class="perm-toggle" th:data-account-id="${a.id}">-->
+                <!--                            <div class="perm-btn super"-->
+                <!--                                 th:classappend="${a.role == 'SUPER_ADMIN'} ? 'on'"-->
+                <!--                                 onclick="togglePerm(${a.id},'SUPER_ADMIN')">최고-->
+                <!--                            </div>-->
+                <!--                            <div class="perm-btn general"-->
+                <!--                                 th:classappend="${a.role == 'GENERAL_ADMIN'} ? 'on'"-->
+                <!--                                 onclick="togglePerm(this,'GENERAL_ADMIN')">일반-->
+                <!--                            </div>-->
+                <!--                        </div>-->
+                <!--                    </td>-->
+                <!--                    <td>-->
+                <!--                        <button class="btn btn-ghost btn-xs"-->
+                <!--                                th:onclick="'openModal(\'modal-acct-edit\');document.getElementById(\'edit-acct-id\').value=\'' + ${a.id} + '\';-->
+                <!--                                   document.getElementById(\'edit-email\').value=\'' + ${a.email} + '\';-->
+                <!--                                   document.getElementById(\'edit-phone\').value=\'' + ${a.phone} + '\''">수정-->
+                <!--                        </button>-->
+                <!--                    </td>-->
+                <!--                <tr th:if="${#lists.isEmpty(accounts)}">-->
+                <!--                    <td colspan="8" style="text-align:center;padding:28px;color:var(&#45;&#45;c-txt-3)">계정이 없습니다.</td>-->
+                <!--                </tr>-->
+                </tbody>
+            </table>
+        </div>
     </div>
-  </div>
 
+    <!-- 계정 등록 모달 -->
+    <div class="overlay" id="modal-acct-reg">
+        <div class="modal modal-md">
+            <div class="modal-head">
+                <span class="modal-title">계정 등록</span>
+                <button class="modal-close" onclick="closeModal('modal-acct-reg')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <input type="hidden" id="reg-lastLogin">
+                    <div class="fg full"><label class="lbl">이름</label>
+                        <input class="inp" id="reg-username" placeholder="이름을 입력해주세요"></div>
+                    <div class="fg full"><label class="lbl">아이디</label>
+                        <input class="inp" id="reg-userId" placeholder="아이디를 입력해주세요">
+                        <div id="msg-userId" class="msg-error"></div></div>
+                    <div class="fg full">
+                        <label class="lbl">비밀번호
+                            <span style="color:var(--c-green);font-size:11px">(자동 생성)</`span></label>
+                        <input class="inp" value="●●●●●●●●" readonly></div>
+                    <div class="fg full"><label class="lbl">이메일</label>
+                        <input type="email" class="inp" id="reg-email" placeholder="이메일을 입력해주세요">
+                        <div id="msg-email" class="msg-error"></div></div>
+                    <div class="fg full"><label class="lbl">연락처</label>
+                        <input class="inp" id="reg-phone" placeholder="010-0000-0000"></div>
+                    <div class="fg full">
+                        <label class="lbl">권한</label>
+                        <div style="display:flex;gap:16px">
+                            <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+                                <input type="radio" name="reg-role" value="SUPER"> 최고 관리자
+                            </label>
+                            <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+                                <input type="radio" name="reg-role" value="GENERAL" checked> 일반 관리자
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" onclick="closeModal('modal-acct-reg')">취소</button>
+                <button class="btn btn-gold" onclick="accounts.register()">등록</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 계정 수정 모달 -->
+    <div class="overlay" id="modal-acct-edit">
+        <div class="modal modal-md">
+            <div class="modal-head">
+                <span class="modal-title">계정 수정</span>
+                <button class="modal-close" onclick="closeModal('modal-acct-edit')">×</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="edit-acct-id">
+                <div class="form-grid">
+                    <div class="fg full"><label class="lbl">이메일</label>
+                        <input type="email" class="inp" id="edit-email"></div>
+                    <div class="fg"><label class="lbl">연락처</label>
+                        <input class="inp" id="edit-phone"></div>
+                    <div class="fg"><label class="lbl">상태</label>
+                        <select class="sel" id="edit-status">
+                            <option value="true">활성</option>
+                            <option value="false">비활성</option>
+                        </select></div>
+                    <div class="fg full">
+                        <label class="lbl">권한</label>
+                        <div style="display:flex;gap:16px">
+                            <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+                                <input type="radio" name="edit-role" value="SUPER_ADMIN"> 최고 관리자
+                            </label>
+                            <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+                                <input type="radio" name="edit-role" value="GENERAL_ADMIN" checked> 일반 관리자
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" onclick="closeModal('modal-acct-edit')">취소</button>
+                <button class="btn btn-gold"
+                        onclick="accounts.update(document.getElementById('edit-acct-id').value)">수정 완료
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 등록 완료 -->
+    <div class="overlay" id="modal-acct-reg-done">
+        <div class="modal modal-sm modal-alert">
+            <div class="modal-body">
+                <span class="alert-ico">✅</span>
+                <div class="alert-msg">계정 등록 완료</div>
+                <div class="alert-sub">새 계정이 성공적으로 생성되었습니다.</div>
+            </div>
+            <div class="modal-foot" style="justify-content:center">
+                <button class="btn btn-gold" onclick="closeModal('modal-acct-reg-done')">확인</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            accounts.load();
+            accounts.bindEvents();
+        });
+    </script>
 </main>
 </body>
 </html>

@@ -6,158 +6,231 @@
 <body>
 <main>
 
-  <div class="tab-bar" id="policy-tab-bar">
-    <div class="tab-item active" onclick="policy.switchTab(this,'policy-season')">시즌 / 요일별</div>
-    <div class="tab-item"        onclick="policy.switchTab(this,'policy-room')">객실별</div>
-    <div class="tab-item"        onclick="policy.switchTab(this,'policy-option')">옵션별</div>
-  </div>
-
-  <!-- ══ 시즌 / 요일 ══ -->
-  <div id="policy-season">
-    <div class="dash-grid" style="grid-template-columns:1fr 340px">
-
-      <!-- 등록된 시즌 목록 -->
-      <div class="card">
-        <div class="card-head"><span class="card-title">등록된 시즌 목록</span></div>
-        <div class="card-body">
-          <table class="tbl">
-            <thead><tr><th>시즌명</th><th>기간</th><th>추가요금</th><th></th></tr></thead>
-            <tbody>
-              <tr th:each="s : ${seasons}">
-                <td th:text="${s.name}">성수기</td>
-                <td th:text="${s.period}">07/01 ~ 08/31</td>
-                <td th:style="${s.extra.startsWith('+')} ? 'color:var(--c-red);font-weight:700' : 'color:var(--c-blue);font-weight:700'"
-                    th:text="${s.extra}">+30%</td>
-                <td><button class="btn btn-ghost btn-xs">수정</button></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- 시즌 등록 폼 -->
-      <div class="card" style="align-self:start">
-        <div class="card-head"><span class="card-title">시즌 요금 등록 / 수정</span></div>
-        <div class="card-body">
-          <div class="fg mt-8" style="margin-bottom:12px">
-            <label class="lbl">시즌명</label>
-            <input class="inp" id="season-name" placeholder="예: 성수기">
-          </div>
-          <div class="fg" style="margin-bottom:12px">
-            <label class="lbl">적용 기간</label>
-            <input class="inp" id="season-period" placeholder="07/01 ~ 08/31">
-          </div>
-          <div class="fg" style="margin-bottom:12px">
-            <label class="lbl">추가 요금 (기본 대비)</label>
-            <input class="inp" id="season-extra" placeholder="예: +30% 또는 +₩50,000">
-          </div>
-          <div class="fg" style="margin-bottom:16px">
-            <label class="lbl">적용 객실 타입</label>
-            <select class="sel" id="season-room-type">
-              <option>전체</option><option>스탠다드</option><option>슈페리어</option>
-              <option>디럭스</option><option>스위트</option>
-            </select>
-          </div>
-          <div class="form-actions">
-            <button class="btn btn-gold"    onclick="policy.saveSeason()">등록</button>
-            <button class="btn btn-primary" onclick="policy.saveSeason()">저장</button>
-          </div>
-        </div>
-      </div>
+    <!-- 상단 탭 영역 -->
+    <div class="tab-bar" id="policy-tab-bar">
+        <div class="tab-item active" onclick="policy.switchTab(this,'policy-season')">시즌 / 요일별</div>
+        <div class="tab-item" onclick="policy.switchTab(this,'policy-option')">옵션별</div>
     </div>
 
-    <!-- 요일별 요금 -->
-    <div class="card mt-16">
-      <div class="card-head"><span class="card-title">요일별 요금 설정</span></div>
-      <div class="card-body">
-        <div class="weekday-grid">
-          <div th:each="wd : ${weekdayRates}"
-               class="wd-cell"
-               th:classappend="${wd.day == '토' or wd.day == '일' or wd.day == '금'} ? 'weekend'"
-               th:data-day="${wd.day}">
-            <div class="wd-name" th:text="${wd.day}">월</div>
-            <input class="wd-inp" th:value="${wd.rate}">
-          </div>
-          <!-- fallback: 서버 데이터 없을 때 -->
-          <th:block th:if="${#lists.isEmpty(weekdayRates)}">
-            <div class="wd-cell" data-day="월"><div class="wd-name">월</div><input class="wd-inp" value="기본"></div>
-            <div class="wd-cell" data-day="화"><div class="wd-name">화</div><input class="wd-inp" value="기본"></div>
-            <div class="wd-cell" data-day="수"><div class="wd-name">수</div><input class="wd-inp" value="기본"></div>
-            <div class="wd-cell" data-day="목"><div class="wd-name">목</div><input class="wd-inp" value="기본"></div>
-            <div class="wd-cell weekend" data-day="금"><div class="wd-name">금</div><input class="wd-inp" value="+15%"></div>
-            <div class="wd-cell weekend" data-day="토"><div class="wd-name">토</div><input class="wd-inp" value="+30%"></div>
-            <div class="wd-cell weekend" data-day="일"><div class="wd-name">일</div><input class="wd-inp" value="+25%"></div>
-          </th:block>
-        </div>
-        <div class="form-actions mt-12">
-          <button class="btn btn-primary" onclick="policy.saveWeekday()">저장</button>
-        </div>
-      </div>
-    </div>
-  </div>
+    <!-- ══ 시즌 / 요일 ══ -->
+    <div id="policy-season">
+        <div class="dash-grid" style="grid-template-columns:1fr 340px">
 
-  <!-- ══ 객실별 요금 ══ -->
-  <div id="policy-room" style="display:none">
-    <div class="card">
-      <div class="card-head"><span class="card-title">객실별 기본 요금</span></div>
-      <div class="card-body">
-        <div class="tbl-wrap">
-          <table class="tbl">
-            <thead>
-              <tr><th>객실명 / 뷰</th><th>시티</th><th>마운틴</th><th>오션</th><th>레이크</th></tr>
-            </thead>
-            <tbody>
-              <tr th:each="rp : ${roomPrices}">
-                <td th:text="${rp.roomType}">스탠다드</td>
-                <td th:text="${rp.city   != null} ? ${#numbers.formatInteger(rp.city,1,'COMMA')} : '-'">150,000</td>
-                <td th:text="${rp.mountain != null} ? ${#numbers.formatInteger(rp.mountain,1,'COMMA')} : '-'">-</td>
-                <td th:text="${rp.ocean  != null} ? ${#numbers.formatInteger(rp.ocean,1,'COMMA')} : '-'">180,000</td>
-                <td th:text="${rp.lake   != null} ? ${#numbers.formatInteger(rp.lake,1,'COMMA')} : '-'">-</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="form-actions mt-16">
-          <button class="btn btn-gold">등록</button>
-          <button class="btn btn-primary">저장</button>
-        </div>
-      </div>
-    </div>
-  </div>
+            <!-- 시즌 등록 폼 -->
+            <div class="card" style="align-self:start">
+                <div class="card-head">
+                    <span class="card-title">시즌 요금 등록 / 수정</span>
+                </div>
 
-  <!-- ══ 옵션별 요금 (최고 관리자 전용) ══ -->
-  <div id="policy-option" style="display:none">
-    <div class="card">
-      <div class="card-head">
-        <span class="card-title">옵션별 요금</span>
-        <span class="badge badge-gold">최고 관리자 전용</span>
-      </div>
-      <div class="card-body">
-        <div class="tbl-wrap">
-          <table class="tbl">
-            <thead><tr><th>옵션</th><th>대인</th><th>소인</th></tr></thead>
-            <tbody>
-              <tr th:each="op : ${optionPrices}">
-                <td th:text="${op.name}">조식</td>
-                <td th:text="${op.adult}">₩30,000</td>
-                <td th:text="${op.child != null} ? ${op.child} : '-'">₩18,000</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <!-- 최고 관리자만 저장 버튼 활성 -->
-        <div class="form-actions mt-16" sec:authorize="hasRole('SUPER_ADMIN')">
-          <button class="btn btn-gold">등록</button>
-          <button class="btn btn-primary">저장</button>
-        </div>
-        <div class="form-actions mt-16" sec:authorize="!hasRole('SUPER_ADMIN')">
-          <button class="btn btn-gold"    onclick="openModal('modal-perm-denied')">등록</button>
-          <button class="btn btn-primary" onclick="openModal('modal-perm-denied')">저장</button>
-        </div>
-      </div>
-    </div>
-  </div>
+                <div class="card-body">
+                    <!-- 수정 시 사용할 시즌 정책 아이디 -->
+                    <input type="hidden" id="season-id" th:value="seasons.policyId">
 
+                    <div class="fg mt-8" style="margin-bottom:12px">
+                        <label class="lbl">시즌명</label>
+                        <input class="inp" id="season-name" placeholder="예: 성수기">
+                    </div>
+                    <div class="fg" style="margin-bottom:12px">
+                        <label class="lbl">반복 주기</label>
+                        <select class="inp" id="season-repeat-type">
+                            <option value="None">기본 (반복 없음)</option>
+                            <option value="Weekly">주별</option>
+                            <option value="Monthly">월별</option>
+                        </select>
+                    </div>
+                    <div class="fg" style="margin-bottom:12px">
+                        <label class="lbl">시작일</label>
+                        <input class="inp" id="season-start" type="date">
+                    </div>
+                    <div class="fg" style="margin-bottom:12px">
+                        <label class="lbl">종료일</label>
+                        <input class="inp" id="season-end" type="date">
+                    </div>
+                    <div class="fg" style="margin-bottom:12px">
+                        <label class="lbl">요금 (%)</label>
+                        <input class="inp" id="season-extra" placeholder="예: +30">
+                    </div>
+                    <div class="form-actions">
+                        <button id="btn-add" class="btn btn-gold" onclick="policy.addSeason()">등록</button>
+                        <button id="btn-save" class="btn btn-primary"
+                                onclick="policy.updateSeason(document.getElementById('season-id').value)">저장
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 등록된 시즌 목록 -->
+            <div class="card">
+                <div class="card-head">
+                    <span class="card-title">시즌 목록</span>
+                </div>
+
+                <div class="card-body">
+                    <table class="tbl">
+                        <thead>
+                        <tr>
+                            <th>시즌명</th>
+                            <th>반복</th>
+                            <th>기간</th>
+                            <th>요금</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+                        <tr th:each="s : ${seasons}"
+                            th:data-id="${s.policyId}"
+                            th:data-name="${s.policyName}"
+                            th:data-repeat="${s.repeatType}"
+                            th:data-start="${s.startDate}"
+                            th:data-end="${s.endDate}"
+                            th:data-rate="${s.discountRate}" onclick="policy.selectSeasonFromRow(this)">
+
+                            <td th:text="${s.policyName}"></td>
+                            <td th:text="${s.repeatType == 'Monthly'} ? '월별' :
+                                        (${s.repeatType == 'Weekly'} ? '주별' :
+                                        (${s.repeatType == 'None'} ? '-' : s.repeatType))
+                                    "></td>
+                            <td th:text="${s.startDate + ' ~ ' + s.endDate}"></td>
+                            <td th:text="${s.discountRate > 0 ? '+' + s.discountRate + '%' : s.discountRate + '%'}">
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 요일별 요금 정책 -->
+        <div class="card mt-16">
+            <div class="card-head">
+                <span class="card-title">요일별 요금 설정</span>
+            </div>
+
+            <div class="card-body">
+                <div class="weekday-grid">
+                        <div class="wd-cell" data-day="1">
+                            <div class="wd-name">월</div>
+                            <input class="wd-inp" th:value="${weekdayMap[1]}">
+                        </div>
+                        <div class="wd-cell" data-day="2">
+                            <div class="wd-name">화</div>
+                            <input class="wd-inp" th:value="${weekdayMap[2]}">
+                        </div>
+                        <div class="wd-cell" data-day="3">
+                            <div class="wd-name">수</div>
+                            <input class="wd-inp" th:value="${weekdayMap[3]}">
+                        </div>
+                        <div class="wd-cell" data-day="4">
+                            <div class="wd-name">목</div>
+                            <input class="wd-inp" th:value="${weekdayMap[4]}">
+                        </div>
+                        <div class="wd-cell weekend" data-day="5">
+                            <div class="wd-name">금</div>
+                            <input class="wd-inp" th:value="${weekdayMap[5]}">
+                        </div>
+                        <div class="wd-cell weekend" data-day="6">
+                            <div class="wd-name">토</div>
+                            <input class="wd-inp" th:value="${weekdayMap[6]}">
+                        </div>
+                        <div class="wd-cell weekend" data-day="7">
+                            <div class="wd-name">일</div>
+                            <input class="wd-inp" th:value="${weekdayMap[7]}">
+                        </div>
+                </div>
+                <div class="form-actions mt-12">
+                    <button class="btn btn-primary" onclick="policy.updateWeekly()">저장</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ 옵션별 요금 (최고 관리자 전용) ══ -->
+    <div id="policy-option" style="display:none">
+        <div class="card">
+            <div class="card-head">
+                <span class="card-title">옵션별 요금</span>
+                <span class="badge badge-gold">최고 관리자 전용</span>
+            </div>
+            <div class="card-body">
+                <div class="tbl-wrap">
+                    <table class="tbl">
+                        <thead>
+                        <tr>
+                            <th>옵션</th>
+                            <th>대인</th>
+                            <th>소인</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="op : ${optionPrices}">
+                            <td th:text="${op.name}">조식</td>
+                            <td th:text="${op.adult}">₩30,000</td>
+                            <td th:text="${op.child != null} ? ${op.child} : '-'">₩18,000</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <!-- 최고 관리자만 저장 버튼 활성 -->
+                <!-- SUPER 관리자 -->
+                <div class="form-actions mt-16" sec:authorize="hasRole('SUPER')">
+                    <button class="btn btn-gold" onclick="policy.openOptionEdit()">등록</button>
+<!--                    <button class="btn btn-primary" onclick="policy.updateOption()">저장</button>-->
+                </div>
+
+                <!-- 일반 관리자 -->
+                <div class="form-actions mt-16" sec:authorize="!hasRole('SUPER')">
+                    <button class="btn btn-gold" onclick="openModal('modal-perm-denied')">등록</button>
+                    <button class="btn btn-primary" onclick="openModal('modal-perm-denied')">저장</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 옵션 등록 모달 -->
+    <div class="overlay" id="modal-option-reg">
+        <div class="modal modal-sm">
+            <div class="modal-head">
+                <span class="modal-title">옵션 등록</span>
+                <button class="modal-close" onclick="closeModal('modal-option-reg')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="fg" style="margin-bottom:12px">
+                    <label class="lbl">옵션명</label>
+                    <input class="inp" id="opt-name" placeholder="예: 조식">
+                </div>
+                <div class="fg" style="margin-bottom:12px">
+                    <label class="lbl">대인 요금</label>
+                    <input class="inp" id="opt-adult" placeholder="예: 30000">
+                </div>
+                <div class="fg" style="margin-bottom:12px">
+                    <label class="lbl">소인 요금</label>
+                    <input class="inp" id="opt-child" placeholder="예: 18000 (없으면 공백)">
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" onclick="closeModal('modal-option-reg')">취소</button>
+                <button class="btn btn-gold" onclick="policy.registerOption()">등록</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 옵션 수정 모달 -->
+    <div class="overlay" id="modal-option-edit">
+        <div class="modal modal-sm">
+            <div class="modal-head">
+                <span class="modal-title">옵션 수정</span>
+                <button class="modal-close" onclick="closeModal('modal-option-edit')">✕</button>
+            </div>
+            <div class="modal-body">
+                <!-- TODO: 수정 폼 -->
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" onclick="closeModal('modal-option-edit')">취소</button>
+                <button class="btn btn-primary" onclick="policy.updateOption()">저장</button>
+            </div>
+        </div>
+    </div>
 </main>
 </body>
 </html>

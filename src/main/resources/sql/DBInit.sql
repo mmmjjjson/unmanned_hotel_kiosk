@@ -19,12 +19,13 @@ CREATE TABLE admin
     password      VARCHAR(60)               NOT NULL COMMENT '관리자 비밀번호',
     admin_name    VARCHAR(20)               NOT NULL COMMENT '관리자 이름',
     admin_email   VARCHAR(50)               NOT NULL UNIQUE COMMENT '관리자 이메일',
-    admin_phone   VARCHAR(13)               NOT NULL UNIQUE COMMENT '관리자 연락처',
+    admin_phone   VARCHAR(13)               NOT NULL COMMENT '관리자 연락처',
     admin_grade   ENUM ('SUPER', 'GENERAL') NOT NULL COMMENT '관리자 등급',
     last_login    DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '마지막 로그인 날짜',
     last_login_ip VARCHAR(45) COMMENT '마지막 로그인 IP',
     created_at    DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '관리자 계정 생성일',
-    statement     ENUM ('Working', 'Absence', 'Leave', 'Locked') COMMENT '관리자 계정 상태'
+    statement     ENUM ('Working', 'Absence', 'Leave', 'Locked') DEFAULT 'Working' COMMENT '관리자 계정 상태',
+    fail_count    INT      DEFAULT 0 COMMENT '로그인 실패 횟수'
 );
 
 -- 1-2 관리자 로그 관리 --> 일단 보류
@@ -75,7 +76,7 @@ CREATE TABLE option_master
     option_id       BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '옵션 ID',
     option_name     VARCHAR(50)                            NOT NULL COMMENT '옵션명',
     option_category ENUM ('Meal', 'Leisure', 'Consumable') NOT NULL COMMENT '옵션 종류',
-    option_target   ENUM ('Adult', 'Child', 'common')                NOT NULL COMMENT '옵션 적용 대상',
+    option_target   ENUM ('Adult', 'Child', 'Common')      NOT NULL COMMENT '옵션 적용 대상',
     option_price    INT                                    NOT NULL COMMENT '옵션별 요금'
 );
 
@@ -124,7 +125,7 @@ CREATE TABLE room_status
 -- 9. 예약
 CREATE TABLE reservations
 (
-    reservation_id VARCHAR(13) PRIMARY KEY COMMENT '예약 번호',
+    reservation_id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '예약 번호',
     room_no        INT                                         NOT NULL COMMENT '객실 호수',
     member_no      BIGINT                                      NOT NULL COMMENT '고객 번호',
     status         ENUM ('Reserved', 'In', 'Out', 'Cancelled') NOT NULL COMMENT '예약 상태',
@@ -137,7 +138,6 @@ CREATE TABLE reservations
     add_option     TINYINT                                     NOT NULL COMMENT '옵션 추가 여부',
     pay_status     ENUM ('Success', 'Waiting', 'Refund', 'Failed') COMMENT '결제 여부',
     sms_status     ENUM ('Success', 'Sending', 'Failed') COMMENT '예약 완료 문자 발송 여부',
-    memo           TEXT
     FOREIGN KEY (room_no) REFERENCES room_master (room_no),
     FOREIGN KEY (member_no) REFERENCES members (member_no)
 );
@@ -146,7 +146,8 @@ CREATE TABLE reservations
 DELIMITER $$
 
 CREATE TRIGGER before_insert_reservation
-    BEFORE INSERT ON reservations
+    BEFORE INSERT
+    ON reservations
     FOR EACH ROW
 BEGIN
     DECLARE new_id VARCHAR(13);
@@ -164,14 +165,16 @@ BEGIN
     SET NEW.reservation_id = new_id;
 END$$
 
+DELIMITER ;
+
 -- 10. 예약 옵션 기록
 CREATE TABLE options_record
 (
     option_record_id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '예약별 옵션 기록 ID',
-    reservation_id   BIGINT NOT NULL COMMENT '예약 번호',
-    option_id        BIGINT NOT NULL COMMENT '옵션 ID',
-    quantity         INT    NOT NULL COMMENT '옵션 수량',
-    option_charge    INT    NOT NULL COMMENT '옵션 총 부과 금액',
+    reservation_id   VARCHAR(13) NOT NULL COMMENT '예약 번호',
+    option_id        BIGINT      NOT NULL COMMENT '옵션 ID',
+    quantity         INT         NOT NULL COMMENT '옵션 수량',
+    option_charge    INT         NOT NULL COMMENT '옵션 총 부과 금액',
     FOREIGN KEY (reservation_id) REFERENCES reservations (reservation_id),
     FOREIGN KEY (option_id) REFERENCES option_master (option_id)
 );
@@ -180,7 +183,7 @@ CREATE TABLE options_record
 CREATE TABLE payments
 (
     payment_id     BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '결제 번호',
-    reservation_id BIGINT               NOT NULL COMMENT '예약 번호',
+    reservation_id VARCHAR(13)          NOT NULL COMMENT '예약 번호',
     pay_method     ENUM ('Card', 'Pay') NOT NULL COMMENT '결제 방식',
     approval_no    VARCHAR(50) COMMENT '카드 승인 번호',
     room_price     INT                  NOT NULL COMMENT '객실 총 부과 요금',
@@ -197,8 +200,8 @@ CREATE TABLE payments
 CREATE TABLE members_point
 (
     point_id       BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '포인트 ID',
-    member_no      BIGINT NOT NULL COMMENT '고객 번호',
-    reservation_id BIGINT NOT NULL COMMENT '예약 번호',
+    member_no      BIGINT      NOT NULL COMMENT '고객 번호',
+    reservation_id VARCHAR(13) NOT NULL COMMENT '예약 번호',
     change_date    DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '포인트 변동 일시',
     earning        INT      DEFAULT 0 COMMENT '적립 포인트 (+)',
     using_point    INT      DEFAULT 0 COMMENT '사용 포인트 (-)',

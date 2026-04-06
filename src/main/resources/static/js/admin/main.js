@@ -1,3 +1,24 @@
+/* ── axios 기본 설정 ── */
+axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
+
+const csrfToken  = document.querySelector('meta[name="_csrf"]')?.content;
+const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
+
+if (csrfToken && csrfHeader) {
+  axios.defaults.headers.common[csrfHeader] = csrfToken;
+}
+
+// 에러 공통 처리
+function handleError(error) {
+  console.error(error);
+
+  if (error.response) {
+    alert(error.response.data?.message || '서버 오류 발생');
+  } else {
+    alert('네트워크 오류');
+  }
+}
+
 /* ══════════════════════════════════════════════════════
    main.js  |  공통 유틸 (모달·시계·권한토글·AJAX 래퍼)
    모든 페이지에서 공통으로 로드
@@ -8,7 +29,7 @@ function updateClock() {
   const n = new Date(), p = v => String(v).padStart(2,'0');
   const el = document.getElementById('clock');
   if (el) el.textContent =
-    `${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())} ${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
+      `${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())} ${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
 }
 
 /* ── 모달 ── */
@@ -52,41 +73,24 @@ function filterAccounts(el, type) {
 }
 
 /* ══════════════════════════════════════════════════════
-   공통 AJAX 래퍼
-   실제 사용 시 아래 주석 해제하고 mock 부분 삭제
+   공통 AJAX 래퍼 (axios 사용)
 ══════════════════════════════════════════════════════ */
 function _ajax(method, url, data, cb) {
-
-   // ── fetch 패턴 ─────────────────────────────────
-  const csrfToken  = document.querySelector('meta[name="_csrf"]')?.content;
-  const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
-
-  const opts = {
-    method,
-    credential: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(csrfHeader && { [csrfHeader]: csrfToken }),
-    },
+  const config = {
+    method: method.toLowerCase(),
+    url,
+    headers: { 'Content-Type': 'application/json' },
   };
-  if (method !== 'GET') opts.body = JSON.stringify(data);
 
-  fetch(url, opts)
-    .then(r => {
-      if (!r.ok) {
-        throw new Error(`HTTP error: ${r.status}`)
-      }
-      return r.json();
-    })
-    .then(res => cb && cb(null, res))
-    .catch(err => {
-      console.log(err);
-      cb && cb(err,  null)});
-  // ────────────────────────────────────────────────
+  if (method === 'GET') {
+    config.params = data;
+  } else {
+    config.data = data;
+  }
 
-  // 개발 중 mock
-/*  console.log(`[AJAX] ${method} ${url}`, data);
-  cb && cb(null, { success: true });*/
+  axios(config)
+      .then(res => cb && cb(null, res.data))
+      .catch(err => cb && cb(err, null));
 }
 
 /* ── 초기화 ── */
