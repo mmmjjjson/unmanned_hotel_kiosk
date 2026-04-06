@@ -1,7 +1,3 @@
-INSERT INTO admin (admin_id, password, admin_name, admin_email, admin_phone, admin_grade)
-VALUES ('admin', '$2a$10$p9NAgxpXX.xFki1xFNOR9OLQqAPFVhEVaQo3zAP0BauaezCWRGBci', '관리자', 'admin@test.com', '01012345678',
-        'SUPER');
-
 -- 객실 정보 (*** 추후 img_url 추가 필요 ***)
 INSERT INTO room_master (room_no, room_name, room_type, room_view, room_floor, base_price, max_people, bed_type, area,
                          rating, room_status)
@@ -57,7 +53,7 @@ VALUES (1101, '스탠다드 시티', 'Standard', 'City', 11, 150000, 2, '더블 
        (1103, '스탠다드 트윈 오션', 'Standard', 'Ocean', 11, 180000, 2, '싱글 2', 26.0, 4.1, 'active'),
        (1104, '슈페리어 마운틴', 'Superior', 'Mountain', 11, 180000, 2, '퀸 1', 30.0, 4.3, 'active'),
        (1105, '슈페리어 오션', 'Superior', 'Ocean', 11, 200000, 2, '퀸 1', 30.0, 4.5, 'active'),
-       (1201, '슈페리어 시티', 'Superior', 'City', 12, 180000, 2, '퀸 1', 30.0, 4.4, 'active'),
+       (1201, '슈페리어 레이크', 'Superior', 'Lake', 12, 180000, 2, '퀸 1', 30.0, 4.4, 'active'),
        (1202, '디럭스 시티', 'Deluxe', 'City', 12, 210000, 3, '킹 1', 38.0, 4.5, 'active'),
        (1203, '디럭스 마운틴', 'Deluxe', 'Mountain', 12, 215000, 3, '킹 1', 38.0, 4.6, 'active'),
        (1204, '디럭스 트윈 오션', 'Deluxe', 'Ocean', 12, 220000, 3, '퀸 1 + 싱글 1', 38.0, 4.7, 'active'),
@@ -173,6 +169,8 @@ VALUES (3, 1101, 135000),
        (3, 1303, 284400),
        (3, 1304, 297000),
        (3, 1401, 405000);
+
+
 INSERT INTO admin (admin_id, password, admin_name, admin_email, admin_phone, admin_grade, last_login_ip, statement)
 VALUES ('admin', '$2a$10$p9NAgxpXX.xFki1xFNOR9OLQqAPFVhEVaQo3zAP0BauaezCWRGBci', '관리자', 'admin@test.com', '010-1234-5678', 'SUPER', '192.168.0.1', 'Working');
 

@@ -138,7 +138,7 @@ class AdminMapperTest {
     void updateCurrentRoom() {
         RoomMaster roomMaster = RoomMaster.builder()
                 .roomNo(1001)
-                .currentStatus("Maintenance")
+                .roomStatus("Maintenance")
                 .build();
         roomMapper.updateRoomCurrentStatus(roomMaster);
     }
@@ -242,7 +242,7 @@ class AdminMapperTest {
     @Test
     void updateReservation() {
         Reservations reservations = Reservations.builder()
-                .reservationId(40L)
+                .reservationId("40")
                 .status("Reserved")
                 .checkinDate(LocalDate.of(2026, 3, 31))
                 .checkoutDate(LocalDate.of(2026, 4, 30))
