@@ -35,8 +35,8 @@
           <div class="inv-name"
                th:text="${item.stockName != null ? item.stockName : '이름 없음'}">수건</div>
 
-<!--          <div class="inv-loc"
-               th:text="${item.location != null ? item.location : '위치 없음'}">1층 창고</div>-->
+          <!--          <div class="inv-loc"
+                         th:text="${item.location != null ? item.location : '위치 없음'}">1층 창고</div>-->
         </div>
 
         <div class="inv-bar-col">
@@ -57,7 +57,7 @@
 
         <div class="inv-qty">
           <span th:style="'color:' + (${item.stockStatus == 'Warning'} ? 'red' : (${item.stockStatus == 'Shortage'} ? 'orange' : 'green'))"
-                  th:text="(${item.stockCount != null ? item.stockCount : 0}) + ' / ' + (${item.minStock != null ? item.minStock : 0})"></span><br>
+                th:text="(${item.stockCount != null ? item.stockCount : 0}) + ' / ' + (${item.minStock != null ? item.minStock : 0})"></span><br>
 
           <span class="badge"
                 th:classappend="${item.stockStatus == 'Warning'} ? 'badge-red' :

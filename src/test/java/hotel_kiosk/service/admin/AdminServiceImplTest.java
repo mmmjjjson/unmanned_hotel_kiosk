@@ -34,7 +34,7 @@ class AdminServiceImplTest {
                 .statement("Working")
                 .build();
 
-        adminService.add(adminDTO);
+        adminService.add(adminDTO, "");
     }
 
     /* 관리자 계정 목록 */

@@ -32,7 +32,7 @@
           <tr th:each="r : ${refunds}">
             <td class="fw700" th:text="${r.reservationId}">R2026-000308</td>
             <td th:text="${r.guestName}">박수진</td>
-            <td th:text="${r.roomNo}">1305</td>
+            <td th:text="${r.room_no}">1305</td>
             <td th:text="${r.cancelDate}">03/10</td>
             <td th:text="'₩' + ${#numbers.formatInteger(r.paidAmount,1,'COMMA')}">₩200,000</td>
             <td th:style="${r.status == 'DONE'} ? 'color:var(--c-green);font-weight:700' : 'color:var(--c-red);font-weight:700'"

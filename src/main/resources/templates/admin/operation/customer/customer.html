@@ -25,17 +25,17 @@
         <table class="tbl">
           <thead><tr><th>고객명</th><th>연락처</th><th>예약</th></tr></thead>
           <tbody id="tbody-customers">
-            <tr th:each="c, stat : ${customers}"
-                th:classappend="${stat.first} ? 'row-selected'"
-                th:onclick="'selectRow(this);customer.loadDetail(\'' + ${c.memberNo} + '\')'"
-                th:data-id="${c.memberNo}">
-              <td th:text="${c.memberName}">최지훈</td>
-              <td th:text="${c.memberPhone}">010-4567-8901</td>
-              <td th:text="${c.reservationCount} + '회'">6회</td>
-            </tr>
-            <tr th:if="${#lists.isEmpty(customers)}">
-              <td colspan="3" style="text-align:center;padding:20px;color:var(--c-txt-3)">검색 결과 없음</td>
-            </tr>
+          <tr th:each="c, stat : ${customers}"
+              th:classappend="${stat.first} ? 'row-selected'"
+              th:onclick="'selectRow(this);customer.loadDetail(\'' + ${c.memberNo} + '\')'"
+              th:data-id="${c.memberNo}">
+            <td th:text="${c.memberName}">최지훈</td>
+            <td th:text="${c.memberPhone}">010-4567-8901</td>
+            <td th:text="${c.reservationCount} + '회'">6회</td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(customers)}">
+            <td colspan="3" style="text-align:center;padding:20px;color:var(--c-txt-3)">검색 결과 없음</td>
+          </tr>
           </tbody>
         </table>
       </div>
