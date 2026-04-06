@@ -25,31 +25,31 @@ public class AdminController {
     private final PolicyService policyService;
     private final AdminService adminService;
 
-    @GetMapping("/dashboard")
-    public String dashboard(Model model, Authentication authentication) {
-        // 로그인 사용자 정보
-        model.addAttribute("adminId", authentication.getName());
+//    @GetMapping("/dashboard")
+//    public String dashboard(Model model, Authentication authentication) {
+//        // 로그인 사용자 정보
+//        model.addAttribute("adminId", authentication.getName());
+//
+//        // 메뉴 활성화
+//        model.addAttribute("currentMenu", "dashboard");
+//
+//        return "admin/main/dashboard";
+//    }
 
-        // 메뉴 활성화
-        model.addAttribute("currentMenu", "dashboard");
+//    @GetMapping("/room")
+//    public String room() {
+//        return "admin/operation/room/room";
+//    }
 
-        return "admin/main/dashboard";
-    }
+//    @GetMapping("/customer")
+//    public String member() {
+//        return "admin/operation/customer/customer";
+//    }
 
-    @GetMapping("/room")
-    public String room() {
-        return "admin/operation/room/room";
-    }
-
-    @GetMapping("/customer")
-    public String member() {
-        return "admin/operation/customer/customer";
-    }
-
-    @GetMapping("/reservation")
-    public String reservation() {
-        return "admin/operation/reservation/reservation";
-    }
+//    @GetMapping("/reservation")
+//    public String reservation() {
+//        return "admin/operation/reservation/reservation";
+//    }
 
     @GetMapping("/account")
     public String account() {
@@ -119,10 +119,10 @@ public class AdminController {
         return "admin/operation/reservation/refund";
     }
 
-    @GetMapping("/stock")
-    public String stock() {
-        return "admin/operation/room/stock";
-    }
+//    @GetMapping("/stock")
+//    public String stock() {
+//        return "admin/operation/room/stock";
+//    }
 
     @GetMapping("/statistic")
     public String statistic() {

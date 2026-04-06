@@ -1,7 +1,10 @@
 package hotel_kiosk.mapper.admin;
 
+import org.apache.ibatis.annotations.Mapper;
+
 import java.util.List;
 
+@Mapper
 public interface DashboardMapper {
     /* 현재 객실 수 */
     int countRoom();
