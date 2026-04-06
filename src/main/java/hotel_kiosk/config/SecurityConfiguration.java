@@ -51,8 +51,7 @@ public class SecurityConfiguration {
                                 "/admin/login",
                                 "/css/**",
                                 "/js/**",
-                                "/api/admin/email/**",
-                                "/customer/**"
+                                "/api/admin/email/**"
                         ).permitAll()
 
                         // 통계·리포트, 계정 관리 → 최고 관리자만
@@ -66,7 +65,7 @@ public class SecurityConfiguration {
                         .hasAnyRole("SUPER", "GENERAL")
 
                         // 나머지 요청도 인증 필요
-                        .anyRequest().authenticated()
+                        .anyRequest().permitAll()
                 )
 
                 /* ─────────────── 로그인 설정 ────────────────── */
@@ -147,8 +146,6 @@ public class SecurityConfiguration {
                         // 파라미터 이름 (HTML name 속성과 일치해야 함)
                         .usernameParameter("username")
                         .passwordParameter("password")
-
-                        .permitAll()
                 )
 
                 /* ────────────── 로그아웃 설정 ───────────────── */

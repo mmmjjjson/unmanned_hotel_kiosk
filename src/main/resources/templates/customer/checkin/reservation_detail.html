@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+﻿﻿<!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
@@ -15,156 +15,156 @@
 
     <style>
         .kiosk {
-          overflow: clip;
-          display: grid;
+            overflow: clip;
+            display: grid;
             grid-template-rows: auto 1fr auto;
         }
 
         .center-block {
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          gap: 3cqw;
-          overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 3cqw;
+            overflow: hidden;
         }
 
         .page-title-bar { margin: 0; }
 
         /* ── 콘텐츠 ── */
         .content-area {
-          margin: 0 4cqw;
+            margin: 0 4cqw;
         }
         .content-area::-webkit-scrollbar { display: none; }
 
         /* ── 예약 정보 카드 ── */
         .reservation-card {
-          background: var(--surface);
-          border-radius: 2cqw;
-          border: 1px solid var(--border);
-          box-shadow: 0 0.5cqw 2.5cqw var(--shadow);
-          padding: 3cqw;
-          display: flex;
-          flex-direction: column;
-          gap: 2.5cqw;
+            background: var(--surface);
+            border-radius: 2cqw;
+            border: 1px solid var(--border);
+            box-shadow: 0 0.5cqw 2.5cqw var(--shadow);
+            padding: 3cqw;
+            display: flex;
+            flex-direction: column;
+            gap: 2.5cqw;
         }
 
         /* 각 항목 행: 원형 아이콘 + 정보 박스 */
         .info-row {
-          display: flex;
-          align-items: stretch;
-          gap: 2.5cqw;
+            display: flex;
+            align-items: stretch;
+            gap: 2.5cqw;
         }
 
         /* 원형 아이콘 */
         .info-avatar {
-          width: 9cqw;
-          height: 9cqw;
-          border-radius: 50%;
-          border: 1px solid var(--border);
-          background: var(--bg);
-          flex-shrink: 0;
-          align-self: center;
+            width: 9cqw;
+            height: 9cqw;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            flex-shrink: 0;
+            align-self: center;
         }
 
         /* 정보 박스 */
         .info-box {
-          flex: 1;
-          border: 1px solid var(--border);
-          border-radius: 1.2cqw;
-          padding: 1.8cqw 2.5cqw;
-          display: flex;
-          flex-direction: column;
-          gap: 0.6cqw;
-          background: var(--surface);
+            flex: 1;
+            border: 1px solid var(--border);
+            border-radius: 1.2cqw;
+            padding: 1.8cqw 2.5cqw;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6cqw;
+            background: var(--surface);
         }
 
         .info-label {
-          font-size: 3cqw;
-          font-weight: 400;
-          color: var(--text-sub);
-          letter-spacing: 0.02em;
+            font-size: 3cqw;
+            font-weight: 400;
+            color: var(--text-sub);
+            letter-spacing: 0.02em;
         }
 
         .info-value {
-          font-size: 3.7cqw;
-          font-weight: 600;
-          color: var(--text);
-          letter-spacing: 0.02em;
-          line-height: 1.4;
-          margin-bottom: 1cqw;
-          margin-top: 1cqw;
+            font-size: 3.7cqw;
+            font-weight: 600;
+            color: var(--text);
+            letter-spacing: 0.02em;
+            line-height: 1.4;
+            margin-bottom: 1cqw;
+            margin-top: 1cqw;
         }
 
         .info-value-sub {
-          font-size: 2.7cqw;
-          font-weight: 400;
-          color: var(--text-sub);
+            font-size: 2.7cqw;
+            font-weight: 400;
+            color: var(--text-sub);
         }
 
         /* ── 하단 푸터 ── */
         .footer {
-          min-height: 25cqw;
-          padding: 3cqw 4cqw 4cqw;
-          display: flex;
-          flex-direction: column;
-          gap: 1.5cqw;
-          animation: fadeUp 0.4s ease both 0.35s; opacity: 0;
+            min-height: 25cqw;
+            padding: 3cqw 4cqw 4cqw;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5cqw;
+            animation: fadeUp 0.4s ease both 0.35s; opacity: 0;
         }
 
         /* a. 체크인 불가: 비활성 버튼 + 안내문구 */
         .btn-checkin-disabled {
-          width: 100%;
-          font-size: 4cqw; font-weight: 500;
-          color: #fff; background: #888;
-          border: none; border-radius: 1.8cqw;
-          padding: 3.5cqw; cursor: not-allowed;
-          letter-spacing: 0.06em;
-          box-shadow: none;
+            width: 100%;
+            font-size: 4cqw; font-weight: 500;
+            color: #fff; background: #888;
+            border: none; border-radius: 1.8cqw;
+            padding: 3.5cqw; cursor: not-allowed;
+            letter-spacing: 0.06em;
+            box-shadow: none;
         }
 
         .checkin-notice {
-          background: #616060;
-          border-radius: 1.2cqw;
-          padding: 1.8cqw 3cqw;
-          text-align: center;
-          font-size: 2.6cqw; font-weight: 400;
-          color: #fff;
-          letter-spacing: 0.03em;
+            background: #616060;
+            border-radius: 1.2cqw;
+            padding: 1.8cqw 3cqw;
+            text-align: center;
+            font-size: 2.6cqw; font-weight: 400;
+            color: #fff;
+            letter-spacing: 0.03em;
         }
 
         /* b. 체크인 가능: 활성 버튼 */
         .btn-checkin-active {
-          width: 100%;
-          font-size: 4cqw; font-weight: 500;
-          color: #fff; background: #2e2e2e;
-          border: none; border-radius: 1.8cqw;
-          padding: 3.5cqw; cursor: pointer;
-          letter-spacing: 0.06em;
-          box-shadow: 0 1cqw 3cqw rgba(0,0,0,0.2);
-          transition: all 0.2s ease;
+            width: 100%;
+            font-size: 4cqw; font-weight: 500;
+            color: #fff; background: #2e2e2e;
+            border: none; border-radius: 1.8cqw;
+            padding: 3.5cqw; cursor: pointer;
+            letter-spacing: 0.06em;
+            box-shadow: 0 1cqw 3cqw rgba(0,0,0,0.2);
+            transition: all 0.2s ease;
         }
         .btn-checkin-active:hover  { background: #1a1a1a; }
         .btn-checkin-active:active { transform: scale(0.99); }
 
         /* c. 재결제: 경고박스 + 재결제 버튼 */
         .repay-warning {
-          background: #fff0f0;
-          border-radius: 1.2cqw;
-          padding: 2cqw 3cqw;
-          font-size: 2.8cqw; font-weight: 600;
-          color: var(--red);
-          letter-spacing: 0.02em;
+            background: #fff0f0;
+            border-radius: 1.2cqw;
+            padding: 2cqw 3cqw;
+            font-size: 2.8cqw; font-weight: 600;
+            color: var(--red);
+            letter-spacing: 0.02em;
         }
 
         .btn-repay {
-          width: 100%;
-          font-size: 4cqw; font-weight: 500;
-          color: #fff; background: var(--red);
-          border: none; border-radius: 1.8cqw;
-          padding: 3.5cqw; cursor: pointer;
-          letter-spacing: 0.06em;
-          box-shadow: 0 1cqw 3cqw rgba(192,57,43,0.3);
-          transition: all 0.2s ease;
+            width: 100%;
+            font-size: 4cqw; font-weight: 500;
+            color: #fff; background: var(--red);
+            border: none; border-radius: 1.8cqw;
+            padding: 3.5cqw; cursor: pointer;
+            letter-spacing: 0.06em;
+            box-shadow: 0 1cqw 3cqw rgba(192,57,43,0.3);
+            transition: all 0.2s ease;
         }
         .btn-repay:hover  { background: var(--red-dark); }
         .btn-repay:active { transform: scale(0.99); }
@@ -174,26 +174,26 @@
 
         /* ── 애니메이션 ── */
         @keyframes fadeUp {
-          from { opacity: 0; transform: translateY(2cqw); }
-          to   { opacity: 1; transform: translateY(0); }
+            from { opacity: 0; transform: translateY(2cqw); }
+            to   { opacity: 1; transform: translateY(0); }
         }
         .header         { animation: fadeUp 0.4s ease both 0.05s; opacity: 0; }
         .page-title-bar { animation: fadeUp 0.4s ease both 0.15s; opacity: 0; }
 
         /* ── 상태 전환 버튼 (테스트용) ── */
         .state-switcher {
-          position: absolute;
-          top: 3cqw; right: 4cqw;
-          display: flex; gap: 1cqw;
-          z-index: 10;
+            position: absolute;
+            top: 3cqw; right: 4cqw;
+            display: flex; gap: 1cqw;
+            z-index: 10;
         }
         .state-btn {
-          font-size: 2cqw; padding: 0.8cqw 1.5cqw;
-          border: 1px solid var(--border);
-          border-radius: 0.8cqw;
-          background: var(--surface);
-          cursor: pointer;
-          color: var(--text-sub);
+            font-size: 2cqw; padding: 0.8cqw 1.5cqw;
+            border: 1px solid var(--border);
+            border-radius: 0.8cqw;
+            background: var(--surface);
+            cursor: pointer;
+            color: var(--text-sub);
         }
         .state-btn.on { background: var(--green); color: #fff; border-color: var(--green); }
 
@@ -211,146 +211,146 @@
         </div>
     </div>
 
-  <div class="center-block">
-    <!-- 페이지 타이틀 바 -->
-    <div class="page-title-bar">
-      <div class="page-title-ko">체크인</div>
-      <div class="page-title-en">RESERVATION DETAIL</div>
-    </div>
-
-    <!-- 콘텐츠 영역 -->
-    <div class="content-area" th:if="${reservation != null}">
-      <div class="reservation-card">
-
-        <!-- 예약자 명 -->
-        <div class="info-row">
-          <div class="info-avatar"></div>
-          <div class="info-box">
-            <span class="info-label">예약자 명</span>
-            <span class="info-value" th:text="${reservation.member.memberName}"></span>
-          </div>
+    <div class="center-block">
+        <!-- 페이지 타이틀 바 -->
+        <div class="page-title-bar">
+            <div class="page-title-ko">체크인</div>
+            <div class="page-title-en">RESERVATION DETAIL</div>
         </div>
 
-        <!-- 연락처 -->
-        <div class="info-row">
-          <div class="info-avatar"></div>
-          <div class="info-box">
-            <span class="info-label">연락처</span>
-            <span class="info-value" th:text="${reservation.member.memberPhone}"></span>
-          </div>
+        <!-- 콘텐츠 영역 -->
+        <div class="content-area" th:if="${reservation != null}">
+            <div class="reservation-card">
+
+                <!-- 예약자 명 -->
+                <div class="info-row">
+                    <div class="info-avatar"></div>
+                    <div class="info-box">
+                        <span class="info-label">예약자 명</span>
+                        <span class="info-value" th:text="${reservation.memberName}"></span>
+                    </div>
+                </div>
+
+                <!-- 연락처 -->
+                <div class="info-row">
+                    <div class="info-avatar"></div>
+                    <div class="info-box">
+                        <span class="info-label">연락처</span>
+                        <span class="info-value" th:text="${reservation.memberPhone}"></span>
+                    </div>
+                </div>
+
+                <!-- 숙박 기간 -->
+                <div class="info-row">
+                    <div class="info-avatar"></div>
+                    <div class="info-box">
+                        <span class="info-label">숙박 기간</span>
+                        <span class="info-value" th:text="${reservation.checkinDate} + ' ~ ' + ${reservation.checkoutDate}"></span>
+                    </div>
+                </div>
+
+                <!-- 예약 객실 -->
+                <div class="info-row">
+                    <div class="info-avatar"></div>
+                    <div class="info-box">
+                        <span class="info-label">예약 객실</span>
+                        <span class="info-value" th:text="${reservation.roomNo} + '호'"></span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- 하단 푸터: 상태에 따라 다른 버튼 표시 -->
+    <div class="footer">
+
+        <!-- a. 체크인 불가 시간 -->
+        <div id="stateA">
+            <div class="checkin-notice" id="noticeText">YYYY-MM-DD 오후 2시부터 체크인 가능합니다.</div>
+            <div style="margin-top:1.5cqw;">
+                <button class="btn-checkin-disabled">체크인</button>
+            </div>
         </div>
 
-        <!-- 숙박 기간 -->
-        <div class="info-row">
-          <div class="info-avatar"></div>
-          <div class="info-box">
-            <span class="info-label">숙박 기간</span>
-            <span class="info-value" th:text="${reservation.checkinDate} + ' ~ ' + ${reservation.checkoutDate}"></span>
-          </div>
+        <!-- b. 체크인 가능 -->
+        <div id="stateB" class="hidden">
+            <button class="btn-checkin-active" onclick="doCheckin()">체크인</button>
         </div>
 
-        <!-- 예약 객실 -->
-        <div class="info-row">
-          <div class="info-avatar"></div>
-          <div class="info-box">
-            <span class="info-label">예약 객실</span>
-            <span class="info-value" th:text="${reservation.roomNo} + '호'"></span>
-          </div>
+        <!-- c. 재결제 필요 -->
+        <div id="stateC" class="hidden">
+            <div class="repay-warning">재결제가 필요한 예약입니다.</div>
+            <div style="margin-top:1.5cqw;">
+                <button class="btn-repay" onclick="doRepay()">재결제</button>
+            </div>
         </div>
 
-      </div>
-    </div>
-  </div>
-
-  <!-- 하단 푸터: 상태에 따라 다른 버튼 표시 -->
-  <div class="footer">
-
-    <!-- a. 체크인 불가 시간 -->
-    <div id="stateA">
-      <div class="checkin-notice" id="noticeText">YYYY-MM-DD 오후 2시부터 체크인 가능합니다.</div>
-      <div style="margin-top:1.5cqw;">
-        <button class="btn-checkin-disabled">체크인</button>
-      </div>
     </div>
 
-    <!-- b. 체크인 가능 -->
-    <div id="stateB" class="hidden">
-      <button class="btn-checkin-active" onclick="doCheckin()">체크인</button>
+    <!-- 테스트용 상태 전환 -->
+    <div class="state-switcher">
+        <button class="state-btn on" id="btnA" onclick="setState('a')">a</button>
+        <button class="state-btn"    id="btnB" onclick="setState('b')">b</button>
+        <button class="state-btn"    id="btnC" onclick="setState('c')">c</button>
     </div>
-
-    <!-- c. 재결제 필요 -->
-    <div id="stateC" class="hidden">
-      <div class="repay-warning">재결제가 필요한 예약입니다.</div>
-      <div style="margin-top:1.5cqw;">
-        <button class="btn-repay" onclick="doRepay()">재결제</button>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- 테스트용 상태 전환 -->
-  <div class="state-switcher">
-    <button class="state-btn on" id="btnA" onclick="setState('a')">a</button>
-    <button class="state-btn"    id="btnB" onclick="setState('b')">b</button>
-    <button class="state-btn"    id="btnC" onclick="setState('c')">c</button>
-  </div>
 
 </div>
 
 <script th:inline="javascript">
-  // Thymeleaf에서 예약 체크인 날짜 전달 (예: "2025-04-05")
-  const checkinDateStr = [[${reservation != null ? reservation.checkinDate : null}]];
+    // Thymeleaf에서 예약 체크인 날짜 전달 (예: "2025-04-05")
+    const checkinDateStr = [[${reservation != null ? reservation.checkinDate : null}]];
 
-  function setState(s) {
-    ['A','B','C'].forEach(function(x) {
-      var stateEl = document.getElementById('state' + x);
-      var btnEl   = document.getElementById('btn'   + x);
-      if (stateEl) stateEl.classList.add('hidden');
-      if (btnEl)   btnEl.classList.remove('on');
-    });
+    function setState(s) {
+        ['A','B','C'].forEach(function(x) {
+            var stateEl = document.getElementById('state' + x);
+            var btnEl   = document.getElementById('btn'   + x);
+            if (stateEl) stateEl.classList.add('hidden');
+            if (btnEl)   btnEl.classList.remove('on');
+        });
 
-    var activeState = document.getElementById('state' + s.toUpperCase());
-    var activeBtn   = document.getElementById('btn' + s);
-    if (activeState) activeState.classList.remove('hidden');
-    if (activeBtn)   activeBtn.classList.add('on');
-  }
-
-  function initCheckinState() {
-    const now = new Date();
-
-    // 체크인 가능 시각: 예약일 14:00
-    const checkinAvailable = new Date(checkinDateStr + 'T14:00:00');
-
-    // 오늘이 체크인 날짜이고 14시 이후인지 확인
-    const todayStr = now.toISOString().slice(0, 10); // "YYYY-MM-DD"
-
-    console.log('[체크인 상태 확인]');
-    console.log('  현재 시각      :', now.toLocaleString('ko-KR'));
-    console.log('  오늘 날짜      :', todayStr);
-    console.log('  예약 체크인 날짜:', checkinDateStr);
-    console.log('  체크인 가능 시각:', checkinAvailable.toLocaleString('ko-KR'));
-    console.log('  날짜 일치 여부  :', todayStr === checkinDateStr);
-    console.log('  14시 이후 여부  :', now >= checkinAvailable);
-
-    if (todayStr === checkinDateStr && now >= checkinAvailable) {
-      console.log('  → 결과: ✅ 체크인 가능 (stateB 활성화)');
-      setState('b');
-    } else {
-      console.log('  → 결과: ❌ 체크인 불가 (stateA 활성화)');
-      setState('a');
-      const notice = document.getElementById('noticeText');
-      if (notice) {
-        notice.textContent = checkinDateStr + ' 오후 2시부터 체크인 가능합니다.';
-      }
+        var activeState = document.getElementById('state' + s.toUpperCase());
+        var activeBtn   = document.getElementById('btn' + s);
+        if (activeState) activeState.classList.remove('hidden');
+        if (activeBtn)   activeBtn.classList.add('on');
     }
-  }
 
-  function doCheckin() { alert('체크인 처리'); }
-  function doRepay()   { alert('재결제 페이지로 이동'); }
-  function goHome()    { alert('메인 화면으로 이동'); }
+    function initCheckinState() {
+        const now = new Date();
 
-  // 페이지 로드 시 자동으로 체크인 상태 판별
-  window.addEventListener('DOMContentLoaded', initCheckinState);
+        // 체크인 가능 시각: 예약일 14:00
+        const checkinAvailable = new Date(checkinDateStr + 'T14:00:00');
+
+        // 오늘이 체크인 날짜이고 14시 이후인지 확인
+        const todayStr = now.toISOString().slice(0, 10); // "YYYY-MM-DD"
+
+        console.log('[체크인 상태 확인]');
+        console.log('  현재 시각      :', now.toLocaleString('ko-KR'));
+        console.log('  오늘 날짜      :', todayStr);
+        console.log('  예약 체크인 날짜:', checkinDateStr);
+        console.log('  체크인 가능 시각:', checkinAvailable.toLocaleString('ko-KR'));
+        console.log('  날짜 일치 여부  :', todayStr === checkinDateStr);
+        console.log('  14시 이후 여부  :', now >= checkinAvailable);
+
+        if (todayStr === checkinDateStr && now >= checkinAvailable) {
+            console.log('  → 결과: ✅ 체크인 가능 (stateB 활성화)');
+            setState('b');
+        } else {
+            console.log('  → 결과: ❌ 체크인 불가 (stateA 활성화)');
+            setState('a');
+            const notice = document.getElementById('noticeText');
+            if (notice) {
+                notice.textContent = checkinDateStr + ' 오후 2시부터 체크인 가능합니다.';
+            }
+        }
+    }
+
+    function doCheckin() { alert('체크인 처리'); }
+    function doRepay()   { alert('재결제 페이지로 이동'); }
+    function goHome()    { alert('메인 화면으로 이동'); }
+
+    // 페이지 로드 시 자동으로 체크인 상태 판별
+    window.addEventListener('DOMContentLoaded', initCheckinState);
 </script>
 <script th:src="@{/js/customer/header.js}"></script>
 </body>

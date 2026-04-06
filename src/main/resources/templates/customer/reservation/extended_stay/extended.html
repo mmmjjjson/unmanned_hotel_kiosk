@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
     <title>Hotel Kiosk</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" th:href="@{/css/customer/kiosk.css}"> <!-- 공통 css -->
@@ -239,6 +241,9 @@
 
     /* 예약 조회 */
     function searchReservation() {
+        const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+
         // 예약번호 저장
         const reservation1stId = document.getElementById('reservationFront').value
         const reservation2ndId = document.getElementById('reservationBack').value
@@ -255,7 +260,7 @@
         // todo!!!!!!!!! 예외 처리 모달 작성
         fetch('/extended/check_info', {
             method: 'POST',
-            headers: {'Content-Type': 'application/json'},
+            headers: {'Content-Type': 'application/json',  [csrfHeader]: csrfToken},
             body: JSON.stringify({reservationId: reservationId})
         })
             .then(res => res.text()

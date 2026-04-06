@@ -1,7 +1,7 @@
 package hotel_kiosk.controller.admin;
 
 import hotel_kiosk.dto.customer.MemberDTO;
-import hotel_kiosk.dto.customer.ReservationDTO;
+import hotel_kiosk.dto.customer.ReservationsDTO;
 import hotel_kiosk.service.admin.ReservationReadService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -25,7 +25,7 @@ public class ReservationController {
     @GetMapping
     public String reservation(Model model) {
         log.info("reservation...");
-        List<ReservationDTO> reservationDTOList = reservationReadService.read();
+        List<ReservationsDTO> reservationDTOList = reservationReadService.read();
         log.info(reservationDTOList);
         model.addAttribute("reservations", reservationDTOList);
         return "admin/operation/reservation/reservation";
@@ -33,14 +33,14 @@ public class ReservationController {
 
     @GetMapping("/{reservationId}")
     @ResponseBody
-    public ReservationDTO readOne(@PathVariable(required = false) Integer reservationId) {
+    public ReservationsDTO readOne(@PathVariable(required = false) String reservationId) {
         log.info("readOne...");
         return reservationReadService.readByNum(reservationId);
     }
 
     @GetMapping("/search")
     @ResponseBody
-    public ResponseEntity<List<ReservationDTO>> searchCustomer(
+    public ResponseEntity<List<ReservationsDTO>> searchCustomer(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String date,
             @RequestParam(required = false) String status) {
@@ -49,10 +49,10 @@ public class ReservationController {
         log.info("검색 date: " + date);
         log.info("검색 status: " + status);
 
-        List<ReservationDTO> result = reservationReadService.read();
+        List<ReservationsDTO> result = reservationReadService.read();
 
         if (keyword != null && !keyword.isBlank()) {
-            List<ReservationDTO> byName = reservationReadService.readAllByName(keyword);
+            List<ReservationsDTO> byName = reservationReadService.readAllByName(keyword);
             if (byName != null && !byName.isEmpty()) {
                 result = result.stream()
                         .filter(byName::contains)
@@ -63,8 +63,7 @@ public class ReservationController {
         // 3. 예약번호 검색 (숫자일 때)
         if (keyword != null && !keyword.isBlank()) {
             try {
-                int id = Integer.parseInt(keyword);
-                List<ReservationDTO> byId = reservationReadService.readALLByNum(id);
+                List<ReservationsDTO> byId = reservationReadService.readALLByNum(keyword);
                 if(byId != null & !Objects.requireNonNull(byId).isEmpty()) {
                     result = result.stream()
                             .filter(byId::contains)
@@ -75,7 +74,7 @@ public class ReservationController {
 
         // 4. 날짜 검색
         if (date != null && !date.isBlank()) {
-            List<ReservationDTO> byDate = reservationReadService.readByCheckIn(date);
+            List<ReservationsDTO> byDate = reservationReadService.readByCheckIn(date);
 
             result = result.stream()
                     .filter(byDate::contains)
@@ -84,7 +83,7 @@ public class ReservationController {
 
         // 5. 상태 검색
         if (status != null && !status.isBlank()) {
-            List<ReservationDTO> byStatus = reservationReadService.readByStatus(status);
+            List<ReservationsDTO> byStatus = reservationReadService.readByStatus(status);
 
             result = result.stream()
                     .filter(byStatus::contains)
@@ -100,7 +99,7 @@ public class ReservationController {
 
     @PutMapping(value = "/{reservationId}/status")
     @ResponseBody
-    public Map<Integer, String> modifyStatus(@PathVariable Integer reservationId,
+    public Map<String, String> modifyStatus(@PathVariable String reservationId,
                                              @RequestBody Map<String, String> map) throws BindException {
         log.info("Put Status....");
         log.info(reservationId);;
@@ -114,8 +113,8 @@ public class ReservationController {
 
     @PutMapping(value = "/{reservationId}")
     @ResponseBody
-    public ReservationDTO modify(@PathVariable Integer reservationId,
-                                 @RequestBody ReservationDTO reservationDTO) {
+    public ReservationsDTO modify(@PathVariable String reservationId,
+                                 @RequestBody ReservationsDTO reservationDTO) {
         log.info("Put modify....");
         log.info(reservationId);
         log.info(reservationDTO);
@@ -135,7 +134,7 @@ public class ReservationController {
 
     @GetMapping("/list")
     @ResponseBody
-    public List<ReservationDTO> getReservationList() {
+    public List<ReservationsDTO> getReservationList() {
         return reservationReadService.read();
     }
 }

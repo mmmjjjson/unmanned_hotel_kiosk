@@ -1,23 +1,23 @@
 package hotel_kiosk.service.admin;
 
 import hotel_kiosk.domain.customer.Reservations;
-import hotel_kiosk.dto.customer.ReservationDTO;
+import hotel_kiosk.dto.customer.ReservationsDTO;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
 public interface ReservationReadService {
-    List<ReservationDTO> read();
+    List<ReservationsDTO> read();
 
-    List<ReservationDTO> readByCheckIn(String checkIn); // 체크인 날짜 검색
-    List<ReservationDTO> readByStatus(String status);   // 상태 검색
-    ReservationDTO readByNum(int reservationId);
-    List<ReservationDTO> readALLByNum(int reservationId);
-    ReservationDTO readByName(String name);
-    List<ReservationDTO> readAllByName(String name);
+    List<ReservationsDTO> readByCheckIn(String checkIn); // 체크인 날짜 검색
+    List<ReservationsDTO> readByStatus(String status);   // 상태 검색
+    ReservationsDTO readByNum(String reservationId);
+    List<ReservationsDTO> readALLByNum(String reservationId);
+    ReservationsDTO readByName(String name);
+    List<ReservationsDTO> readAllByName(String name);
 
-    void modify(ReservationDTO reservationDTO);
-    void modifyStatus(int reservationId, String status);
+    void modify(ReservationsDTO reservationsDTO);
+    void modifyStatus(String reservationId, String status);
 
     List<Integer> getAllRoomNumbers();
 }

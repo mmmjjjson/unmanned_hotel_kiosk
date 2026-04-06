@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
     <title>Hotel Kiosk - 호텔 안내</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" th:href="@{/css/customer/kiosk.css}"> <!-- 공통 css -->
@@ -371,6 +373,9 @@
 <script th:src="@{/js/customer/modal.js}"></script>
 
 <script>
+    const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+    const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+
     function goBack() {
         window.location.href = '/extended/set_checkoutDate'
     }
@@ -502,7 +507,7 @@
     if (!rooms) {
         fetch('/extended/rooms', {
             method: 'POST',
-            headers: {'Content-Type': 'application/json'},
+            headers: {'Content-Type': 'application/json',  [csrfHeader]: csrfToken},
             body: JSON.stringify({
                 checkinDate: checkinDate,
                 checkoutDate: checkoutDate,

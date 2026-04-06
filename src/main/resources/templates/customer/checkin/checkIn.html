@@ -195,7 +195,7 @@
                        placeholder="6자리 코드" maxlength="6" inputmode="numeric"
                        oninput="this.value=this.value.replace(/[^0-9]/g,'')"/>
             </div>
-            <form method="post" id="reservationBtn" action="/customer/checkin/reservation_detail">
+            <form method="post" id="reservationBtn" th:action="@{/customer/checkin/reservation_detail}">
                 <input type="hidden" id="hiddenReservationId" name="reservationId">
                 <button type="button" class="btn-search" onclick="searchReservation()">예약 조회</button>
             </form>

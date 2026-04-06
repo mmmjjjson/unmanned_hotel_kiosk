@@ -53,7 +53,7 @@ const reservation = (() => {
         const keyword = document.querySelector('#res-keyword')?.value.trim();
         const date = document.querySelector('#res-date')?.value;
         const status = document.querySelector('#res-status')?.value;
-        _ajax('GET', '/api/admin/reservations', {keyword, date, status}, (err, data) => {
+        _ajax('GET', '/admin/reservations', {keyword, date, status}, (err, data) => {
             if (err) return;
             renderTable(data?.list ?? []);
         });
@@ -61,9 +61,17 @@ const reservation = (() => {
 
     /** 예약 상세 로드 → 모달 */
     function loadDetail(id) {
-        _ajax('GET', `/api/admin/reservations/${id}`, {}, (err, data) => {
+        _ajax('GET', `/admin/reservations/${id}`, {}, (err, data) => {
             if (err) return;
             // _fillDetailModal(data);
+
+            // 데이터 세팅
+            document.querySelector('#detail-id').textContent = data.reservationId;
+            document.querySelector('#detail-guest').textContent = data.memberName;
+            document.querySelector('#detail-room').textContent = data.roomNo;
+            document.querySelector('#detail-checkin').textContent = data.checkIn;
+            document.querySelector('#detail-checkout').textContent = data.checkOut;
+
             openModal('modal-res-detail');
         });
     }
@@ -76,7 +84,7 @@ const reservation = (() => {
             roomId: document.querySelector('#res-edit-room')?.value,
             memo: document.querySelector('#res-edit-memo')?.value,
         };
-        _ajax('PUT', `/api/admin/reservations/${id}`, payload, (err) => {
+        _ajax('PUT', `/admin/reservations/${id}`, payload, (err) => {
             if (err) {
                 alert('저장 실패');
                 return;
@@ -88,7 +96,7 @@ const reservation = (() => {
 
     /** 상태 변경 */
     function changeStatus(id, status) {
-        _ajax('PATCH', `/api/admin/reservations/${id}/status`, {status}, (err) => {
+        _ajax('PATCH', `/admin/reservations/${id}/status`, {status}, (err) => {
             if (err) {
                 alert('상태 변경 실패');
                 return;

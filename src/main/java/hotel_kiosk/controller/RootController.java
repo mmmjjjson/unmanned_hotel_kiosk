@@ -9,6 +9,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class RootController {
     @GetMapping("")
     public String root() {
-        return "redirect:/admin/login";
+        return "redirect:/customer/main";
     }
 }
