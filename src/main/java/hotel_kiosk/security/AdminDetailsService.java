@@ -22,7 +22,6 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class AdminDetailsService implements UserDetailsService {
-    @Autowired
     private final AuthMapper authMapper;
 
     @Override
