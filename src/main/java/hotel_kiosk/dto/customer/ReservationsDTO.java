@@ -14,8 +14,8 @@ import java.time.LocalDateTime;
 @Builder
 public class ReservationsDTO {
     private String reservationId;     // 예약 번호
-    private int roomNo;               // 객실 호수 (FK),
-    private Long memberNo;            // 고객 번호 (FK),
+    private int roomNo;               // 객실 호수 (FK)
+    private Long memberNo;            // 고객 번호 (FK)
     private String status;            // 예약 상태 ('Reserved', 'In', 'Out', 'Cancelled')
     private LocalDate checkinDate;    // 입실 예정 날짜
     private LocalDate checkoutDate;   // 퇴실 예정 날짜
@@ -26,5 +26,8 @@ public class ReservationsDTO {
     private int addOption;            // 옵션 추가 여부 (0 = false, 1 = true)
     private String payStatus;         // 결제 여부 ('Success', 'Waiting', 'Refund', 'Failed')
     private String smsStatus;         // 예약 완료 문자 발송 여부 ('Success', 'Sending', 'Failed')
-    private MembersDTO member;        // 예약자 정보
+
+    // 예약자 정보
+    private String memberName;        // 고객명
+    private String memberPhone;       // 고객 연락처
 }
