@@ -2,6 +2,7 @@ package hotel_kiosk.controller.admin;
 
 import hotel_kiosk.dto.admin.AdminDTO;
 import hotel_kiosk.service.admin.AdminAccountService;
+import hotel_kiosk.service.admin.AdminAuthService;
 import hotel_kiosk.service.admin.AdminService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +18,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class AdminAccountController {
     private final AdminService adminService;
+    private final AdminAuthService adminAuthService;
     private final AdminAccountService adminAccountService;
 
     /* 관리자 계정 목록 */
@@ -29,7 +31,7 @@ public class AdminAccountController {
 
     /* 관리자 계정 등록 */
     @PostMapping("")
-    public ResponseEntity<Void> registerAccount(
+    public ResponseEntity<?> registerAccount(
             @RequestBody AdminDTO adminDTO,
             HttpServletRequest request
     ) {
@@ -37,18 +39,41 @@ public class AdminAccountController {
 
         String ip = request.getRemoteAddr();
 
-        if (adminDTO.getAdminId() == null || adminDTO.getAdminId().isBlank()) {
-            throw new IllegalArgumentException("관리자 아이디는 필수입니다.");
+        try {
+            if (adminDTO.getAdminId() == null || adminDTO.getAdminId().isBlank()) {
+                throw new IllegalArgumentException("관리자 아이디는 필수입니다.");
+            }
+
+            adminService.add(adminDTO, ip);
+
+            return ResponseEntity.status(201).build(); // 새로운 리소스(데이터) 생성됨 (201)
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    /* 아이디 / 이메일 중복 체크 */
+    @GetMapping("/check")
+    public ResponseEntity<Map<String, Boolean>> checkDuplicate(
+            @RequestParam String type,
+            @RequestParam String value
+    ) {
+        log.info("중복 체크 - type={}, value={}", type, value);
+
+        boolean exists = false;
+
+        if ("id".equals(type)) {
+            exists = adminAuthService.existsById(value);
+        } else if ("email".equals(type)) {
+            exists = adminAuthService.existsByEmail(value);
         }
 
-        adminService.add(adminDTO, ip);
-
-        return ResponseEntity.status(201).build(); // 새로운 리소스(데이터) 생성됨 (201)
+        return ResponseEntity.ok(Map.of("exists", exists));
     }
 
     /* 관리자 계정 수정 */
     @PutMapping("/{adminId}")
-    public ResponseEntity<Void> updateAccount(@PathVariable String adminId, @RequestBody AdminDTO adminDTO) {
+    public ResponseEntity<?> updateAccount(@PathVariable String adminId, @RequestBody AdminDTO adminDTO) {
         log.info("계정 수정 - id={}", adminId);
 
         AdminDTO target = adminService.getOne(adminId);
@@ -65,7 +90,7 @@ public class AdminAccountController {
     /* 관리자 권한 변경 */
     // @PatchMapping -> 부분 수정
     @PatchMapping("/{adminId}/adminGrade")
-    public ResponseEntity<Void> updateRole(
+    public ResponseEntity<?> updateRole(
             @PathVariable String adminId,
             @RequestBody Map<String, String> body
     ) {
@@ -89,7 +114,7 @@ public class AdminAccountController {
 
     /* 관리자 상태 변경 */
     @PatchMapping("/{adminId}/statement")
-    public ResponseEntity<Void> updateStatement(
+    public ResponseEntity<?> updateStatement(
             @PathVariable String adminId,
             @RequestBody Map<String, String> body
     ) {

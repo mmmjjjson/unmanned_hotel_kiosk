@@ -8,6 +8,9 @@ public interface AuthMapper {
     /* 관리자 인증 */
     Admin findByAdminId(String adminId);
 
+    /* 관리자 아이디 존재 여부 */
+    int existsById(String adminId);
+
     /* 관리자 이메일 존재 여부 */
     int existsByEmail(String email);
 

@@ -3,6 +3,7 @@ package hotel_kiosk.service.admin;
 import hotel_kiosk.domain.admin.Admin;
 import hotel_kiosk.dto.admin.AdminDTO;
 import hotel_kiosk.mapper.admin.AdminMapper;
+import hotel_kiosk.security.AuthMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.modelmapper.ModelMapper;
@@ -18,6 +19,7 @@ import java.util.Random;
 @RequiredArgsConstructor
 public class AdminServiceImpl implements AdminService {
     private final AdminMapper adminMapper;
+    private final AuthMapper authMapper;
     private final EmailService emailService;
     private final ModelMapper modelMapper;
     private final PasswordEncoder passwordEncoder;
@@ -26,6 +28,20 @@ public class AdminServiceImpl implements AdminService {
     @Override
     public void add(AdminDTO adminDTO, String ip) {
         log.info("AdminDTO : {}", adminDTO);
+
+        // 아이디 중복 여부 확인
+        int existsId = authMapper.existsById(adminDTO.getAdminId());
+
+        if (existsId > 0) {
+            throw new RuntimeException("이미 존재하는 아이디입니다.");
+        }
+
+        // 이메일 중복 여부 확인
+        int existsEmail = authMapper.existsByEmail(adminDTO.getAdminEmail());
+
+        if (existsEmail > 0) {
+            throw new RuntimeException("이미 존재하는 이메일입니다.");
+        }
 
         // 1. 랜덤 비밀번호 생성
         String tempPw = generateTempPassword();

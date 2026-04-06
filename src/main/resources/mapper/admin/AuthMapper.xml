@@ -10,6 +10,13 @@
         WHERE admin_id = #{adminId}
     </select>
 
+    <!-- 관리자 아이디 존재 여부 -->
+    <select id="existsById" resultType="int">
+        SELECT COUNT(*)
+        FROM admin
+        WHERE admin_id = #{adminId}
+    </select>
+
     <!-- 관리자 이메일 존재 여부 -->
     <select id="existsByEmail" resultType="int">
         SELECT COUNT(*)

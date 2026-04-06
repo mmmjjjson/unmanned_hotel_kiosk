@@ -4,15 +4,19 @@
 const dashboard = (() => {
     function load() {
         _ajax('GET', '/api/admin/dashboard/kpi', {}, (err, data) => {
-            if (err || !data) return;
-            // document.querySelector('.kpi-total-rooms').textContent   = data.totalRooms;
-            // document.querySelector('.kpi-current-guests').textContent = data.currentGuests;
-            // document.querySelector('.kpi-today-checkin').textContent  = data.todayCheckIn;
-            // document.querySelector('.kpi-stock-alert').textContent    = data.stockAlert;
+            if (err || !data) {
+                // document.querySelector('.kpi-total-rooms').textContent   = data.totalRooms;
+                // document.querySelector('.kpi-current-guests').textContent = data.currentGuests;
+                // document.querySelector('.kpi-today-checkin').textContent  = data.todayCheckIn;
+                // document.querySelector('.kpi-stock-alert').textContent    = data.stockAlert;
+
+            }
         });
         _ajax('GET', '/api/admin/dashboard/stock/alerts', {}, (err, data) => {
-            if (err || !data) return;
-            // renderAlertList(data.list);
+            if (err || !data) {
+                // renderAlertList(data.list);
+
+            }
         });
     }
 
@@ -175,7 +179,7 @@ const room = (() => {
         };
         _ajax('POST', '/api/admin/rooms', payload, (err) => {
             if (err) {
-                alert('등록 실패');
+                alert('등록에 실패하였습니다.');
                 return;
             }
             closeModal('modal-room-reg');
@@ -190,7 +194,7 @@ const room = (() => {
                 return;
             }
             if (err) {
-                alert('삭제 실패');
+                alert('삭제를 실패하였습니다.');
                 return;
             }
             closeModal('modal-room-detail');
@@ -398,10 +402,9 @@ const policy = (() => {
 
         el.classList.add('active');
 
-        ['policy-season', 'policy-room', 'policy-option']
+        ['policy-season', 'policy-option']
             .forEach(id => {
-                document.getElementById(id).style.display =
-                    (id === targetId ? '' : 'none');
+                document.getElementById(id).style.display = (id === targetId ? '' : 'none');
             });
     }
 
@@ -411,16 +414,8 @@ const policy = (() => {
     function toggleButtons() {
         const addBtn = document.getElementById('btn-add');
         const saveBtn = document.getElementById('btn-save');
-
-        if (isEditMode) {
-            // 수정 모드
-            addBtn.style.display = 'none';   // 또는 disabled = true
-            saveBtn.style.display = '';
-        } else {
-            // 등록 모드
-            addBtn.style.display = '';
-            saveBtn.style.display = '';
-        }
+        addBtn.style.display = isEditMode ? 'none' : '';
+        saveBtn.style.display = '';
     }
 
     /* 시즌 데이터 추출 */
@@ -431,10 +426,7 @@ const policy = (() => {
         const start = document.querySelector('#season-start');
         const end = document.querySelector('#season-end');
         const extra = document.querySelector('#season-extra');
-
-        let rateValue = parseFloat(
-            extra.value.replace('%', '').replace('+', '')
-        );
+        const rateValue = parseFloat(extra.value.replace('%', '').replace('+', ''));
 
         /* 필수값 검증 */
         if (!name.value) {
@@ -442,31 +434,26 @@ const policy = (() => {
             name.focus();
             return null;
         }
-
         if (!repeatType.value) {
             alert('반복 주기를 선택하세요.');
             repeatType.focus();
             return null;
         }
-
         if (!start.value) {
             alert('시작일을 선택하세요.');
             start.focus();
             return null;
         }
-
         if (!end.value) {
             alert('종료일을 선택하세요.');
             end.focus();
             return null;
         }
-
         if (isNaN(rateValue)) {
             alert('요금을 숫자로 입력하세요.');
             extra.focus();
             return null;
         }
-
         if (start.value > end.value) {
             alert('종료일은 시작일보다 이후여야 합니다.');
             return null;
@@ -533,42 +520,27 @@ const policy = (() => {
 
         document.querySelectorAll('.wd-cell').forEach(cell => {
 
-            const input = cell.querySelector('.wd-inp');
             const day = cell.dataset.day;
-
-            let value = input.value.trim();
-            // % 제거 + 숫자 변환
-            value = parseFloat(value.replace('%', '').replace('+', '')) || 0;
-
-            if (!map[value]) {
-                map[value] = [];
-            }
-
+            const value = parseFloat(cell.querySelector('.wd-inp').value.trim().replace('%', '').replace('+', '')) || 0;
+            if (!map[value]) map[value] = [];
             map[value].push(day);
         });
 
-        const list = [];
-
-        Object.keys(map).forEach(rate => {
-
-            list.push({
-                policyName: '요일 정책',
-                repeatType: 'Weekly',
-                repeatValue: map[rate].join(','),
-                discountRate: parseFloat(rate),
-                startDate: '2000-01-01',
-                endDate: '2099-12-31'
-            });
-        });
+        const list = Object.keys(map).map(rate => ({
+            policyName: '요일 정책',
+            repeatType: 'Weekly',
+            repeatValue: map[rate].join(','),
+            discountRate: parseFloat(rate),
+            startDate: '2000-01-01',
+            endDate: '2099-12-31'
+        }));
 
         axios.put('/admin/policy/weekly', list)
             .then(() => {
                 alert('요일 정책 저장 완료되었습니다.');
                 location.reload();
-            }).catch(err => {
-            console.error(err);
-            alert('저장이 실패하였습니다.');
-        });
+            })
+            .catch(handleError);
     }
 
     /* 선택 */
@@ -589,6 +561,7 @@ const policy = (() => {
     function resetForm() {
 
         isEditMode = false;
+        toggleButtons();
 
         document.querySelector('#season-id').value = '';
         document.querySelector('#season-name').value = '';
@@ -598,16 +571,90 @@ const policy = (() => {
         document.querySelector('#season-extra').value = '';
     }
 
+    /* ═════ 옵션 영역 ═════ */
+    function loadOptions() {
+        axios.get('/api/admin/policy/options')
+            .then(res => renderOptionTable(res.data?.list ?? []))
+            .catch(handleError);
+    }
+
+    function registerOption() {
+        const payload = {
+            name: document.querySelector('#opt-name')?.value.trim(),
+            adult: document.querySelector('#opt-adult')?.value.trim(),
+            child: document.querySelector('#opt-child')?.value.trim() || null,
+        };
+        if (!payload.name || !payload.adult) {
+            alert('옵션명과 대인 요금은 필수입니다.');
+            return;
+        }
+
+        axios.post('/api/admin/policy/options', payload)
+            .then(() => {
+                closeModal('modal-option-reg');
+                loadOptions();
+            })
+            .catch(handleError);
+    }
+
+    function updateOption() {
+        const id = document.querySelector('#opt-edit-id')?.value;
+        const payload = {
+            name: document.querySelector('#opt-edit-name')?.value.trim(),
+            adult: document.querySelector('#opt-edit-adult')?.value.trim(),
+            child: document.querySelector('#opt-edit-child')?.value.trim() || null,
+        };
+
+        axios.put(`/api/admin/policy/options/${id}`, payload)
+            .then(() => {
+                closeModal('modal-option-edit');
+                loadOptions();
+            })
+            .catch(handleError);
+    }
+
+    function openOptionEdit(id, name, adult, child) {
+        document.querySelector('#opt-edit-id').value = id;
+        document.querySelector('#opt-edit-name').value = name;
+        document.querySelector('#opt-edit-adult').value = adult;
+        document.querySelector('#opt-edit-child').value = child;
+        openModal('modal-option-edit');
+    }
+
+    function renderOptionTable(list) {
+        const tbody = document.querySelector('#tbody-options');
+        if (!tbody) return;
+        tbody.innerHTML = list.map(op => `
+            <tr>
+                <td>${op.name}</td>
+                <td>₩${Number(op.adult).toLocaleString()}</td>
+                <td>${op.child != null ? '₩' + Number(op.child).toLocaleString() : '-'}</td>
+                <td>
+                    <button class="btn btn-ghost btn-xs"
+                        onclick="policy.openOptionEdit('${op.id}','${op.name}','${op.adult}','${op.child ?? ''}')">
+                        수정
+                    </button>
+                </td>
+            </tr>`).join('');
+    }
+
     return {
         switchTab,
         addSeason,
         updateSeason,
         updateWeekly,
         selectSeasonFromRow,
-        resetForm
+        resetForm,
+        loadOptions,
+        registerOption,
+        updateOption,
+        openOptionEdit
     };
-
 })();
+
+document.addEventListener('DOMContentLoaded', () => {
+    if (document.getElementById('page-policy')) policy.loadOptions();
+});
 
 
 /* ══════════════════════════════════════════════════════
@@ -628,9 +675,11 @@ const statistic = (() => {
         const unit = document.querySelector('#stats-unit')?.value;
 
         _ajax('GET', '/api/admin/statistic', {startDate, endDate, unit}, (err, data) => {
-            if (err) return;
-            // _renderSummary(data);
-            // _renderRevenueChart(data.revenueChart);
+            if (err) {
+                // _renderSummary(data);
+                // _renderRevenueChart(data.revenueChart);
+
+            }
         });
     }
 
@@ -648,6 +697,14 @@ const statistic = (() => {
    accounts.js
 ══════════════════════════════════════════════════════ */
 const accounts = (() => {
+
+    let isIdValid = false;
+    let isEmailValid = false;
+
+    function clearErrors() {
+        document.getElementById('msg-userId').textContent = '';
+        document.getElementById('msg-email').textContent = '';
+    }
 
     function load() {
         _ajax('GET', '/api/admin/account', {}, (err, data) => {
@@ -670,37 +727,123 @@ const accounts = (() => {
                 <td>${a.adminEmail}</td>
 
                 <td>
-                    <span class="badge ${a.adminGrade === 'SUPER_ADMIN' ? 'badge-gold' : 'badge-blue'}">
-                        ${a.adminGrade === 'SUPER_ADMIN' ? '최고관리자' : '일반관리자'}
+                    <span class="badge ${a.adminGrade === 'SUPER' ? 'badge-gold' : 'badge-blue'}">
+                        ${a.adminGrade === 'SUPER' ? '최고관리자' : '일반관리자'}
                     </span>
                 </td>
 
                 <td>
-                    <span class="badge ${a.statement === 'ACTIVE' ? 'badge-green' : 'badge-gray'}">
+                    <span class="badge ${
+            a.statement === 'Working' ? 'badge-green' :
+                a.statement === 'Locked' ? 'badge-red' : 'badge-gray'}">
                         ${a.statement}
                     </span>
                 </td>
-
+                
                 <td>
-                    <button onclick="accounts.updatePermission('${a.adminId}','SUPER_ADMIN')">최고</button>
-                    <button onclick="accounts.updatePermission('${a.adminId}','GENERAL_ADMIN')">일반</button>
+                    <select class="sel" onchange="accounts.updateStatement('${a.adminId}', this.value)">
+                        <option value="Working" ${a.statement === 'Working' ? 'selected' : ''}>Working</option>
+                        <option value="Absence" ${a.statement === 'Absence' ? 'selected' : ''}>Absence</option>
+                        <option value="Leave" ${a.statement === 'Leave' ? 'selected' : ''}>Leave</option>
+                        <option value="Locked" ${a.statement === 'Locked' ? 'selected' : ''}>Locked</option>
+                    </select>
                 </td>
 
                 <td>
-                    <button onclick="accounts.updateStatement('${a.adminId}','ACTIVE')">활성</button>
-                    <button onclick="accounts.updateStatement('${a.adminId}','INACTIVE')">비활성</button>
+                    <span>${formatDate(a.lastLogin)}</span>
                 </td>
 
                 <td>
-                    <button onclick="accounts.openEditModal('${a.adminId}','${a.adminEmail}','${a.adminPhone}')">
-                        수정
-                    </button>
+                    <button onclick="accounts.updatePermission('${a.adminId}','SUPER')">최고</button>
+                    <button onclick="accounts.updatePermission('${a.adminId}','GENERAL')">일반</button>
                 </td>
             </tr>
         `).join('');
     }
 
+    function formatDate(dateStr) {
+        if (!dateStr) return '-';
+
+        const d = new Date(dateStr);
+
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+
+        const hh = String(d.getHours()).padStart(2, '0');
+        const min = String(d.getMinutes()).padStart(2, '0');
+
+        return `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+    }
+
+    /* keyup 이벤트 */
+    function bindEvents() {
+        document.addEventListener('keyup', function (e) {
+
+            /* 아이디 */
+            if (e.target.id === 'reg-userId') {
+                const value = e.target.value.trim();
+                const msg = document.getElementById('msg-userId');
+
+                if (!msg) return;
+
+                if (!value) {
+                    msg.textContent = '';
+                    isIdValid = false;
+                    return;
+                }
+
+                axios.get(`/api/admin/account/check?type=id&value=${value}`)
+                    .then(res => {
+                        if (res.data.exists) {
+                            msg.style.color = 'red';
+                            msg.textContent = '이미 존재하는 아이디입니다.';
+                            isIdValid = false;
+                        } else {
+                            msg.style.color = 'blue';
+                            msg.textContent = '사용 가능한 아이디입니다.';
+                            isIdValid = true;
+                        }
+                    });
+            }
+
+            /* 이메일 */
+            if (e.target.id === 'reg-email') {
+                const value = e.target.value.trim();
+                const msg = document.getElementById('msg-email');
+
+                if (!msg) return;
+
+                if (!value) {
+                    msg.textContent = '';
+                    isEmailValid = false;
+                    return;
+                }
+
+                axios.get(`/api/admin/account/check?type=email&value=${value}`)
+                    .then(res => {
+                        if (res.data.exists) {
+                            msg.style.color = 'red';
+                            msg.textContent = '이미 존재하는 이메일입니다.';
+                            isEmailValid = false;
+                        } else {
+                            msg.style.color = 'blue';
+                            msg.textContent = '사용 가능한 이메일입니다.';
+                            isEmailValid = true;
+                        }
+                    });
+            }
+        });
+    }
+
     function register() {
+        clearErrors()
+
+        if (!isIdValid || !isEmailValid) {
+            alert('중복 값을 확인해주세요.');
+            return;
+        }
+
         const payload = {
             adminName: document.querySelector('#reg-username')?.value,
             adminId: document.querySelector('#reg-userId')?.value,
@@ -711,7 +854,7 @@ const accounts = (() => {
 
         _ajax('POST', '/api/admin/account', payload, (err) => {
             if (err) {
-                alert('등록 실패');
+                alert('등록에 실패하였습니다.');
                 return;
             }
             closeModal('modal-acct-reg');
@@ -728,7 +871,7 @@ const accounts = (() => {
 
         _ajax('PUT', `/api/admin/account/${id}`, payload, (err) => {
             if (err) {
-                alert('수정 실패');
+                alert('수정을 실패하였습니다.');
                 return;
             }
             closeModal('modal-acct-edit');
@@ -756,25 +899,15 @@ const accounts = (() => {
         });
     }
 
-    function openEditModal(id, email, phone) {
-        document.getElementById('edit-acct-id').value = id;
-        document.getElementById('edit-email').value = email;
-        document.getElementById('edit-phone').value = phone;
-        openModal('modal-acct-edit');
-    }
-
     return {
         load,
         register,
         update,
         updatePermission,
         updateStatement,
-        openEditModal
+        bindEvents
     };
 })();
-
-function renderAccountTable(list) { /* TODO: tbody-accounts 렌더 */
-}
 
 /* ═══════════════════════════════════════════════
    mypage.js
@@ -815,7 +948,7 @@ const mypage = (() => {
             return;
         }
 
-        _ajax('POST', '/api/admin/email/verify', { email }, (err, res) => {
+        _ajax('POST', '/api/admin/email/verify', {email}, (err, res) => {
             if (err || !res.success) {
                 alert(res?.message || '인증번호 발송 실패');
                 return;
@@ -839,7 +972,7 @@ const mypage = (() => {
             return;
         }
 
-        _ajax('POST', '/api/admin/email/verify/confirm', { email, code }, (err, res) => {
+        _ajax('POST', '/api/admin/email/verify/confirm', {email, code}, (err, res) => {
             if (err || !res.success) {
                 alert(res?.message || '인증 실패');
                 return;
