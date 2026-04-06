@@ -51,7 +51,8 @@ public class SecurityConfiguration {
                                 "/admin/login",
                                 "/css/**",
                                 "/js/**",
-                                "/api/admin/email/**"
+                                "/api/admin/email/**",
+                                "/customer/**"
                         ).permitAll()
 
                         // 통계·리포트, 계정 관리 → 최고 관리자만
