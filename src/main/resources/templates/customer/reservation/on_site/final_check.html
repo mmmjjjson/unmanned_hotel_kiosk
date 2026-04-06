@@ -338,22 +338,28 @@
     /* 최종 정보 불러오기 */
     const selectedRooms = JSON.parse(sessionStorage.getItem('selectedRooms') || '[]')
     const guestInfo = JSON.parse(sessionStorage.getItem('guestInfo') || '{}')
+    const reservation = JSON.parse(sessionStorage.getItem('reservation') || '{}')
     const checkinDate = sessionStorage.getItem('checkinDate')
     const checkoutDate = sessionStorage.getItem('checkoutDate')
+    const prevPaidAmount = [[${prevPaidAmount}]]
 
     console.log(selectedRooms)
     console.log(guestInfo)
+    console.log(reservation)
     console.log(checkinDate, ' ~ ', checkoutDate)
+    console.log(prevPaidAmount)
 
     /* 최종 금액 구하기 */
     let total = 0
     let expectedPoint = 0
     let basePrice = 0
     let optionTotal = 0
+    const period = (new Date(checkoutDate) - new Date(checkinDate)) / (1000 * 60 * 60 * 24)
 
     for (let i = 0; i < selectedRooms.length; i++) {
         const r = selectedRooms[i]
         basePrice += r.room.basePrice
+        basePrice *= period
         expectedPoint = basePrice * 0.01 // todo!! 포인트 적립률 확정
 
         for (const id in r.optionsQty) {
@@ -364,9 +370,14 @@
     }
 
     /* 예약자, 예약 객실, 금액 정보 매칭 */
-    const phone = guestInfo.guestPhone.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3');
+    let phone = ''
+    if (guestInfo.guestPhone) {
+        phone = guestInfo.guestPhone.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3');
+    } else if (guestInfo.memberPhone) {
+        phone = guestInfo.memberPhone.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3');
+    }
 
-    document.getElementById('infoName').textContent = guestInfo.guestName
+    document.getElementById('infoName').textContent = guestInfo.guestName || guestInfo.memberName
     document.getElementById('infoPhone').textContent = phone
     document.getElementById('infoStay').textContent = checkinDate + ' ~ ' + checkoutDate
     document.getElementById('infoTotal').textContent = total.toLocaleString() + '원'

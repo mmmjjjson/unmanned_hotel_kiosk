@@ -277,6 +277,9 @@
 <script th:src="@{/js/customer/header.js}"></script>
 <script th:src="@{/js/customer/modal.js}"></script>
 <script>
+    /* 이전 선택 정보 초기화 (세션에 저장된 정보 모두 초기화) */
+    sessionStorage.removeItem('guestInfo')
+
     // todo!!!!!!! 터치 키보드
 
     /* 생년월일 달력 */

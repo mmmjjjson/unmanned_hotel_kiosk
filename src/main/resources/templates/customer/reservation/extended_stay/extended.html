@@ -225,6 +225,10 @@
 <script th:src="@{/js/customer/2actionBtns.js}"></script>
 <script th:src="@{/js/customer/modal.js}"></script>
 <script>
+    /* 이전 선택 정보 초기화 (세션에 저장된 정보 모두 초기화) */
+    sessionStorage.removeItem('reservation')
+    sessionStorage.removeItem('reservationDetail')
+
     // todo!!!!!!!! 화면에 '숙박 연장은 체크아웃 날짜 이전으로만 가능합니다.' 메시지 추가
     /* 예약번호 앞 6자리 입력 후 뒤 칸 자동 포커스 */
     document.getElementById('reservationFront').addEventListener('input', function() {

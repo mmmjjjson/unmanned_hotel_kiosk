@@ -35,4 +35,6 @@ public class ExtendedReservationService {
     public Members getMemberInfo(Long memberNo) {
         return extendedReservationMapper.selectMemberInfo(memberNo);
     }
+
+    public int getPaymentAmount(String reservationId) { return extendedReservationMapper.selectPaymentAmount(reservationId); }
 }

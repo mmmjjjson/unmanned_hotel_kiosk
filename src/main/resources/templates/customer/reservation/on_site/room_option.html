@@ -482,11 +482,24 @@
     document.querySelector('.room-name').textContent = selectedRoom.roomName
     document.querySelector('.room-rating').textContent = selectedRoom.rating
 
+    const preReservation = JSON.parse(sessionStorage.getItem('reservation'))
+    console.log('기존 예약 정보: ', preReservation)
+    let period = 1
+    if (preReservation) {
+        const newCheckoutDate = sessionStorage.getItem('checkoutDate')
+        const diffTime = new Date(newCheckoutDate) - new Date(preReservation.checkoutDate);
+        period = Math.round(diffTime / (1000 * 60 * 60 * 24));
+        console.log('추가 숙박 기간: ' + period)
+    }
+
     const description = roomDescription[selectedRoom.roomNo] || ''
     document.querySelector('.room-summary').textContent = description
     document.querySelector('.room-size').textContent = selectedRoom.area + '㎡ / ' + selectedRoom.bedType + ' / 최대 ' + selectedRoom.maxPeople + '명'
     document.getElementById('room-price-row').textContent = '₩ ' + selectedRoom.basePrice.toLocaleString()
-    document.getElementById('totalAmt').textContent = selectedRoom.basePrice.toLocaleString() + '원'
+    const prePrice = selectedRoom.basePrice * period
+    document.getElementById('totalAmt').textContent = prePrice.toLocaleString() + '원'
+
+    const guestInfo = sessionStorage.getItem('guestInfo')
 
     /* 객실 옵션 목록 렌더링 */
     function renderOptions() {
@@ -522,7 +535,7 @@
             // 기존 옵션 수량 복원 (checking에서 되돌아왔을 때)
             let selectedRooms = JSON.parse(sessionStorage.getItem('selectedRooms') || '[]')
             for (let i = 0; i < selectedRooms.length; i++) {
-                if (selectedRooms[i].room.roomNo === selectedRoom.roomNo) {
+                if (selectedRooms[i] && selectedRooms[i].room && selectedRooms[i].room.roomNo === selectedRoom.roomNo) {
                     optionsQty = selectedRooms[i].optionsQty
                     for (let id in optionsQty) {
                         const qty = document.getElementById(`qty-${id}`)
@@ -558,7 +571,7 @@
         for (const id in optionsQty) {
             optionTotal += optionsQty[id].qty * optionsQty[id].optionPrice
         }
-        const roomPrice = selectedRoom.basePrice
+        const roomPrice = selectedRoom.basePrice * period
         let total = roomPrice + optionTotal
 
         document.getElementById('optionAmt').textContent = '+' + optionTotal.toLocaleString() + '원';
@@ -585,6 +598,10 @@
             })
         }
         sessionStorage.setItem('selectedRooms', JSON.stringify(selectedRooms))
+        if (guestInfo) {
+            window.location.replace('/extended/rooms')
+            return
+        }
         window.location.replace('/onsite/selection') // href 대신 replace() 사용해 히스토리에 안 쌓이도록 (selection에서 이전으로 누르면 search로 가도록)
     }
 
@@ -627,9 +644,6 @@
         window.location.replace('/onsite/checking')
     }
 
-    /************* ai 생성 코드임! 객실 클릭했을 때 상세 페이지로 가야하는데 선택됨으로 뜸 수정 */
-
-    //
     // function addRoom()        { alert('객실 추가 후 목록으로 이동'); }
     // function directReserve()  { alert('바로 예약 진행'); }
     //

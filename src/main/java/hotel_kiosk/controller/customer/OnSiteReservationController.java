@@ -6,7 +6,10 @@ import hotel_kiosk.domain.customer.Members;
 import hotel_kiosk.domain.customer.Payments;
 import hotel_kiosk.domain.customer.Reservations;
 import hotel_kiosk.dto.customer.RoomSearchRequestDTO;
+import hotel_kiosk.mapper.customer.ExtendedReservationMapper;
+import hotel_kiosk.service.customer.ExtendedReservationService;
 import hotel_kiosk.service.customer.OnSiteReservationService;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Controller;
@@ -22,6 +25,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class OnSiteReservationController {
     private final OnSiteReservationService onSiteReservationService;
+    private final ExtendedReservationService extendedReservationService;
+    private final ExtendedReservationMapper extendedReservationMapper;
 
     @GetMapping("/search")
     public String searchByCondition() {
@@ -78,7 +83,24 @@ public class OnSiteReservationController {
     }
 
     @GetMapping("/final_check")
-    public String finalCheck() {
+    public String finalCheck(HttpSession httpSession, Model model) {
+        log.info("예약 정보 최종 확인 페이지 ...");
+
+        // 1. 기존 예약 정보 가져오기 (/extended에서 넘어오는 정보)
+        Reservations reservation = (Reservations) httpSession.getAttribute("reservation");
+        int prevPaidAmount = 0;
+
+        // 2. 기존 예약 정보가 존재한다면 이전 결제 금액 불러오기
+        if (reservation != null && reservation.getReservationId() != null) {
+            int amount = extendedReservationService.getPaymentAmount(reservation.getReservationId());
+            if (amount != 0) {
+                prevPaidAmount = amount;
+            }
+        }
+
+        // 3. 이전 결제 금액 저장
+        model.addAttribute("prevPaidAmount", prevPaidAmount);
+
         return "customer/reservation/on_site/final_check";
     }
 

@@ -19,11 +19,15 @@
     <style>
         .kiosk {
             display: grid;
-            grid-template-rows: auto auto 1fr auto;
+            grid-template-rows: auto auto auto auto 1fr auto; /* header / page-title-bar / date-bar / filter-row / rooms-area / footer-cta */
         }
 
         /* ── 날짜 바 ── */
         .date-bar {
+            height: 8cqw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             margin: 2.5cqw 4cqw 0;
             background: var(--surface);
             border: 1px solid var(--border);
@@ -326,14 +330,14 @@
     <!-- 필터 행 -->
     <div class="filter-row">
         <div class="filter-tabs">
-            <button class="filter-btn active" onclick="filterRooms(this,'전체')">전체</button>
-            <button class="filter-btn" onclick="filterRooms(this,'시티')">시티</button>
-            <button class="filter-btn" onclick="filterRooms(this,'마운틴')">마운틴</button>
-            <button class="filter-btn" onclick="filterRooms(this,'레이크')">레이크</button>
-            <button class="filter-btn" onclick="filterRooms(this,'오션')">오션</button>
+            <button class="filter-btn active" onclick="filterRoomsByView(this,'전체')">전체</button>
+            <button class="filter-btn" onclick="filterRoomsByView(this,'City')">시티</button>
+            <button class="filter-btn" onclick="filterRoomsByView(this,'Mountain')">마운틴</button>
+            <button class="filter-btn" onclick="filterRoomsByView(this,'Lake')">레이크</button>
+            <button class="filter-btn" onclick="filterRoomsByView(this,'Ocean')">오션</button>
         </div>
         <select class="sort-select" onchange="sortRooms(this.value)">
-            <option value="default">정렬 순</option>
+            <option value="default">기본 정렬</option>
             <option value="price_asc">낮은 가격</option>
             <option value="price_desc">높은 가격</option>
         </select>
@@ -367,15 +371,20 @@
 <script th:src="@{/js/customer/modal.js}"></script>
 
 <script>
-    // todo!!!!!!! 객실 조회했을 때 아무것도 없으면 조회 객실이 없습니다 문구 뜨도록
+    function goBack() {
+        window.location.href = '/extended/set_checkoutDate'
+    }
+
     /* Session에서 값 꺼내기 */
     let rooms = JSON.parse(sessionStorage.getItem('rooms'))
     const checkinDate = sessionStorage.getItem('checkinDate')
     const checkoutDate = sessionStorage.getItem('checkoutDate')
     const regPeople = sessionStorage.getItem('regPeople')
+    const guestInfo = sessionStorage.getItem('guestInfo')
     console.log(rooms)
     console.log(regPeople)
     console.log(checkinDate, '~', checkoutDate)
+    console.log(guestInfo)
 
     /* 선택 객실 관리 */
     let selectedRooms = JSON.parse(sessionStorage.getItem('selectedRooms') || '[]')
@@ -400,8 +409,6 @@
     //     }
     // }
 
-    /* todo!!!!!!!!!!!!! 뷰 필터링 , 정렬*/
-
     /* 조회 조건 검사 */
     function checkRendering() {
         selectedRoomNos = [];
@@ -416,19 +423,40 @@
             document.getElementById('roomsGrid').innerHTML =
                 `<div style="grid-column: 1/-1; text-align: center; padding: 10cqw; font-size: 3cqw; color: var(--text-sub);">
                     해당 기간에 예약 가능한 객실이 없습니다.
-                </div>`;
+                </div>`
         }
         document.getElementById('selectedCount').textContent = selectedRooms.length;
-        updateFooterColor();
+        updateFooterColor()
+    }
+
+    /* 객실 필터링 - 뷰, 가격 */
+    let currentFilter = '전체'
+    let currentSort = 'default'
+    function getFilteredAndSortedRooms() {
+        // 뷰 필터링
+        let filtered = rooms.filter(r => {
+            if (currentFilter === '전체') return true;
+            return r.roomView === currentFilter;
+        });
+
+        // 가격 정렬
+        if (currentSort === 'price_asc') {
+            filtered.sort((a, b) => a.basePrice - b.basePrice);
+        } else if (currentSort === 'price_desc') {
+            filtered.sort((a, b) => b.basePrice - a.basePrice);
+        }
+
+        return filtered;
     }
 
     /* 객실 목록 출력 */
     function renderRooms() {
         const grid = document.getElementById('roomsGrid')
+        const displayRooms = getFilteredAndSortedRooms()
         let html = ''
 
-        for (let i = 0; i < rooms.length; i++) {
-            const r = rooms[i]
+        for (let i = 0; i < displayRooms.length; i++) {
+            const r = displayRooms[i]
             const isSelected = selectedRoomNos.indexOf(r.roomNo) !== -1
             const btnStyle = isSelected ? 'background: var(--green);' : '';
             const btnText = isSelected ? '✓ 선택 취소' : '예약하기';
@@ -451,6 +479,23 @@
         `
         }
         grid.innerHTML = html
+    }
+
+    /* 뷰 필터 클릭 시 필터링 실행되도록 */
+    function filterRoomsByView(el, view) {
+        // 버튼 활성화 css 변경
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'))
+        el.classList.add('active')
+
+        // 필터 값 업데이트
+        currentFilter = view;
+        renderRooms();
+    }
+
+    /* 가격 정렬 변경 시 실행 */
+    function sortRooms(val) {
+        currentSort = val;
+        renderRooms();
     }
 
     /* 데이터 존재 여부 검사 후 없으면 목록 조회하기 */
@@ -540,38 +585,6 @@
 
         window.location.href = '/onsite/checking'
     }
-
-    /************* ai 생성 코드임! 객실 클릭했을 때 상세 페이지로 가야하는데 선택됨으로 뜸 수정 */
-    //
-    // let selected = new Set();
-    // let currentFilter = '전체';
-    // let currentSort   = 'default';
-    //
-    // function getFiltered() {
-    //   let list = currentFilter === '전체'
-    //           ? [...allRooms]
-    //           : allRooms.filter(r => r.view === currentFilter);
-    //
-    //   if (currentSort === 'price_asc')  list.sort((a,b) => a.price - b.price);
-    //   if (currentSort === 'price_desc') list.sort((a,b) => b.price - a.price);
-    //   return list;
-    // }
-    //
-
-
-    //
-    // function filterRooms(el, view) {
-    //   document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-    //   el.classList.add('active');
-    //   currentFilter = view;
-    //   renderRooms();
-    // }
-    //
-    // function sortRooms(val) {
-    //   currentSort = val;
-    //   renderRooms();
-    // }
-    /************* ai 생성 코드임! 객실 클릭했을 때 상세 페이지로 가야하는데 선택됨으로 뜸 수정 */
 </script>
 
 </body>

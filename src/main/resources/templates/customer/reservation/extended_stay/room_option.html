@@ -478,12 +478,19 @@
         '1304': '" 최고급 사양의 킹 베드 2개와\n끝없는 바다가 펼쳐진 프리미엄 공간 "',
         '1401': '" 최고의 전망과 최대 규모를 자랑하는\n단독 층의 럭셔리 오션 스위트 "'
     })
-    const selectedRoom = JSON.parse(sessionStorage.getItem('selectedRoom'))
+    const selectedRoomArr = JSON.parse(sessionStorage.getItem('selectedRooms'))
+    const selectedRoom = selectedRoomArr[0].room
     const preReservation = JSON.parse(sessionStorage.getItem('reservation'))
     const guestInfo = JSON.parse(sessionStorage.getItem('guestInfo'))
+    const newCheckoutDate = sessionStorage.getItem('newCheckoutDate')
     console.log('선택 객실 정보: ', selectedRoom)
     console.log('기존 예약 정보: ', preReservation)
     console.log('예약자 정보: ', guestInfo)
+    console.log(newCheckoutDate)
+
+    const diffTime = new Date(newCheckoutDate) - new Date(preReservation.checkoutDate);
+    const period = Math.round(diffTime / (1000 * 60 * 60 * 24));
+    console.log(period)
 
     document.querySelector('.room-name').textContent = selectedRoom.roomName
     document.querySelector('.room-rating').textContent = selectedRoom.rating
@@ -492,7 +499,9 @@
     document.querySelector('.room-summary').textContent = description
     document.querySelector('.room-size').textContent = selectedRoom.area + '㎡ / ' + selectedRoom.bedType + ' / 최대 ' + selectedRoom.maxPeople + '명'
     document.getElementById('room-price-row').textContent = '₩ ' + selectedRoom.basePrice.toLocaleString()
-    document.getElementById('totalAmt').textContent = selectedRoom.basePrice.toLocaleString() + '원'
+
+    const totalAmt = selectedRoom.basePrice * period
+    document.getElementById('totalAmt').textContent = totalAmt.toLocaleString() + '원'
 
     /* 객실 옵션 목록 렌더링 */
     function renderOptions() {
@@ -528,7 +537,7 @@
             // 기존 옵션 수량 복원 (checking에서 되돌아왔을 때)
             let selectedRooms = JSON.parse(sessionStorage.getItem('selectedRooms') || '[]')
             for (let i = 0; i < selectedRooms.length; i++) {
-                if (selectedRooms[i].room.roomNo === selectedRoom.roomNo) {
+                if (selectedRooms[i].room.roomNo === selectedRoom.room.roomNo) {
                     optionsQty = selectedRooms[i].optionsQty
                     for (let id in optionsQty) {
                         const qty = document.getElementById(`qty-${id}`)
@@ -564,7 +573,7 @@
         for (const id in optionsQty) {
             optionTotal += optionsQty[id].qty * optionsQty[id].optionPrice
         }
-        const roomPrice = selectedRoom.basePrice
+        const roomPrice = selectedRoom.basePrice * period
         let total = roomPrice + optionTotal
 
         document.getElementById('optionAmt').textContent = '+' + optionTotal.toLocaleString() + '원';

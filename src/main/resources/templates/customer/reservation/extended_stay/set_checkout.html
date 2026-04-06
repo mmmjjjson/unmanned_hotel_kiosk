@@ -248,6 +248,12 @@
     })
     fp.setDate([checkinDate, checkoutDate])
 
+    /* 페이지 재접속 시 초기화 */
+    document.getElementById('yesOrNoModal').classList.add('hidden')
+    document.getElementById('newCheckoutDate').value = ''
+    document.getElementById('changeStay').textContent = '변경 숙박 기간 : ' + checkinDate + ' ~ ' + checkoutDate
+    fp.clear()
+
     /* <객실 확인> 버튼 */
     function confirmRoom() {
         const newCheckoutDate = document.getElementById('newCheckoutDate').value
@@ -281,11 +287,14 @@
                   yesOrNoModal.querySelector('.modal-msg').textContent = '해당 기간에 예약이 불가능한 객실 정보입니다.\n다른 객실을 예약하시겠습니까?'
                   const yesBtn = yesOrNoModal.querySelector('.btn-modal-yes')
                   yesBtn.onclick = function () {
-                      sessionStorage.setItem('checkinDate', checkinDate)
+                      console.log(data)
+                      sessionStorage.setItem('checkinDate', checkoutDate)
                       sessionStorage.setItem('checkoutDate', newCheckoutDate)
                       sessionStorage.setItem('regPeople', JSON.stringify(reservation.regPeople))
+                      sessionStorage.setItem('guestInfo', JSON.stringify(data.memberInfo))
 
-                    window.location.href = '/extended/rooms'
+                      console.log('멤버 정보: ', data.memberInfo)
+                      window.location.href = '/extended/rooms'
                   }
                   yesOrNoModal.classList.remove('hidden')
                 } else {
@@ -296,7 +305,7 @@
                     const yesBtn = yesOrNoModal.querySelector('.btn-modal-yes')
                     yesBtn.onclick = function () {
                         // 체크아웃 날짜 업데이트해 세션 재저장
-                        reservation.checkoutDate = newCheckoutDate
+                        sessionStorage.setItem('newCheckoutDate', JSON.stringify(newCheckoutDate))
                         sessionStorage.setItem('reservation', JSON.stringify(reservation))
 
                         // 객실 상세 정보, 회원 정보 세션 저장
@@ -308,6 +317,7 @@
                             sessionStorage.setItem('selectedRooms', JSON.stringify(selectedRoom))
                             sessionStorage.setItem('guestInfo', JSON.stringify(data.memberInfo))
 
+                            console.log(data.memberInfo)
                             window.location.href = '/extended/option'
                         } else {
                             console.error("필요 데이터 누락")

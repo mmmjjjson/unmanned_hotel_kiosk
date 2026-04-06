@@ -236,7 +236,9 @@
   const checkinDate = sessionStorage.getItem('checkinDate')
   const checkoutDate = sessionStorage.getItem('checkoutDate')
   const period = (new Date(checkoutDate) - new Date(checkinDate)) / (1000 * 60 * 60 * 24)
+  const guestInfo = sessionStorage.getItem('guestInfo')
   console.log(period)
+  console.log(guestInfo)
 
   console.log(checkinDate)
   console.log(checkoutDate)
@@ -342,6 +344,10 @@
 
   /* 바로 예약 버튼 클릭 */
   function directReserve() {
+    if (guestInfo) {
+      window.location.href = '/onsite/final_check'
+      return
+    }
     window.location.href = '/onsite/checking_customer'
   }
 

@@ -38,4 +38,9 @@
         SELECT * FROM members WHERE member_no = #{memberNo};
     </select>
 
+    <!-- 추가 예약금 결제용 기존 결제 금액 불러오기 -->
+    <select id="selectPaymentAmount" resultType="int">
+        SELECT total_charge FROM payments WHERE reservation_id = #{reservationId} AND pay_status = 'Success';
+    </select>
+
 </mapper>

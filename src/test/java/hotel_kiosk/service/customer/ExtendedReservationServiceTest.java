@@ -54,4 +54,10 @@ class ExtendedReservationServiceTest {
         Long memberNo = 1L;
         log.info(extendedReservationService.getMemberInfo(memberNo));
     }
+
+    @Test
+    void testGetPaymentAmount() {
+        String reservationId = "260419-327693";
+        log.info(extendedReservationService.getPaymentAmount(reservationId));
+    }
 }

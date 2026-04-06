@@ -100,9 +100,11 @@ public class ExtendedReservationController {
         Map<String, Object> response = new HashMap<>();
         response.put("count", count);
 
+        Members memberInfo = extendedReservationService.getMemberInfo(memberNo);
+        response.put("memberInfo", memberInfo);
+
         if (count == 0) { // 연장 가능한 객실인 경우, 객실 정보, 회원 정보 넘겨주기
             RoomMaster roomInfo = extendedReservationService.getRoomInfo(roomNo);
-            Members memberInfo = extendedReservationService.getMemberInfo(memberNo);
             response.put("roomInfo", roomInfo);
             response.put("memberInfo", memberInfo);
         }

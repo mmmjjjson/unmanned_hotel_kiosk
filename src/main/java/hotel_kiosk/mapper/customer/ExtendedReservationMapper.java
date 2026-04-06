@@ -27,6 +27,9 @@ public interface ExtendedReservationMapper {
     /* 예약 고객 정보(members) 불러오기 */
     Members selectMemberInfo(@Param("memberNo") Long memberNo);
 
+    /* 추가 예약금 결제용 기존 결제 금액 불러오기 */
+    int selectPaymentAmount(@Param("reservationId") String reservationId);
+
     // todo!!!!!!!!!!
     /* 연장 처리된 예약 정보 update */
     void updateExtendedReservation(Reservations reservations);

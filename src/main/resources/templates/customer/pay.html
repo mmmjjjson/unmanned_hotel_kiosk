@@ -398,8 +398,10 @@
     // todo!!!!!! 포인트 사용 처리, 결제 수단 선택 active
     const selectedRooms = JSON.parse(sessionStorage.getItem('selectedRooms'))
     const guestInfo = JSON.parse(sessionStorage.getItem('guestInfo'))
+    const preReservation = JSON.parse(sessionStorage.getItem('reservation'))
     console.log(selectedRooms)
     console.log(guestInfo)
+    console.log(preReservation)
 
     fetch('/pay', {
         method: 'POST',
@@ -431,6 +433,23 @@
         const billRows = document.getElementById('billRows')
         let html = ''
 
+        const checkinDate = sessionStorage.getItem('checkinDate')
+        const checkoutDate = sessionStorage.getItem('checkoutDate')
+        const newCheckoutDate = sessionStorage.getItem('newCheckoutDate')
+
+        // 숙박 박수 계산
+        let period
+        if (newCheckoutDate) {
+            // 숙박 연장일 경우 (새 체크아웃 날짜 - 기존 체크아웃 날짜)
+            const diffMs = new Date(newCheckoutDate) - new Date(preReservation.checkoutDate)
+            period = Math.round(diffMs / (1000 * 60 * 60 * 24))
+            console.log(preReservation.checkoutDate, newCheckoutDate)
+            console.log(period)
+        } else {
+            // 일반 예약일 경우 (체크아웃 날짜 - 체크인 날짜)
+            period = (new Date(checkoutDate) - new Date(checkinDate)) / (1000 * 60 * 60 * 24)
+        }
+
         for (let i = 0; i < selectedRooms.length; i++) {
             const r = selectedRooms[i]
             let optionHtml = ''
@@ -459,12 +478,12 @@
                     ${optionHtml}
                 </div>
                 <div class="bill-prices">
-                    <span class="bill-price">${r.room.basePrice.toLocaleString()}원</span>
+                    <span class="bill-price">${(r.room.basePrice * period).toLocaleString()}원</span>
                     ${hasOption ? `<span class="bill-price-sub">옵션 +${optionTotal.toLocaleString()}원</span>` : ''}
                 </div>
             </div>
         `
-            document.getElementById('totalAmt').textContent = (r.room.basePrice + optionTotal).toLocaleString() + '원'
+            document.getElementById('totalAmt').textContent = ((r.room.basePrice * period) + optionTotal).toLocaleString() + '원'
         }
 
         billRows.innerHTML = html
