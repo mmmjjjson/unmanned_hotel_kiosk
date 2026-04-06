@@ -27,7 +27,7 @@ src/main/resources/
 |   |   |-- css
 |   |   |   |-- customer
 |   |   |   |   |-- 2action_btns.js             -- 액션 버튼 2개 js
-|   |   |   |   |-- calendar.js                 -- 달력 js (03.24. 기준 수정 필요)
+|   |   |   |   |-- flatpickrCalendar.js                 -- 달력 js (03.24. 기준 수정 필요)
 |   |   |   |   |-- header.js                   -- 헤더 js (03.24. 기준 수정 필요)
 |   |   |   |   |-- receipt_modal.js            -- 영수증 js (03.24. 기준 수정 필요)
 |   |-- templates

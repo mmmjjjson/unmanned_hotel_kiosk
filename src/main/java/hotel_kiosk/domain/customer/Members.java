@@ -9,8 +9,9 @@ import java.time.LocalDate;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
+@ToString
 public class Members {
-    private int memberNo; // 고객 번호
+    private Long memberNo; // 고객 번호
     private String memberName; // 고객명
     private String memberPhone; // 고객 연락처
     private LocalDate memberBirth; // 고객 생년월일

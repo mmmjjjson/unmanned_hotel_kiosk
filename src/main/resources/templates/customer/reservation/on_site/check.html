@@ -5,12 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hotel Kiosk - 호텔 안내</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Noto+Serif+KR:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/css/customer/kiosk.css"> <!-- 공통 css -->
-  <link rel="stylesheet" href="/static/css/customer/header_main.css"> <!-- 메인 헤더 css -->
-  <link rel="stylesheet" href="/static/css/customer/top_title.css"> <!-- 최상단 타이틀 css -->
-  <link rel="stylesheet" href="/static/css/customer/modal.css">
+  <link rel="stylesheet" th:href="@{/css/customer/kiosk.css}"> <!-- 공통 css -->
+  <link rel="stylesheet" th:href="@{/css/customer/header_main.css}"> <!-- 메인 헤더 css -->
+  <link rel="stylesheet" th:href="@{/css/customer/top_title.css}"> <!-- 최상단 타이틀 css -->
+<!--  <link rel="stylesheet" th:href="@{/css/customer/modal.css}">-->
 
   <style>
     .kiosk { display: grid; grid-template-rows: auto auto 1fr auto; }
@@ -33,7 +31,7 @@
       display: grid;
       grid-template-columns: 2.5fr 3fr;
       gap: 3cqw;
-      align-items: start;
+      align-items: stretch;
       flex-shrink: 0;
       position: relative;
     }
@@ -41,6 +39,7 @@
     /* 객실 사진 */
     .room-photo {
       aspect-ratio: 1 / 1;
+      align-self: start;
       background: #ececec;
       border-radius: 1.5cqw;
       border: 1px solid var(--border);
@@ -52,21 +51,27 @@
 
     /* 우측 정보 */
     .room-info-col {
-      display: flex; flex-direction: column; gap: 1.5cqw;
+      display: flex; flex-direction: column; gap: 1.5cqw; height: 100%;
     }
 
     /* 객실명 + 버튼 행 */
     .room-name-row {
-      display: flex; align-items: center;
-      justify-content: space-between; gap: 1.5cqw;
+      display: flex; justify-content: space-between; align-items: center;
     }
     .room-name {
-      font-size: 3.2cqw; font-weight: 600; color: var(--text);
+      font-size: 3.2cqw; font-weight: 600; color: var(--text); line-height: 1.2;
     }
 
-    /* 버튼 그룹 */
+    .room-date-row {
+      margin-top: -0.5cqw;
+    }
+    .room-date {
+      font-size: 2.7cqw; word-break: keep-all;
+    }
+
+      /* 버튼 그룹 */
     .room-btns {
-      display: flex; gap: 1.2cqw; align-items: center; flex-shrink: 0;
+      display: flex; gap: 1.2cqw; align-items: center;
     }
     .btn-edit-option {
       font-size: 2.2cqw; font-weight: 500;
@@ -92,19 +97,22 @@
 
     /* 옵션 목록 */
     .option-list {
-      display: flex; flex-direction: column; gap: 0.6cqw;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.3cqw 1cqw;
     }
     .option-list-item {
       font-size: 2.4cqw; color: var(--text-sub); line-height: 1.5;
     }
+
     .option-list-item .qty {
       font-size: 2cqw; color: #aaa;
     }
 
     /* 총 금액 */
     .room-total-row {
-      display: flex; flex-direction: column; align-items: flex-end;
-      gap: 0.3cqw; margin-top: auto;
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
     }
     .room-total-label {
       font-size: 2.4cqw; font-weight: 400; color: var(--text-sub);
@@ -184,10 +192,18 @@
 
   <!-- 상단 네비 -->
   <div class="header">
-    <button class="btn-home" onclick="goHome()">홈</button>
-    <div class="tab-bar">
-      <button class="tab active">호텔 안내</button>
+    <div class="header-left">
+      <button class="btn-home" onclick="goHome()">홈</button>
+      <div class="tab-bar">
+        <button class="tab active">호텔 안내</button>
+      </div>
     </div>
+
+    <button class="btn-back" onclick="goBack()">
+      <svg class="back-icon" viewBox="0 0 24 24">
+        <path d="M11.67 3.87L9.9 2.1 0 12l9.9 9.9 1.77-1.77L3.54 12z" />
+      </svg>
+    </button>
   </div>
 
   <!-- 페이지 타이틀 바 -->
@@ -217,83 +233,150 @@
 </div>
 
 <script>
-  /************* ai 생성 코드임! 객실 클릭했을 때 상세 페이지로 가야하는데 선택됨으로 뜸 수정 */
-  /* ── 샘플 예약 데이터 ── */
-  let rooms = [
-    {
-      id: 1,
-      name: '디럭스 룸 (시티뷰)',
-      basePrice: 300000,
-      options: [
-        { name: '추가 옵션 1', qty: 1, price: 0 },
-        { name: '추가 옵션 2', qty: 1, price: 0 },
-        { name: '추가 옵션 3', qty: 1, price: 0 },
-        { name: '추가 옵션 4', qty: 1, price: 0 },
-      ]
-    },
-    {
-      id: 2,
-      name: '슈페리어 룸 (마운틴뷰)',
-      basePrice: 180000,
-      options: [
-        { name: '추가 옵션 1', qty: 2, price: 0 },
-        { name: '추가 옵션 2', qty: 1, price: 0 },
-        { name: '추가 옵션 3', qty: 1, price: 0 },
-      ]
-    }
-  ];
+  const checkinDate = sessionStorage.getItem('checkinDate')
+  const checkoutDate = sessionStorage.getItem('checkoutDate')
+  const period = (new Date(checkoutDate) - new Date(checkinDate)) / (1000 * 60 * 60 * 24)
+  const guestInfo = sessionStorage.getItem('guestInfo')
+  console.log(period)
+  console.log(guestInfo)
 
-  function renderRooms() {
-    const list = document.getElementById('roomList');
-    list.innerHTML = rooms.map(r => `
-      <div class="room-card" id="room-${r.id}">
-        <div class="room-photo">
-          <span class="room-photo-label">객실 사진</span>
-        </div>
-        <div class="room-info-col">
-          <div class="room-name-row">
-            <span class="room-name">${r.name}</span>
+  console.log(checkinDate)
+  console.log(checkoutDate)
+  /* 조건 상관없이 checking 화면에서 '이전으로' 누르면 무조건 selection 화면으로 가기 위함 */
+  function goBack() {
+    window.location.href = '/onsite/selection'
+  }
+
+  const selectedRooms = JSON.parse(sessionStorage.getItem('selectedRooms'))
+  console.log('selectedRooms', selectedRooms)
+
+  /* 고객이 선택한 예약 객실 목록 출력 */
+  function renderSelectedRooms() {
+    const roomList = document.getElementById('roomList')
+    let html = ''
+
+    for (var i = 0; i < selectedRooms.length; i++) {
+      var r = selectedRooms[i]
+      let htmlWithOptions = ''
+
+      for (let id in r.optionsQty) {
+        const o = r.optionsQty[id]
+        if (o.qty > 0) {
+          htmlWithOptions += `<div class="option-list-item">- ${o.optionName} <span class="qty">x ${o.qty}</span></div>`
+        } else { // todo!!! 이거 안 뜸
+          htmlWithOptions = `<span>선택 옵션 없음</span>`
+        }
+      }
+      html += `
+      <div class="room-card" id="room-${r.room.roomNo}">
+    <div class="room-photo">
+        <span class="room-photo-label">객실 사진</span>
+    </div>
+    <div class="room-info-col">
+        <div class="room-name-row">
+            <span class="room-name">${r.room.roomName}</span>
             <div class="room-btns">
-              <button class="btn-edit-option" onclick="editOption(${r.id})">옵션 수정</button>
-              <button class="btn-remove" onclick="removeRoom(${r.id})">✕</button>
+                <button class="btn-edit-option" onclick="editOption(${r.room.roomNo})">옵션 수정</button>
+                <button class="btn-remove" onclick="removeRoom(${r.room.roomNo})">✕</button>
             </div>
-          </div>
-          <div class="option-list">
-            ${r.options.map(o =>
-            `<div class="option-list-item">- ${o.name} <span class="qty">x ${o.qty}</span></div>`
-    ).join('')}
-          </div>
-          <div class="room-total-row">
-            <span class="room-total-label">총 금액</span>
-            <span class="room-total-value">${r.basePrice.toLocaleString()}원</span>
-          </div>
         </div>
-      </div>
-    `).join('');
 
-    updateSummary();
+        <div class="room-date-row">
+            <span class="room-date">${checkinDate} ~ ${checkoutDate} (총 ${period}박)</span>
+        </div>
+
+        <div class="option-list">
+            ${htmlWithOptions}
+        </div>
+
+        <div class="room-total-row">
+            <span class="room-total-label">객실 금액</span>
+            <span class="room-total-value">${r.room.basePrice.toLocaleString()}원</span>
+        </div>
+    </div>
+</div>
+      `
+    }
+    roomList.innerHTML = html
+  }
+  renderSelectedRooms()
+
+  /* room-card X 버튼 */
+  function removeRoom(roomNo) {
+    let selectedRooms = JSON.parse(sessionStorage.getItem('selectedRooms'))
+
+    for (let i = 0; i < selectedRooms.length; i++) {
+      if (selectedRooms[i].room.roomNo === roomNo) {
+        selectedRooms.splice(i, 1)
+        break
+      }
+    }
+    sessionStorage.setItem('selectedRooms', JSON.stringify(selectedRooms)) // 세션에서 해당 객실 지우기
+    document.getElementById(`room-${roomNo}`).remove() // 화면에서 해당 객실 지우기
+    console.log(selectedRooms)
   }
 
-  function removeRoom(id) {
-    rooms = rooms.filter(r => r.id !== id);
-    renderRooms();
+  /* room-card 옵션 수정 버튼 */
+  function editOption(roomNo) {
+    let selectedRooms = JSON.parse(sessionStorage.getItem('selectedRooms'))
+
+    for (let i = 0; i < selectedRooms.length; i++) {
+      if (selectedRooms[i].room.roomNo === roomNo) {
+        sessionStorage.setItem('selectedRoom', JSON.stringify(selectedRooms[i].room))
+        break
+      }
+    }
+    window.location.href = '/onsite/option'
   }
 
-  function editOption(id) {
-    alert(`객실 ${id} 옵션 수정 페이지로 이동`);
+  /* footer - 옵션 금액, 총 금액 계산 */
+  let optionPrice = 0
+  let basePrice = 0
+  for (let i = 0; i < selectedRooms.length; i++) {
+    const r = selectedRooms[i]
+    basePrice += selectedRooms[i].room.basePrice * period
+    for (let id in r.optionsQty) {
+      optionPrice += r.optionsQty[id].qty * r.optionsQty[id].optionPrice
+    }
+  }
+  document.getElementById('optionAmt').textContent = '+' + optionPrice.toLocaleString() + '원'
+  document.getElementById('totalAmt').textContent = (optionPrice + basePrice).toLocaleString() + '원'
+
+  /* 바로 예약 버튼 클릭 */
+  function directReserve() {
+    if (guestInfo) {
+      window.location.href = '/onsite/final_check'
+      return
+    }
+    window.location.href = '/onsite/checking_customer'
   }
 
-  function updateSummary() {
-    const total = rooms.reduce((sum, r) => sum + r.basePrice, 0);
-    document.getElementById('optionAmt').textContent = '+0원';
-    document.getElementById('totalAmt').textContent = total.toLocaleString() + '원';
-  }
 
-  function goBack()        { alert('이전 화면으로 이동'); }
-  function directReserve() { alert('바로 예약 진행'); }
 
-  renderRooms();
+  /************* ai 생성 코드임! 객실 클릭했을 때 상세 페이지로 가야하는데 선택됨으로 뜸 수정 */
+  //
+  //   updateSummary();
+  // }
+  //
+  // function removeRoom(id) {
+  //   rooms = rooms.filter(r => r.id !== id);
+  //   renderRooms();
+  // }
+  //
+  // function editOption(id) {
+  //   alert(`객실 ${id} 옵션 수정 페이지로 이동`);
+  // }
+  //
+  // function updateSummary() {
+  //   const total = rooms.reduce((sum, r) => sum + r.basePrice, 0);
+  //   document.getElementById('optionAmt').textContent = '+0원';
+  //   document.getElementById('totalAmt').textContent = total.toLocaleString() + '원';
+  // }
+  //
+  // function directReserve() { alert('바로 예약 진행'); }
+  //
+  // renderRooms();
 </script>
-<script src="/static/js/customer/header.js"></script>
+<script th:src="@{/js/customer/header.js}"></script>
 </body>
 </html>

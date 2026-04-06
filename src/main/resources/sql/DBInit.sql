@@ -125,7 +125,8 @@ CREATE TABLE room_status
 -- 9. 예약
 CREATE TABLE reservations
 (
-    reservation_id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '예약 번호',
+    idx            BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT 'PK용 인덱스',
+    reservation_id VARCHAR(13)                       COMMENT '예약 번호',
     room_no        INT                                         NOT NULL COMMENT '객실 호수',
     member_no      BIGINT                                      NOT NULL COMMENT '고객 번호',
     status         ENUM ('Reserved', 'In', 'Out', 'Cancelled') NOT NULL COMMENT '예약 상태',

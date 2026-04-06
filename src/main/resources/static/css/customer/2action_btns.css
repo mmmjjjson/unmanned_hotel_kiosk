@@ -30,28 +30,28 @@
 }
 
 /* 버튼 디자인 */
-.btn-checkin, .btn-reservation {
+.btn-left, .btn-right {
     background: var(--surface);
     border: 0.3cqw solid #e0e0e0;
     box-shadow: 0 1.5cqw 5cqw var(--shadow);
 }
 
 /* 버튼 호버 효과 */
-.btn-checkin:hover, .btn-reservation:hover {
+.btn-left:hover, .btn-right:hover {
     border-color: var(--green);
     box-shadow: 0 2.5cqw 7cqw rgba(30, 77, 58, 0.12);
 }
 
-.btn-checkin .btn-icon, .btn-reservation .btn-icon {
+.btn-left .btn-icon, .btn-right .btn-icon {
     color: var(--green);
 }
 
-.btn-checkin .btn-title, .btn-reservation .btn-title {
+.btn-left .btn-title, .btn-right .btn-title {
     color: var(--text);
 }
 
 /* 버튼 hover 하단 라인 효과 */
-.btn-checkin::after, .btn-reservation::after {
+.btn-left::after, .btn-right::after {
     content: '';
     position: absolute;
     bottom: 0;
@@ -64,7 +64,7 @@
     border-radius: 0 0 4cqw 4cqw;
 }
 
-.btn-checkin:hover::after, .btn-reservation:hover::after {
+.btn-left:hover::after, .btn-right:hover::after {
     transform: scaleX(1);
 }
 

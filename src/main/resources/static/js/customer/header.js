@@ -2,3 +2,8 @@
 function goHome() {
     window.location.href = 'main.html';
 }
+
+/* 이전으로 돌아가기 */
+function goBack() {
+    window.history.back();
+}
