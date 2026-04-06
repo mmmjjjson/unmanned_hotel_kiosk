@@ -1,13 +1,12 @@
 package hotel_kiosk.service.admin;
 
 import hotel_kiosk.domain.admin.RoomMaster;
-import hotel_kiosk.domain.admin.RoomStatus;
-import hotel_kiosk.dto.admin.RoomMasterDTO;
-import hotel_kiosk.dto.admin.RoomStatusDTO;
+import hotel_kiosk.dto.admin.RoomDTO;
 import hotel_kiosk.mapper.admin.RoomMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.modelmapper.ModelMapper;
+import org.springframework.data.relational.core.sql.In;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -21,7 +20,7 @@ public class RoomServiceImpl implements RoomService {
     private final ModelMapper modelMapper;
 
     @Override
-    public void add(RoomMasterDTO roomMasterDTO) {
+    public void add(RoomDTO roomMasterDTO) {
         log.info("roomMasterDTO: {}", roomMasterDTO);
 
         RoomMaster roomMaster = modelMapper.map(roomMasterDTO, RoomMaster.class);
@@ -31,36 +30,65 @@ public class RoomServiceImpl implements RoomService {
     }
 
     @Override
-    public List<RoomMasterDTO> read() {
+    public List<RoomDTO> read() {
         List<RoomMaster> roomMasterDTOS = roomMapper.findAllRoom();
-        List<RoomMasterDTO> dtoList = new ArrayList<>();
+        List<RoomDTO> dtoList = new ArrayList<>();
         for (RoomMaster roomMaster : roomMasterDTOS) {
-            dtoList.add(modelMapper.map(roomMaster, RoomMasterDTO.class));
+            dtoList.add(modelMapper.map(roomMaster, RoomDTO.class));
         }
         return dtoList;
     }
 
     @Override
-    public RoomMasterDTO readByName(String name) {
-        RoomMaster roomMaster = roomMapper.findRoomByName(name);
-
-        RoomMasterDTO roomMasterDTO = modelMapper.map(roomMaster, RoomMasterDTO.class);
-
-        return roomMasterDTO;
-    }
-
-    @Override
-    public List<RoomMasterDTO> readByType(String type) {
-        List<RoomMaster> roomMasterDTOS = roomMapper.findRoomByType(type);
-        List<RoomMasterDTO> dtoList = new ArrayList<>();
+    public List<RoomDTO> readByName(String name, int floor) {
+        List<RoomMaster> roomMasterDTOS = roomMapper.findRoomByName(name, floor);
+        List<RoomDTO> dtoList = new ArrayList<>();
         for (RoomMaster roomMaster : roomMasterDTOS) {
-            dtoList.add(modelMapper.map(roomMaster, RoomMasterDTO.class));
+            dtoList.add(modelMapper.map(roomMaster, RoomDTO.class));
         }
         return dtoList;
     }
 
     @Override
-    public void modify(RoomMasterDTO roomMasterDTO) {
+    public List<RoomDTO> readByNo(Integer no, int floor) {
+        List<RoomMaster> roomMasterDTOS = roomMapper.findRoomByNo(no, floor);
+        List<RoomDTO> dtoList = new ArrayList<>();
+        for (RoomMaster roomMaster : roomMasterDTOS) {
+            dtoList.add(modelMapper.map(roomMaster, RoomDTO.class));
+        }
+        return dtoList;
+    }
+
+    @Override
+    public List<RoomDTO> readByType(String type, int floor) {
+        List<RoomMaster> roomMasterDTOS = roomMapper.findRoomByType(type, floor);
+        List<RoomDTO> dtoList = new ArrayList<>();
+        for (RoomMaster roomMaster : roomMasterDTOS) {
+            dtoList.add(modelMapper.map(roomMaster, RoomDTO.class));
+        }
+        return dtoList;
+    }
+
+    @Override
+    public List<RoomDTO> readByFloor(int roomFloor) {
+        List<RoomMaster> roomMasterList = roomMapper.findRoomByFloor(roomFloor);
+        List<RoomDTO> dtoList = new ArrayList<>();
+        for (RoomMaster roomMaster : roomMasterList) {
+            dtoList.add(modelMapper.map(roomMaster, RoomDTO.class));
+        }
+        return dtoList;
+    }
+
+    @Override
+    public RoomDTO readOneByNo(Integer no, int floor) {
+        RoomMaster roomMasterS = roomMapper.findOneRoomByNo(no, floor);
+        RoomDTO roomDTO = modelMapper.map(roomMasterS, RoomDTO.class);
+        log.info(roomDTO);
+        return  roomDTO;
+    }
+
+    @Override
+    public void modify(RoomDTO roomMasterDTO) {
         log.info(roomMasterDTO);
 
         RoomMaster roomMaster = modelMapper.map(roomMasterDTO, RoomMaster.class);
@@ -69,13 +97,13 @@ public class RoomServiceImpl implements RoomService {
     }
 
     @Override
-    public void modifyByCurrentStatus(RoomStatusDTO roomStatusDTO) {
-        log.info(roomStatusDTO);
+    public void modifyByCurrentStatus(RoomDTO roomMasterDTO) {
+        log.info(roomMasterDTO);
 
-        RoomStatus roomStatus = modelMapper.map(roomStatusDTO, RoomStatus.class);
-        log.info(roomStatus);
+        RoomMaster roomMaster = modelMapper.map(roomMasterDTO, RoomMaster.class);
+        log.info(roomMaster);
 
-        roomMapper.updateRoomCurrentStatus(roomStatus);
+        roomMapper.updateRoomCurrentStatus(roomMaster);
     }
 
     @Override

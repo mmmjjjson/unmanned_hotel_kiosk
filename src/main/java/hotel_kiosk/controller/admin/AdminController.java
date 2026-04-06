@@ -20,17 +20,10 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class AdminController {
     private final DashboardService dashboardService;
-    private final RoomService roomService;
-    private final StockService stockService;
 
     @GetMapping("/dashboard")
     public String dashboard(Model model) {
         return "admin/main/dashboard";
-    }
-
-    @GetMapping("/room")
-    public String room() {
-        return "admin/operation/room/room";
     }
 
     @GetMapping("/account")
@@ -53,7 +46,7 @@ public class AdminController {
         return "admin/operation/reservation/refund";
     }
 
-@GetMapping("/statistic")
+    @GetMapping("/statistic")
     public String statistic() {
         return "admin/management/report/statistic";
     }

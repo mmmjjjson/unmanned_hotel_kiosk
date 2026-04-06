@@ -1,20 +1,14 @@
 package hotel_kiosk.service.admin;
 
-import hotel_kiosk.dto.admin.RoomMasterDTO;
-import hotel_kiosk.dto.admin.RoomStatusDTO;
-import hotel_kiosk.mapper.admin.AdminMapper;
+import hotel_kiosk.dto.admin.RoomDTO;
 import lombok.extern.log4j.Log4j2;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-import java.time.LocalDateTime;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 @Log4j2
 @SpringBootTest
@@ -25,7 +19,7 @@ class RoomServiceTest {
 
     @Test
     void add() {
-        RoomMasterDTO roomMasterDTO = RoomMasterDTO.builder()
+        RoomDTO roomMasterDTO = RoomDTO.builder()
                 .roomNo(200)
                 .roomName("서비스 테스트")
                 .roomType("서비스 테스트타입")
@@ -44,24 +38,28 @@ class RoomServiceTest {
 
     @Test
     void read() {
-        List<RoomMasterDTO> roomMasterDTOS = roomService.read();
-        for (RoomMasterDTO roomMasterDTO : roomMasterDTOS) {
+        List<RoomDTO> roomMasterDTOS = roomService.read();
+        for (RoomDTO roomMasterDTO : roomMasterDTOS) {
             log.info(roomMasterDTO);
         }
     }
 
     @Test
     void readByName() {
+        int floor = 10;
         String name = "로얄 스위트 오션";
-        RoomMasterDTO roomMasterDTO = roomService.readByName(name);
-        log.info(roomMasterDTO);
+        List<RoomDTO> roomMasterDTOS = roomService.readByName(name, floor);
+        for (RoomDTO roomMasterDTO : roomMasterDTOS) {
+            log.info(roomMasterDTO);
+        }
     }
 
     @Test
     void readByType() {
+        int floor = 10;
         String type = "Suite";
-        List<RoomMasterDTO> roomMasterDTOS = roomService.readByType(type);
-        for (RoomMasterDTO roomMasterDTO : roomMasterDTOS) {
+        List<RoomDTO> roomMasterDTOS = roomService.readByType(type, floor);
+        for (RoomDTO roomMasterDTO : roomMasterDTOS) {
             log.info(roomMasterDTO);
         }
     }
@@ -69,7 +67,7 @@ class RoomServiceTest {
     @Test
     void modify() {
         int roomNum = 200;
-        RoomMasterDTO roomMasterDTO = RoomMasterDTO.builder()
+        RoomDTO roomMasterDTO = RoomDTO.builder()
                 .roomNo(roomNum)
                 .roomName("서비스 테스트 수정")
                 .roomType("서비스 테스트타입 수정")
@@ -87,11 +85,11 @@ class RoomServiceTest {
 
     @Test
     void modifyByStatus() {
-        RoomStatusDTO roomStatusDTO = RoomStatusDTO.builder()
+        RoomDTO roomMasterDTO = RoomDTO.builder()
                 .roomNo(1000)
                 .currentStatus("Cleaning")
                 .build();
-        roomService.modifyByCurrentStatus(roomStatusDTO);
+        roomService.modifyByCurrentStatus(roomMasterDTO);
     }
 
     @Test

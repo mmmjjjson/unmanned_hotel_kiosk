@@ -15,13 +15,13 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @Controller
-@RequestMapping("/admin")
+@RequestMapping("/admin/stock")
 @Log4j2
 @RequiredArgsConstructor
 public class StockController {
     private final StockService stockService;
 
-    @GetMapping("/stock")
+    @GetMapping
     public String stock(Model model) {
         log.info("stock...");
         List<StocksDTO> stocksDTOList = stockService.read();
@@ -30,7 +30,7 @@ public class StockController {
         return "admin/operation/room/stock";
     }
 
-    @GetMapping("/stock/search")
+    @GetMapping("/search")
     @ResponseBody
     public ResponseEntity<List<StocksDTO>> searchStocks(
             @RequestParam(required = false) String keyword,
@@ -66,7 +66,7 @@ public class StockController {
                 .toList());
     }
 
-    @PostMapping(value = "/stock", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = "", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public StocksDTO registerStock(@Valid @RequestBody StocksDTO stocksDTO) {
         log.info("registerStock...");
@@ -77,13 +77,13 @@ public class StockController {
         return stocksDTO;
     }
 
-    @GetMapping("/stock/list")
+    @GetMapping("/list")
     @ResponseBody
     public List<StocksDTO> getStocksList() {
         return stockService.read();
     }
 
-    @PutMapping(value = "/stock/{stockId}")
+    @PutMapping(value = "/{stockId}")
     @ResponseBody
     public StocksDTO modify(@PathVariable Integer stockId,
                              @RequestBody StocksDTO stocksDTO) {

@@ -1,8 +1,6 @@
 package hotel_kiosk.service.admin;
 
-import hotel_kiosk.domain.admin.RoomMaster;
 import hotel_kiosk.domain.customer.Members;
-import hotel_kiosk.dto.admin.RoomMasterDTO;
 import hotel_kiosk.dto.customer.MemberDTO;
 import hotel_kiosk.mapper.admin.MemberReadMapper;
 import lombok.RequiredArgsConstructor;

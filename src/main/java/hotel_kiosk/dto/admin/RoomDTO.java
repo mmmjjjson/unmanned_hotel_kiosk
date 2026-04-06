@@ -1,17 +1,15 @@
 package hotel_kiosk.dto.admin;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.NoArgsConstructor;
-import lombok.ToString;
+import lombok.*;
 
 import java.time.LocalDateTime;
 
+@Data
 @Builder
 @ToString
 @AllArgsConstructor
 @NoArgsConstructor
-public class RoomMasterDTO {
+public class RoomDTO {
     private Integer roomNo; // '객실 호수'
     private String roomName; // '객실명'
     private String roomType; // '객실 종류'
@@ -25,4 +23,6 @@ public class RoomMasterDTO {
     private String imageUrl; // '객실 이미지 경로'
     private LocalDateTime updatedAt; // '객실 정보 마지막 수정 일시'
     private String roomStatus; // '객실 활성화/비활성화 여부'   ------------------***
+
+    private String currentStatus; // '객실 상태'
 }

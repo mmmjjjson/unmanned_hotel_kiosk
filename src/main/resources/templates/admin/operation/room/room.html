@@ -13,9 +13,12 @@
     </div>
     <select id="room-type-filter" class="flt-select">
       <option value="">객실 타입 전체</option>
-      <option>스탠다드</option><option>슈페리어</option>
-      <option>디럭스</option><option>스위트</option><option>로얄</option>
+      <option value="Standard">스탠다드</option>
+      <option value="Superior">슈페리어</option>
+      <option value="Deluxe">디럭스</option>
+      <option value="Suite">스위트</option>
     </select>
+    <button class="btn btn-primary" onclick="room.search()">검색</button>
     <!-- 최고 관리자만 등록 버튼 노출 -->
     <button class="btn btn-gold ml-auto"
             sec:authorize="hasRole('SUPER_ADMIN')"
@@ -48,7 +51,7 @@
 
       <!-- 객실 카드 그리드 (초기값: 서버 렌더, 이후 AJAX 교체) -->
       <div class="room-grid" id="room-grid">
-        <div th:each="r : ${rooms}"
+        <!--<div th:each="r : ${rooms}"
              class="room-card"
              th:classappend="${r.status == 'CHECKIN'  ? 'checkin'  :
                                r.status == 'CHECKOUT' ? 'checkout' :
@@ -56,9 +59,9 @@
                                r.status == 'INSPECT'  ? 'inspect'  : ''}"
              th:onclick="'room.openDetail(\'' + ${r.id} + '\')'">
           <div class="room-num"   th:text="${r.roomNo}">1101</div>
-          <div class="room-type"  th:text="${r.name}">스탠다드 시티</div>
+          <div class="room-type"  th:text="${r.roomName}">스탠다드 시티</div>
           <div class="room-price"
-               th:text="'인원 ' + ${r.maxPeople} + '명 · ₩' + ${#numbers.formatInteger(r.price,1,'COMMA')}">인원 2명 · ₩150,000</div>
+               th:text="'인원 ' + ${r.maxPeople} + '명 · ₩' + ${#numbers.formatInteger(r.basePrice,1,'COMMA')}">인원 2명 · ₩150,000</div>
           <div class="room-status">
             <span class="room-chip"
                   th:classappend="${r.status == 'CHECKIN'  ? 'chip-checkin'  :
@@ -70,7 +73,7 @@
                              r.status == 'CLEANING' ? '청소중'     :
                              r.status == 'INSPECT'  ? '점검중'     : '공실'}">체크인</span>
           </div>
-        </div>
+        </div>-->
       </div>
     </div>
   </div>
@@ -90,13 +93,18 @@
             <input class="inp" id="reg-room-name" placeholder="예: 스탠다드 시티"></div>
           <div class="fg"><label class="lbl">객실 종류</label>
             <select class="sel" id="reg-room-type">
-              <option>스탠다드</option><option>슈페리어</option>
-              <option>디럭스</option><option>스위트</option><option>로얄</option>
+              <option value="Standard">스탠다드</option>
+              <option value="Superior">슈페리어</option>
+              <option value="Deluxe">디럭스</option>
+              <option value="Suite">스위트</option>
+<!--              <option>로얄</option>-->
             </select></div>
           <div class="fg"><label class="lbl">객실 뷰</label>
             <select class="sel" id="reg-room-view">
-              <option>시티</option><option>오션</option>
-              <option>마운틴</option><option>레이크</option>
+              <option value="City">시티</option>
+              <option value="Ocean">오션</option>
+              <option value="Mountain">마운틴</option>
+              <option value="Lake">레이크</option>
             </select></div>
           <div class="fg"><label class="lbl">이용 금액 (원)</label>
             <input type="number" class="inp" id="reg-room-price" placeholder="150000"></div>
@@ -104,14 +112,16 @@
             <input type="number" class="inp" id="reg-room-people" placeholder="2"></div>
           <div class="fg"><label class="lbl">침대 옵션</label>
             <select class="sel" id="reg-room-bed">
-              <option>더블 1</option><option>트윈</option><option>킹</option>
+              <option>더블 1</option>
+              <option>트윈</option>
+              <option>킹</option>
             </select></div>
           <div class="fg"><label class="lbl">객실 면적 (㎡)</label>
             <input type="number" class="inp" id="reg-room-area" placeholder="26"></div>
           <div class="fg full"><label class="lbl">객실 상태</label>
             <select class="sel" id="reg-room-status">
-              <option value="EMPTY">공실</option>
-              <option value="INSPECT">점검중</option>
+              <option value="Available">공실</option>
+              <option value="Maintenance">점검중</option>
             </select></div>
         </div>
       </div>
@@ -144,16 +154,41 @@
         <button class="modal-close" onclick="closeModal('modal-room-detail')">×</button>
       </div>
       <div class="modal-body">
-        <div class="form-grid col3">
+        <div class="form-grid col5">
           <div><div class="lbl">객실호수</div> <div class="fw700 mt-4" id="rd-no"   style="font-size:15px"></div></div>
-          <div><div class="lbl">객실명</div>   <div class="mt-4"       id="rd-name"></div></div>
-          <div><div class="lbl">객실종류</div> <div class="mt-4"       id="rd-type"></div></div>
-          <div><div class="lbl">객실 뷰</div>  <div class="mt-4"       id="rd-view"></div></div>
-          <div><div class="lbl">이용금액</div> <div class="fw700 mt-4" id="rd-price" style="color:var(--c-blue)"></div></div>
-          <div><div class="lbl">제한인원</div> <div class="mt-4"       id="rd-people"></div></div>
-          <div><div class="lbl">침대옵션</div> <div class="mt-4"       id="rd-bed"></div></div>
-          <div><div class="lbl">객실면적</div> <div class="mt-4"       id="rd-area"></div></div>
-          <div><div class="lbl">상태</div>     <div class="mt-4"       id="rd-status"></div></div>
+          <div><div class="lbl">객실명</div>   <input class="mt-4"       id="rd-name"></div>
+          <div><div class="lbl">객실종류</div>
+            <select class="mt-4" id="rd-type">
+              <option value="Standard">스탠다드</option>
+              <option value="Superior">슈페리어</option>
+              <option value="Deluxe">디럭스</option>
+              <option value="Suite">스위트</option>
+              <!--              <option>로얄</option>-->
+            </select></div>
+          <div><div class="lbl">객실 뷰</div>
+            <select class="mt-4" id="rd-view">
+              <option value="City">시티</option>
+              <option value="Ocean">오션</option>
+              <option value="Mountain">마운틴</option>
+              <option value="Lake">레이크</option>
+            </select></div>
+          <div><div class="lbl">이용금액</div> <input type="number" class="fw700 mt-4" id="rd-price" style="color:var(--c-blue)"></div>
+          <div><div class="lbl">제한인원</div> <input type="number" class="mt-4"       id="rd-people"></div>
+          <div><div class="lbl">침대옵션</div>
+            <select class="mt-4" id="rd-bed">
+              <option>더블 1</option>
+              <option>트윈</option>
+              <option>킹</option>
+            </select></div>
+          <div><div class="lbl">객실면적</div> <input type="number" class="mt-4"       id="rd-area"></div>
+          <div><div class="lbl">상태</div>
+            <select class="mt-4" id="rd-status">
+            <option value="Available">공실</option>
+            <option value="Maintenance">점검중</option>
+            <option value="Cleaning">청소중</option>
+            <option value="Cleaning Required">체크아웃대기</option>
+            <option value="Occupied">체크인</option>
+          </select></div>
         </div>
       </div>
       <div class="modal-foot">
@@ -161,7 +196,7 @@
                 sec:authorize="hasRole('SUPER_ADMIN')"
                 onclick="room.remove(currentRoomId);closeModal('modal-room-detail')">삭제</button>
         <button class="btn btn-ghost"  onclick="closeModal('modal-room-detail')">취소</button>
-        <button class="btn btn-gold"   onclick="closeModal('modal-room-detail')">수정</button>
+        <button class="btn btn-gold"   onclick="room.modify()">수정</button>
       </div>
     </div>
   </div>
@@ -184,6 +219,7 @@
     let currentRoomId = null;
     document.addEventListener('DOMContentLoaded', () => {
       const firstFloor = document.querySelector('.floor-tab');
+      console.log(currentRoomId);
       if (firstFloor) room.switchFloor(firstFloor);
     });
   </script>

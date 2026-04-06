@@ -1,18 +1,15 @@
 package hotel_kiosk.mapper.admin;
 
 import hotel_kiosk.domain.admin.RoomMaster;
-import hotel_kiosk.domain.admin.RoomStatus;
 import hotel_kiosk.domain.admin.Stocks;
 import hotel_kiosk.domain.customer.Members;
 import hotel_kiosk.domain.customer.Reservations;
-import hotel_kiosk.dto.admin.RoomMasterDTO;
 import lombok.extern.log4j.Log4j2;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Log4j2
@@ -101,15 +98,19 @@ class AdminMapperTest {
 
     @Test
     void selectRoomByName() {
+        int floor = 10;
         String name = "테스트";
-        RoomMaster roomMasters = roomMapper.findRoomByName(name);
-        log.info(roomMasters);
+        List<RoomMaster> roomMasters = roomMapper.findRoomByName(name, floor);
+        for (RoomMaster roomMaster : roomMasters) {
+            log.info(roomMaster);
+        }
     }
 
     @Test
     void selectRoomByType() {
+        int floor = 10;
         String type = "테스트타입";
-        List<RoomMaster> roomMasters = roomMapper.findRoomByType(type);
+        List<RoomMaster> roomMasters = roomMapper.findRoomByType(type, floor);
         for (RoomMaster roomMaster : roomMasters) {
             log.info(roomMaster);
         }
@@ -135,11 +136,11 @@ class AdminMapperTest {
 
     @Test
     void updateCurrentRoom() {
-        RoomStatus roomStatus = RoomStatus.builder()
+        RoomMaster roomMaster = RoomMaster.builder()
                 .roomNo(1001)
                 .currentStatus("Maintenance")
                 .build();
-        roomMapper.updateRoomCurrentStatus(roomStatus);
+        roomMapper.updateRoomCurrentStatus(roomMaster);
     }
 
     @Test

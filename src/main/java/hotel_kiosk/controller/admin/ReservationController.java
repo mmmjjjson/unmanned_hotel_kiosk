@@ -16,13 +16,13 @@ import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
 @Controller
-@RequestMapping("/admin")
+@RequestMapping("/admin/reservation")
 @Log4j2
 @RequiredArgsConstructor
 public class ReservationController {
     private final ReservationReadService reservationReadService;
 
-    @GetMapping("/reservation")
+    @GetMapping
     public String reservation(Model model) {
         log.info("reservation...");
         List<ReservationDTO> reservationDTOList = reservationReadService.read();
@@ -31,14 +31,14 @@ public class ReservationController {
         return "admin/operation/reservation/reservation";
     }
 
-    @GetMapping("/reservation/{reservationId}")
+    @GetMapping("/{reservationId}")
     @ResponseBody
     public ReservationDTO readOne(@PathVariable(required = false) Integer reservationId) {
         log.info("readOne...");
         return reservationReadService.readByNum(reservationId);
     }
 
-    @GetMapping("/reservation/search")
+    @GetMapping("/search")
     @ResponseBody
     public ResponseEntity<List<ReservationDTO>> searchCustomer(
             @RequestParam(required = false) String keyword,
@@ -98,7 +98,7 @@ public class ReservationController {
                 .toList());
     }
 
-    @PutMapping(value = "/reservation/{reservationId}/status")
+    @PutMapping(value = "/{reservationId}/status")
     @ResponseBody
     public Map<Integer, String> modifyStatus(@PathVariable Integer reservationId,
                                              @RequestBody Map<String, String> map) throws BindException {
@@ -112,7 +112,7 @@ public class ReservationController {
         return Map.of(reservationId, status);
     }
 
-    @PutMapping(value = "/reservation/{reservationId}")
+    @PutMapping(value = "/{reservationId}")
     @ResponseBody
     public ReservationDTO modify(@PathVariable Integer reservationId,
                                  @RequestBody ReservationDTO reservationDTO) {
@@ -127,13 +127,13 @@ public class ReservationController {
         return reservationDTO;
     }
 
-    @GetMapping("/reservation/rooms")
+    @GetMapping("/rooms")
     @ResponseBody
     public List<Integer> getRooms() {
         return reservationReadService.getAllRoomNumbers();
     }
 
-    @GetMapping("/reservation/list")
+    @GetMapping("/list")
     @ResponseBody
     public List<ReservationDTO> getReservationList() {
         return reservationReadService.read();
