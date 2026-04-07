@@ -24,7 +24,7 @@ public class CheckInController {
     // 체크인 입력 페이지
     @GetMapping("/checkin")
     public String checkInPage() {
-        return "customer/checkin/checkIn";
+        return "/customer/checkin/checkin";
     }
 
     // 예약 조회 API (fetch 요청)
