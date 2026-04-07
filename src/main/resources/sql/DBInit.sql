@@ -220,7 +220,7 @@ CREATE TABLE toss_log
 (
     lno            BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '프라이머리 키',
     payment_id     BIGINT      NOT NULL COMMENT '결제번호',
-    payment_key    VARCHAR(200) COMMENT '토스 결제 키',
+    toss_key    VARCHAR(200) COMMENT '토스 결제 키',
     result_code    VARCHAR(20) COMMENT '결과코드 (성공/실패)',
     result_message VARCHAR(500) COMMENT '결과 메시지',
     log_content    TEXT COMMENT '로그 기록',
