@@ -1,4 +1,4 @@
-package hotel_kiosk.dto.tossPay;
+package hotel_kiosk.dto.customer;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

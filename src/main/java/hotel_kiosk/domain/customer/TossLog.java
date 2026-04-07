@@ -1,4 +1,4 @@
-package hotel_kiosk.domain.tossPay;
+package hotel_kiosk.domain.customer;
 
 import lombok.*;
 
