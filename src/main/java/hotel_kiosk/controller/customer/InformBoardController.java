@@ -18,7 +18,7 @@ import java.util.List;
 @Log4j2
 @Controller
 @RequiredArgsConstructor
-@RequestMapping("/customer")
+@RequestMapping("/JHotel")
 public class InformBoardController {
 
     private final InformBoardService informBoardService;

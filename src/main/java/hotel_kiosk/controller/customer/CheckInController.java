@@ -16,7 +16,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Log4j2
 @Controller
 @RequiredArgsConstructor
-@RequestMapping("/customer/checkin")
+@RequestMapping("/JHotel")
 public class CheckInController {
 
     private final ReservationIdService reservationIdService;
@@ -28,7 +28,7 @@ public class CheckInController {
     }
 
     // 예약 조회 API (fetch 요청)
-    @GetMapping("/search")
+    @GetMapping("/checkin/search")
     @ResponseBody
     public ResponseEntity<Object> searchReservation(@RequestParam String reservationId) {
         Optional<ReservationsDTO> result = reservationIdService.getOneReservation(reservationId);
@@ -39,7 +39,7 @@ public class CheckInController {
     }
 
     // 예약 상세 페이지
-    @GetMapping("/reservation_detail")
+    @GetMapping("/checkin/reservation_detail")
     public String reservationDetail(@ModelAttribute("reservationId") String reservationId, Model model) {
         Optional<ReservationsDTO> result = reservationIdService.getOneReservation(reservationId);
         if (result.isPresent()) {
@@ -48,7 +48,7 @@ public class CheckInController {
         return "customer/checkin/reservation_detail";
     }
 
-    @PostMapping("/reservation_detail")
+    @PostMapping("/checkin/reservation_detail")
     public String reservationDetail(@RequestParam String reservationId, RedirectAttributes redirectAttributes) {
         redirectAttributes.addFlashAttribute("reservationId",  reservationId);
         return "redirect:/customer/checkin/reservation_detail";
