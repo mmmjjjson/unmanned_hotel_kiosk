@@ -5,14 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hotel Kiosk</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="stylesheet" th:href="@{/css/customer/kiosk.css}"> <!-- 공통 css -->
-    <link rel="stylesheet" th:href="@{/css/customer/2action_btns.css}"> <!-- 메인 버튼 2개 css -->
+    <link rel="stylesheet" th:href="@{/css/customer/kiosk.css}">
     <link rel="stylesheet" th:href="@{/css/customer/header_main.css}">
     <link rel="stylesheet" th:href="@{/css/customer/top_title.css}">
     <link rel="stylesheet" th:href="@{/css/customer/modal.css}">
 
     <style>
-        /* ── 중앙 콘텐츠: 수직 중앙 ── */
         .center-block {
             display: flex;
             flex-direction: column;
@@ -24,7 +22,6 @@
             opacity: 0;
         }
 
-        /* ── 입력 카드 ── */
         .input-card {
             width: 100%;
             background: var(--surface);
@@ -34,25 +31,21 @@
             padding: 4cqw;
             display: flex;
             flex-direction: column;
-            gap: 3cqw;
+            gap: 2.5cqw;
         }
 
         .input-label {
-            font-family: 'Montserrat', sans-serif;
             font-size: 3.2cqw;
             font-weight: 500;
             color: var(--text);
-            letter-spacing: 0.02em;
         }
 
         .input-sub-label {
-            font-size: 2.4cqw;
-            font-weight: 400;
-            color: #888;
-            margin-bottom: 0.5cqw;
+            font-size: 2.2cqw;
+            color: #999;
+            margin-top: -1cqw;
         }
 
-        /* ── 예약번호 조합 행 ── */
         .reservation-id-row {
             display: flex;
             align-items: center;
@@ -66,109 +59,169 @@
             flex-shrink: 0;
         }
 
-        /* ── 달력 입력 ── */
-        .input-field-date {
-            flex: 1.4;
-            font-family: 'Montserrat', sans-serif;
-            font-size: 3cqw;
-            font-weight: 500;
-            color: var(--text);
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: 1.5cqw;
-            padding: 2.5cqw 2cqw;
-            outline: none;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
-            letter-spacing: 0.03em;
-            cursor: pointer;
-        }
-
-        .input-field-date:focus {
-            border-color: var(--green);
-            box-shadow: 0 0 0 0.4cqw rgba(30,77,58,0.1);
-            background: var(--surface);
-        }
-
-        /* ── 6자리 숫자 입력 ── */
-        .input-field-code {
+        .input-display {
             flex: 1;
             font-family: 'Montserrat', sans-serif;
-            font-size: 3.2cqw;
-            font-weight: 500;
+            font-size: 3.5cqw;
+            font-weight: 600;
             color: var(--text);
             background: var(--bg);
-            border: 1px solid var(--border);
+            border: 1.5px solid var(--border);
             border-radius: 1.5cqw;
             padding: 2.5cqw 2cqw;
-            outline: none;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
-            letter-spacing: 0.15em;
-            text-align: center;
+            min-height: 7cqw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: 0.2em;
+            cursor: pointer;
+            user-select: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+            /* 자식 span이 클릭 이벤트 가로채지 못하도록 */
+            pointer-events: auto;
+        }
+        .input-display * { pointer-events: none; }
+
+        .input-display.active {
+            border-color: var(--green);
+            background: var(--surface);
+            box-shadow: 0 0 0 0.5cqw rgba(30,77,58,0.12);
         }
 
-        .input-field-code::placeholder {
-            color: #bbb;
+        .input-display .ph {
+            color: #ccc;
             font-weight: 400;
+            font-size: 2.8cqw;
             letter-spacing: 0.05em;
         }
 
-        .input-field-code:focus {
-            border-color: var(--green);
-            box-shadow: 0 0 0 0.4cqw rgba(30,77,58,0.1);
-            background: var(--surface);
-        }
-
-        /* ── 예약 조회 버튼 ── */
         .btn-search {
             width: 100%;
-            font-size: 4cqw;
-            font-weight: 500;
+            font-size: 3.8cqw;
+            font-weight: 600;
             color: #fff;
-            background: #2e2e2e;
+            background: var(--green);
             border: none;
             border-radius: 1.8cqw;
             padding: 3cqw;
             cursor: pointer;
-            letter-spacing: 0.06em;
-            box-shadow: 0 1cqw 3cqw rgba(0,0,0,0.18);
-            transition: all 0.2s ease;
+            letter-spacing: 0.08em;
+            box-shadow: 0 1cqw 3cqw rgba(30,77,58,0.25);
+            transition: all 0.2s;
         }
-
-        .btn-search:hover  { background: #1a1a1a; box-shadow: 0 1.5cqw 4cqw rgba(0,0,0,0.28); }
+        .btn-search:hover  { background: var(--green-light); }
         .btn-search:active { transform: scale(0.99); }
 
-        @keyframes pulse {
-            0%, 100% {
-                box-shadow: 0 0 0 0.4cqw rgba(30, 77, 58, 0.2);
-            }
-            50% {
-                box-shadow: 0 0 0 0.8cqw rgba(30, 77, 58, 0.08);
-            }
+        /* ════════════════════════════
+           키패드 — kiosk 영역에 맞게 fixed
+        ════════════════════════════ */
+        #keypadOverlay {
+            position: fixed;
+            background: rgba(0,0,0,0.45);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 9999;
+            /* JS로 kiosk 위치에 맞춰 동적으로 설정 */
         }
 
-        /* 입장 애니메이션 */
+        #keypadPanel {
+            width: 100%;
+            background: var(--surface);
+            border-radius: 12px 12px 0 0;
+            padding: 10px 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
+        }
+
+        .kp-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .kp-step-wrap { display: flex; flex-direction: column; gap: 1px; }
+
+        .kp-step-label {
+            font-size: 9px;
+            font-weight: 500;
+            color: #aaa;
+            letter-spacing: 0.05em;
+        }
+
+        .kp-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .kp-preview {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+        }
+
+        .kp-preview .part       { color: #ccc; transition: color 0.2s; }
+        .kp-preview .part.done  { color: var(--text); }
+        .kp-preview .part.on    { color: var(--green); }
+        .kp-preview .sep        { color: #bbb; font-weight: 400; }
+
+        .kp-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+        }
+
+        .kp-btn {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 9px 0;
+            cursor: pointer;
+            transition: background 0.1s, transform 0.08s;
+            text-align: center;
+            user-select: none;
+        }
+        .kp-btn:active { background: #ddd; transform: scale(0.94); }
+
+        .kp-btn.zero  { grid-column: 2; }
+        .kp-btn.del   { background: #f4f4f4; font-size: 11px; color: #666; }
+        .kp-btn.del:active { background: #e0e0e0; }
+
+        .kp-btn.confirm {
+            grid-column: 1 / -1;
+            background: var(--green);
+            color: #fff;
+            font-size: 13px;
+            border: none;
+            border-radius: 7px;
+            padding: 10px 0;
+            letter-spacing: 0.06em;
+        }
+        .kp-btn.confirm:active { background: var(--green-light); }
+
         @keyframes fadeUp {
-            from {
-                opacity: 0;
-                transform: translateY(2cqw);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity:0; transform:translateY(2cqw); }
+            to   { opacity:1; transform:translateY(0); }
         }
-
-        .header {
-            animation: fadeUp 0.5s ease both 0.05s;
-            opacity: 0;
-        }
-
+        .header { animation: fadeUp 0.5s ease both 0.05s; opacity:0; }
     </style>
 </head>
 <body>
-
 <div class="kiosk">
-    <!-- 상단 네비 -->
+
     <div class="header">
         <button class="btn-home" onclick="goHome()">홈</button>
         <div class="tab-bar">
@@ -176,9 +229,7 @@
         </div>
     </div>
 
-    <!-- 중앙: 페이지 타이틀 + 예약번호 입력 카드 -->
     <div class="center-block">
-        <!-- 페이지 타이틀 바 -->
         <div class="page-title-bar">
             <div class="page-title-ko">체크인</div>
             <div class="page-title-en">CHECK-IN</div>
@@ -186,16 +237,21 @@
 
         <div class="input-card">
             <span class="input-label">예약 번호를 입력해 주세요</span>
-            <p class="input-sub-label">예약일자를 달력에서 선택하고, 뒤 6자리 코드를 입력해 주세요.</p>
+            <p class="input-sub-label">아래 칸을 터치하면 번호를 입력할 수 있습니다.</p>
+
             <div class="reservation-id-row">
-                <input class="input-field-date" id="reservationDate" type="date"
-                       title="예약일자 선택"/>
+                <div class="input-display" id="frontDisplay" onclick="openKeypad()">
+                    <span class="ph" id="frontPH">● ● ● ● ● ●</span>
+                    <span id="frontVal" style="display:none;"></span>
+                </div>
                 <span class="reservation-id-sep">-</span>
-                <input class="input-field-code" id="reservationCode" type="text"
-                       placeholder="6자리 코드" maxlength="6" inputmode="numeric"
-                       oninput="this.value=this.value.replace(/[^0-9]/g,'')"/>
+                <div class="input-display" id="backDisplay" onclick="openKeypad()">
+                    <span class="ph" id="backPH">● ● ● ● ● ●</span>
+                    <span id="backVal" style="display:none;"></span>
+                </div>
             </div>
-            <form method="post" id="reservationBtn" th:action="@{/customer/checkin/reservation_detail}">
+
+            <form method="post" id="reservationBtn" th:action="@{/JHotel/checkin/reservation_detail}">
                 <input type="hidden" id="hiddenReservationId" name="reservationId">
                 <button type="button" class="btn-search" onclick="searchReservation()">예약 조회</button>
             </form>
@@ -206,57 +262,194 @@
         <div class="modal-box">
             <span class="modal-msg">해당 정보로 조회된 예약이 없습니다.</span>
             <div class="modal-btns" style="grid-template-columns: 1fr;">
-                <button class="btn-modal-yes" onclick="closeNoReservationModal()">확 인</button>
+                <button class="btn-modal-yes" onclick="closeModal()">확 인</button>
             </div>
         </div>
     </div>
 
 </div>
 
+<!-- 키패드: kiosk 바깥, body 직속 → overflow 영향 없음 -->
+<div id="keypadOverlay" onclick="overlayClick(event)">
+    <div id="keypadPanel">
+        <div class="kp-header">
+            <div class="kp-step-wrap">
+                <span class="kp-step-label" id="kpStepLabel">STEP 1 / 2</span>
+                <span class="kp-title" id="kpTitle">앞 6자리 입력</span>
+            </div>
+            <div class="kp-preview">
+                <span class="part" id="pvFront">——————</span>
+                <span class="sep">-</span>
+                <span class="part" id="pvBack">——————</span>
+            </div>
+        </div>
+
+        <div class="kp-grid">
+            <button class="kp-btn" onclick="kpPress('1')">1</button>
+            <button class="kp-btn" onclick="kpPress('2')">2</button>
+            <button class="kp-btn" onclick="kpPress('3')">3</button>
+            <button class="kp-btn" onclick="kpPress('4')">4</button>
+            <button class="kp-btn" onclick="kpPress('5')">5</button>
+            <button class="kp-btn" onclick="kpPress('6')">6</button>
+            <button class="kp-btn" onclick="kpPress('7')">7</button>
+            <button class="kp-btn" onclick="kpPress('8')">8</button>
+            <button class="kp-btn" onclick="kpPress('9')">9</button>
+            <button class="kp-btn del" onclick="kpDel()">⌫</button>
+            <button class="kp-btn zero" onclick="kpPress('0')">0</button>
+            <button class="kp-btn del" onclick="kpClear()">전체삭제</button>
+            <button class="kp-btn confirm" id="kpConfirm" onclick="kpConfirm()">다음 →</button>
+        </div>
+    </div>
+</div>
+
 <script>
-    // 오늘 이후 날짜 비활성화
-    const today = new Date().toISOString().split('T')[0];
-    document.getElementById('reservationDate').max = today;
+    var step = 0;
+    var frontInput = '';
+    var backInput  = '';
+
+    function openKeypad() {
+        step = 0;
+        frontInput = '';
+        backInput  = '';
+        syncBoxes();
+
+        var kiosk = document.querySelector('.kiosk');
+        var r = kiosk.getBoundingClientRect();
+        var ov = document.getElementById('keypadOverlay');
+        ov.style.cssText = [
+            'position:fixed',
+            'display:flex',
+            'align-items:flex-end',
+            'justify-content:center',
+            'z-index:9999',
+            'left:'   + r.left   + 'px',
+            'top:'    + r.top    + 'px',
+            'width:'  + r.width  + 'px',
+            'height:' + r.height + 'px',
+            'background:rgba(0,0,0,0.45)'
+        ].join(';');
+
+        syncKpUI();
+    }
+
+    function overlayClick(e) {
+        if (e.target === document.getElementById('keypadOverlay')) {
+            closeKeypad();
+        }
+    }
+
+    function closeKeypad() {
+        document.getElementById('keypadOverlay').style.display = 'none';
+        document.getElementById('frontDisplay').classList.remove('active');
+        document.getElementById('backDisplay').classList.remove('active');
+    }
+
+    function kpPress(d) {
+        if (step === 0) {
+            if (frontInput.length < 6) frontInput += d;
+            if (frontInput.length === 6) {
+                setTimeout(function() { step = 1; syncKpUI(); }, 150);
+            }
+        } else {
+            if (backInput.length < 6) backInput += d;
+        }
+        syncKpUI();
+        syncBoxes();
+    }
+
+    function kpDel() {
+        if (step === 0) frontInput = frontInput.slice(0, -1);
+        else            backInput  = backInput.slice(0, -1);
+        syncKpUI();
+        syncBoxes();
+    }
+
+    function kpClear() {
+        if (step === 0) frontInput = '';
+        else            backInput  = '';
+        syncKpUI();
+        syncBoxes();
+    }
+
+    function kpConfirm() {
+        if (step === 0) {
+            if (frontInput.length !== 6) { alert('앞 6자리를 모두 입력해 주세요.'); return; }
+            step = 1;
+            syncKpUI();
+        } else {
+            if (backInput.length !== 6)  { alert('뒤 6자리를 모두 입력해 주세요.'); return; }
+            closeKeypad();
+        }
+    }
+
+    function syncKpUI() {
+        var s0 = (step === 0);
+        document.getElementById('kpStepLabel').textContent = s0 ? 'STEP 1 / 2' : 'STEP 2 / 2';
+        document.getElementById('kpTitle').textContent     = s0 ? '앞 6자리 입력' : '뒤 6자리 입력';
+        document.getElementById('kpConfirm').textContent   = s0 ? '다음 →' : '완 료';
+
+        var pf = document.getElementById('pvFront');
+        var pb = document.getElementById('pvBack');
+
+        pf.textContent = pad6(frontInput);
+        pf.className   = 'part' + (frontInput.length === 6 ? ' done' : (s0 ? ' on' : ''));
+
+        pb.textContent = pad6(backInput);
+        pb.className   = 'part' + (backInput.length  === 6 ? ' done' : (!s0 ? ' on' : ''));
+
+        document.getElementById('frontDisplay').classList.toggle('active', s0);
+        document.getElementById('backDisplay').classList.toggle('active', !s0);
+    }
+
+    function pad6(s) {
+        var out = s;
+        for (var i = s.length; i < 6; i++) out += '—';
+        return out;
+    }
+
+    function syncBoxes() {
+        setBox('frontPH', 'frontVal', frontInput);
+        setBox('backPH',  'backVal',  backInput);
+    }
+
+    function setBox(phId, valId, val) {
+        var ph = document.getElementById(phId);
+        var el = document.getElementById(valId);
+        if (val.length > 0) {
+            ph.style.display = 'none';
+            el.style.display = '';
+            el.textContent   = val;
+        } else {
+            ph.style.display = '';
+            el.style.display = 'none';
+        }
+    }
 
     function searchReservation() {
-        const dateVal = document.getElementById('reservationDate').value; // "2026-02-03"
-        const codeVal = document.getElementById('reservationCode').value.trim();
-
-        if (!dateVal) {
-            alert('예약일자를 선택해 주세요.');
+        if (frontInput.length !== 6 || backInput.length !== 6) {
+            openKeypad();
             return;
         }
-        if (codeVal.length !== 6) {
-            alert('뒤 6자리 코드를 정확히 입력해 주세요.');
-            return;
-        }
-
-        // YYYY-MM-DD → YYMMDD 변환
-        const datePart = dateVal.replace(/-/g, '').slice(2); // "260203"
-        const reservationId = datePart + '-' + codeVal;      // "260203-468031"
-
-        fetch('/customer/checkin/search?reservationId=' + reservationId)
-
-            .then(res => res.json())
-            .then(data => {
+        var reservationId = frontInput + '-' + backInput;
+        fetch('/JHotel/checkin/search?reservationId=' + reservationId)
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
                 if (!data || Object.keys(data).length === 0) {
                     document.getElementById('noReservationModal').classList.remove('hidden');
                 } else {
-                    document.querySelector('#hiddenReservationId').value = reservationId
-                    document.querySelector('#reservationBtn').submit();
+                    document.getElementById('hiddenReservationId').value = reservationId;
+                    document.getElementById('reservationBtn').submit();
                 }
             })
-            .catch(() => {
+            .catch(function() {
                 document.getElementById('noReservationModal').classList.remove('hidden');
             });
     }
 
-    function closeNoReservationModal() {
+    function closeModal() {
         document.getElementById('noReservationModal').classList.add('hidden');
     }
 </script>
 <script th:src="@{/js/customer/header.js}"></script>
-<script th:src="@{/js/customer/2actionBtns.js}"></script>
 </body>
 </html>
-
