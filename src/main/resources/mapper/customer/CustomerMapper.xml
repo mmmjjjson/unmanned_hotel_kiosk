@@ -7,7 +7,7 @@
         select * from inform_board;
     </select>
     <select id="selectOneReservation" resultType="hotel_kiosk.domain.customer.Reservations">
-        select * from reservations where reservation_id = #{reservationId and status = Reserved};
+        select * from reservations where reservation_id = #{reservationId} and status = 'Reserved';
     </select>
     <select id="selectOneMember" resultType="hotel_kiosk.domain.customer.Members">
         select * from members where member_no = #{memberNo}
