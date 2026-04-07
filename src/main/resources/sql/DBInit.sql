@@ -28,15 +28,6 @@ CREATE TABLE admin
     fail_count    INT                                            DEFAULT 0 COMMENT '로그인 실패 횟수'
 );
 
--- 1-2 관리자 로그 관리 --> 일단 보류
-# CREATE TABLE admin_log
-# (
-#     log_id      BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '로그 ID',
-#     admin_id    VARCHAR(20) COMMENT '작업한 관리자 아이디',
-#     action_type ENUM ('CREATE', 'UPDATE', 'DELETE', 'STATUS_CHANGE') NOT NULL COMMENT '작업 유형',
-#     FOREIGN KEY (admin_id) REFERENCES auth (admin_id)
-# );
-
 -- 2. 고객 정보
 CREATE TABLE members
 (
@@ -51,7 +42,7 @@ CREATE TABLE members
     CHECK (member_point >= 0)
 );
 
--- 3. 객실 정보 (정적)
+-- 3. 객실 정보
 CREATE TABLE room_master
 (
     room_no     INT PRIMARY KEY COMMENT '객실 호수',
@@ -102,7 +93,7 @@ CREATE TABLE stocks
     stock_status ENUM ('Clear', 'Shortage', 'Warning') COMMENT '재고 보유 상태'
 );
 
--- 7. 공지사항
+-- 7. 호텔 공지사항
 CREATE TABLE inform_board
 (
     inform_id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '게시글 ID',
@@ -113,7 +104,7 @@ CREATE TABLE inform_board
     mod_date  DATE COMMENT '수정일'
 );
 
--- 8. 실시간 객실 상태 (동적)
+-- 8. 실시간 객실 상태 (동적 데이터)
 CREATE TABLE room_status
 (
     room_no        INT PRIMARY KEY COMMENT '객실 호수',
@@ -143,7 +134,7 @@ CREATE TABLE reservations
     FOREIGN KEY (member_no) REFERENCES members (member_no)
 );
 
--- 9-1. reservation_id 형식 지정
+--  reservation_id 트리거 지정
 DELIMITER $$
 
 CREATE TRIGGER before_insert_reservation
@@ -168,7 +159,8 @@ END$$
 
 DELIMITER ;
 
--- 10. 예약 옵션 기록
+
+-- 10. 예약번호별 옵션 내역
 CREATE TABLE options_record
 (
     option_record_id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '예약별 옵션 기록 ID',
@@ -193,11 +185,12 @@ CREATE TABLE payments
     total_charge  INT                  NOT NULL COMMENT '최종 결제 금액',
     sms_status    ENUM ('Success', 'Sending', 'Failed') COMMENT '결제 완료 문자 발송 여부',
     pay_status    ENUM ('Success', 'Waiting', 'Refund', 'Failed') COMMENT '결제 여부',
+    toss_key   VARCHAR(200)         UNIQUE COMMENT '토스 결제 키',
     status_at     DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '결제 상태 처리 일시',
     FOREIGN KEY (idx) REFERENCES reservations (idx)
 );
 
--- 12. 포인트 내역 (FK 때문에 뒤에 생성)
+-- 12. 포인트 내역
 CREATE TABLE members_point
 (
     point_id    BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '포인트 ID',
@@ -221,3 +214,21 @@ CREATE TABLE pricing_policy_room
     FOREIGN KEY (policy_id) REFERENCES pricing_policy (policy_id),
     FOREIGN KEY (room_no) REFERENCES room_master (room_no)
 );
+
+-- 14. 결제 로그 테이블
+CREATE TABLE toss_log
+(
+    lno            BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '프라이머리 키',
+    payment_id     BIGINT      NOT NULL COMMENT '결제번호',
+    payment_key    VARCHAR(200) COMMENT '토스 결제 키',
+    result_code    VARCHAR(20) COMMENT '결과코드 (성공/실패)',
+    result_message VARCHAR(500) COMMENT '결과 메시지',
+    log_content    TEXT COMMENT '로그 기록',
+    created_at     DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '생성일시',
+    FOREIGN KEY (payment_id) REFERENCES payments (payment_id)
+);
+
+
+# 관리자 데이터 생성
+INSERT INTO admin (admin_id, password, admin_name, admin_email, admin_phone, admin_grade, last_login_ip, statement)
+VALUES ('admin', '$2a$10$p9NAgxpXX.xFki1xFNOR9OLQqAPFVhEVaQo3zAP0BauaezCWRGBci', '관리자', 'admin@test.com', '010-1234-5678', 'SUPER', '192.168.0.1', 'Working');

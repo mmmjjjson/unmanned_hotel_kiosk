@@ -8,6 +8,7 @@
         SELECT *
         FROM hotel_kiosk.members m JOIN hotel_kiosk.reservations r
         ON m.member_no = r.member_no
+        GROUP BY m.member_no
         ORDER BY m.member_no
     </select>
 
