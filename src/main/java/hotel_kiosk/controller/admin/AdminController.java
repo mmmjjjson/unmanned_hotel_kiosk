@@ -2,8 +2,10 @@ package hotel_kiosk.controller.admin;
 
 import hotel_kiosk.domain.admin.Admin;
 import hotel_kiosk.dto.admin.AdminDTO;
+import hotel_kiosk.dto.admin.OptionsMasterDTO;
 import hotel_kiosk.dto.admin.PricingPolicyDTO;
 import hotel_kiosk.service.admin.AdminService;
+import hotel_kiosk.service.admin.OptionService;
 import hotel_kiosk.service.admin.PolicyService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -22,34 +24,9 @@ import java.util.Map;
 @Log4j2
 @RequiredArgsConstructor
 public class AdminController {
+    private final OptionService optionService;
     private final PolicyService policyService;
     private final AdminService adminService;
-
-//    @GetMapping("/dashboard")
-//    public String dashboard(Model model, Authentication authentication) {
-//        // 로그인 사용자 정보
-//        model.addAttribute("adminId", authentication.getName());
-//
-//        // 메뉴 활성화
-//        model.addAttribute("currentMenu", "dashboard");
-//
-//        return "admin/main/dashboard";
-//    }
-
-//    @GetMapping("/room")
-//    public String room() {
-//        return "admin/operation/room/room";
-//    }
-
-//    @GetMapping("/customer")
-//    public String member() {
-//        return "admin/operation/customer/customer";
-//    }
-
-//    @GetMapping("/reservation")
-//    public String reservation() {
-//        return "admin/operation/reservation/reservation";
-//    }
 
     @GetMapping("/account")
     public String account() {
@@ -76,6 +53,10 @@ public class AdminController {
 
     @GetMapping("/policy")
     public String policy(Model model) {
+        // 옵션 정책 목록
+        List<OptionsMasterDTO> options = optionService.getAll();
+        model.addAttribute("options", options);
+
         // 시즌 정책 목록
         List<PricingPolicyDTO> seasons = policyService.getAll();
         model.addAttribute("seasons", seasons);

@@ -34,17 +34,17 @@ document.addEventListener('DOMContentLoaded', () => {
 const reservation = (() => {
 
     const STATUS_MAP = {
-        Reserved: { label: '대기', class: 'badge-yellow' },
-        In: { label: '체크인', class: 'badge-blue' },
-        Out: { label: '체크아웃', class: 'badge-orange' },
-        Cancelled: { label: '취소', class: 'badge-red' }
+        Reserved: {label: '대기', class: 'badge-yellow'},
+        In: {label: '체크인', class: 'badge-blue'},
+        Out: {label: '체크아웃', class: 'badge-orange'},
+        Cancelled: {label: '취소', class: 'badge-red'}
     };
 
     /** 예약 목록 조회 */
     function search() {
         const keyword = document.querySelector('#res-keyword')?.value.trim();
-        const date    = document.querySelector('#res-date')?.value;
-        const status  = document.querySelector('#res-status')?.value;
+        const date = document.querySelector('#res-date')?.value;
+        const status = document.querySelector('#res-status')?.value;
         console.log(keyword, date, status)
         if (!keyword && !date && !status) {
             alert("검색어를 입력하세요");
@@ -115,13 +115,16 @@ const reservation = (() => {
     /** 저장 */
     function save(id) {
         const payload = {
-            checkinDate  : document.querySelector('#res-edit-checkin')?.value,
-            checkoutDate : document.querySelector('#res-edit-checkout')?.value,
-            roomNo   : Number(document.querySelector('#res-edit-room')?.value),
-            memo     : document.querySelector('#res-edit-memo')?.value,
+            checkinDate: document.querySelector('#res-edit-checkin')?.value,
+            checkoutDate: document.querySelector('#res-edit-checkout')?.value,
+            roomNo: Number(document.querySelector('#res-edit-room')?.value),
+            memo: document.querySelector('#res-edit-memo')?.value,
         };
         _ajax('PUT', `/admin/reservation/${id}`, payload, (err) => {
-            if (err) { alert('저장 실패'); return; }
+            if (err) {
+                alert('저장 실패');
+                return;
+            }
             closeModal('modal-res-detail');
             loadReservations();
         });
@@ -131,8 +134,11 @@ const reservation = (() => {
     function changeStatus(id, status) {
         console.log("id: " + id)
 
-        _ajax('PUT', `/admin/reservation/${id}/status`, { status }, (err) => {
-            if (err) { alert('상태 변경 실패'); return; }
+        _ajax('PUT', `/admin/reservation/${id}/status`, {status}, (err) => {
+            if (err) {
+                alert('상태 변경 실패');
+                return;
+            }
             alert(status + '으로 변경되었습니다.')
         });
     }
@@ -177,7 +183,7 @@ const reservation = (() => {
         });
     }
 
-    return { search, loadDetail, save, changeStatus };
+    return {search, loadDetail, save, changeStatus};
 })();
 
 
@@ -191,6 +197,7 @@ const room = (() => {
             renderGrid(data)
         });
     }
+
     const CHIP = {
         CHECKIN: {
             class: 'chip-checkin',
@@ -230,7 +237,7 @@ const room = (() => {
         document.querySelectorAll('.floor-tab').forEach(t => t.classList.remove('active'));
         btn.classList.add('active');
         const floor = btn.dataset.floor;
-        _ajax('GET', `/admin/room/${floor}`, { floor }, (err, data) => {
+        _ajax('GET', `/admin/room/${floor}`, {floor}, (err, data) => {
             if (err) return;
             console.log(floor);
             renderGrid(data);
@@ -257,7 +264,7 @@ const room = (() => {
         }).join('');
     }
 
-    function openDetail(id ,no) {
+    function openDetail(id, no) {
         console.log(id);
         console.log(no);
         _ajax('GET', `/admin/room/${id}/${no}`, {}, (err, data) => {
@@ -268,14 +275,14 @@ const room = (() => {
             currentRoomId = no;
             console.log(data.currentStatus);
 
-            document.getElementById('rd-no').textContent     = data.roomNo;
-            document.getElementById('rd-name').value   = data.roomName;
-            document.getElementById('rd-type').value   = data.roomType;
-            document.getElementById('rd-view').value   = data.roomView;
-            document.getElementById('rd-price').value  = data.basePrice;
+            document.getElementById('rd-no').textContent = data.roomNo;
+            document.getElementById('rd-name').value = data.roomName;
+            document.getElementById('rd-type').value = data.roomType;
+            document.getElementById('rd-view').value = data.roomView;
+            document.getElementById('rd-price').value = data.basePrice;
             document.getElementById('rd-people').value = data.maxPeople;
-            document.getElementById('rd-bed').value   = data.bedType;
-            document.getElementById('rd-area').value   = data.area;
+            document.getElementById('rd-bed').value = data.bedType;
+            document.getElementById('rd-area').value = data.area;
             document.getElementById('rd-status').value = data.currentStatus;
 
             openModal('modal-room-detail');
@@ -289,8 +296,8 @@ const room = (() => {
 
     function search() {
         const keyword = document.querySelector('#room-keyword')?.value.trim();
-        const status  = document.querySelector('#room-type-filter')?.value;
-        const floor   = getCurrentFloor();
+        const status = document.querySelector('#room-type-filter')?.value;
+        const floor = getCurrentFloor();
 
         console.log(keyword, status, floor)
 
@@ -318,18 +325,21 @@ const room = (() => {
 
     function register() {
         const payload = {
-            roomNo       : document.querySelector('#reg-room-no')?.value,
-            roomName     : document.querySelector('#reg-room-name')?.value,
-            roomType     : document.querySelector('#reg-room-type')?.value,
-            roomView     : document.querySelector('#reg-room-view')?.value,
-            basePrice    : document.querySelector('#reg-room-price')?.value,
-            maxPeople    : document.querySelector('#reg-room-people')?.value,
-            bedType      : document.querySelector('#reg-room-bed')?.value,
-            area         : document.querySelector('#reg-room-area')?.value,
-            currentStatus   : document.querySelector('#reg-room-status')?.value,
+            roomNo: document.querySelector('#reg-room-no')?.value,
+            roomName: document.querySelector('#reg-room-name')?.value,
+            roomType: document.querySelector('#reg-room-type')?.value,
+            roomView: document.querySelector('#reg-room-view')?.value,
+            basePrice: document.querySelector('#reg-room-price')?.value,
+            maxPeople: document.querySelector('#reg-room-people')?.value,
+            bedType: document.querySelector('#reg-room-bed')?.value,
+            area: document.querySelector('#reg-room-area')?.value,
+            currentStatus: document.querySelector('#reg-room-status')?.value,
         };
         _ajax('POST', '/admin/room', payload, (err) => {
-            if (err) { alert('등록 실패'); return; }
+            if (err) {
+                alert('등록 실패');
+                return;
+            }
             closeModal('modal-room-reg');
             openModal('modal-room-reg-done');
             alert("등록 성공");
@@ -340,15 +350,15 @@ const room = (() => {
 
     function modify() {
         const payload = {
-            roomNo     : currentRoomId,
-            roomName   : document.getElementById('rd-name').value,
-            roomType   : document.getElementById('rd-type').value,
-            roomView   : document.getElementById('rd-view').value,
-            basePrice  : document.getElementById('rd-price').value,
-            maxPeople  : document.getElementById('rd-people').value,
-            bedType    : document.getElementById('rd-bed').value,
-            area       : document.getElementById('rd-area').value,
-            currentStatus : document.getElementById('rd-status').value
+            roomNo: currentRoomId,
+            roomName: document.getElementById('rd-name').value,
+            roomType: document.getElementById('rd-type').value,
+            roomView: document.getElementById('rd-view').value,
+            basePrice: document.getElementById('rd-price').value,
+            maxPeople: document.getElementById('rd-people').value,
+            bedType: document.getElementById('rd-bed').value,
+            area: document.getElementById('rd-area').value,
+            currentStatus: document.getElementById('rd-status').value
         };
 
         const floor = getCurrentFloor(); // 현재 층 필요
@@ -357,7 +367,10 @@ const room = (() => {
         console.log("수정 payload:", payload);
         console.log(floor, currentRoomId)
         _ajax('PUT', `/admin/room/${floor}/${currentRoomId}`, payload, (err) => {
-            if (err) {alert('수정 실패');return;}
+            if (err) {
+                alert('수정 실패');
+                return;
+            }
 
             alert('수정 성공');
 
@@ -375,8 +388,14 @@ const room = (() => {
         }
         console.log(id);
         _ajax('DELETE', `/admin/room/${id}`, {}, (err, data) => {
-            if (err?.status === 409) { openModal('modal-room-delete-check'); return; }
-            if (err) { alert('삭제 실패'); return; }
+            if (err?.status === 409) {
+                openModal('modal-room-delete-check');
+                return;
+            }
+            if (err) {
+                alert('삭제 실패');
+                return;
+            }
             console.log(id);
             console.log(data);
             alert("삭제 성공")
@@ -386,7 +405,7 @@ const room = (() => {
         });
     }
 
-    return { switchFloor, search, modify, openDetail, register, remove };
+    return {switchFloor, search, modify, openDetail, register, remove};
 })();
 
 
@@ -401,7 +420,7 @@ const customer = (() => {
             alert("검색어를 입력하세요");
             return;
         }
-        _ajax('GET', `/admin/customer/search?keyword=${encodeURIComponent(keyword)}`, { keyword }, (err, data) => {
+        _ajax('GET', `/admin/customer/search?keyword=${encodeURIComponent(keyword)}`, {keyword}, (err, data) => {
             if (err) {
                 console.log(err)
                 return;
@@ -418,18 +437,18 @@ const customer = (() => {
                 const el = document.querySelector(sel);
                 if (el) el.textContent = val ?? '-';
             };
-            set('#cust-name',    data.memberName);
+            set('#cust-name', data.memberName);
             console.log(data.memberName)
-            set('#cust-phone',   data.memberPhone);
+            set('#cust-phone', data.memberPhone);
             console.log(data.memberPhone)
-            set('#cust-birth',   data.memberBirth);
+            set('#cust-birth', data.memberBirth);
             console.log(data.memberBirth)
-            set('#cust-cnt',     data.reservationCount + '회');
+            set('#cust-cnt', data.reservationCount + '회');
             console.log(data.reservationCount)
-            set('#cust-pay',     '₩' + Number(data.totalPayment).toLocaleString());
-            set('#cust-point',   data.memberPoint + ' pt');
+            set('#cust-pay', '₩' + Number(data.totalPayment).toLocaleString());
+            set('#cust-point', data.memberPoint + ' pt');
             console.log(data.memberPoint)
-            set('#cust-visit',   data.lastVisit);
+            set('#cust-visit', data.lastVisit);
         });
     }
 
@@ -444,7 +463,7 @@ const customer = (() => {
       </tr>`).join('');
     }
 
-    return { search, loadDetail };
+    return {search, loadDetail};
 })();
 
 
@@ -453,7 +472,7 @@ const customer = (() => {
 ══════════════════════════════════════════════════════ */
 const refund = (() => {
     function load(status) {
-        _ajax('GET', '/api/admin/refunds', { status }, (err, data) => {
+        _ajax('GET', '/api/admin/refunds', {status}, (err, data) => {
             if (err) return;
             renderTable(data?.list ?? []);
         });
@@ -469,8 +488,11 @@ const refund = (() => {
 
     function approve(id) {
         const reason = document.querySelector('#refund-reason')?.value;
-        _ajax('POST', `/api/admin/refunds/${id}/approve`, { reason }, (err) => {
-            if (err) { alert('환불 처리 실패'); return; }
+        _ajax('POST', `/api/admin/refunds/${id}/approve`, {reason}, (err) => {
+            if (err) {
+                alert('환불 처리 실패');
+                return;
+            }
             closeModal('modal-refund');
             load();
         });
@@ -498,7 +520,7 @@ const refund = (() => {
       </tr>`).join('');
     }
 
-    return { load, openRefundModal, approve };
+    return {load, openRefundModal, approve};
 })();
 
 
@@ -512,6 +534,7 @@ const stock = (() => {
             renderList(data);
         });
     }
+
     function search() {
         const keyword = document.querySelector('#search-keyword')?.value.trim();
         const status = document.querySelector('#search-status')?.value;
@@ -552,18 +575,21 @@ const stock = (() => {
 
     function register() {
         const payload = {
-            stockName   : document.querySelector('#inv-name')?.value,
-            stockCount  : document.querySelector('#inv-qty')?.value,
-            minStock    : document.querySelector('#inv-min')?.value,
-            location    : document.querySelector('#inv-loc')?.value,
+            stockName: document.querySelector('#inv-name')?.value,
+            stockCount: document.querySelector('#inv-qty')?.value,
+            minStock: document.querySelector('#inv-min')?.value,
+            location: document.querySelector('#inv-loc')?.value,
         };
         console.log(payload);
         _ajax('POST', '/admin/stock', payload, (err) => {
-            if (err) { alert('등록 실패'); return; }
+            if (err) {
+                alert('등록 실패');
+                return;
+            }
             document.querySelector('#inv-name').value = '';
-            document.querySelector('#inv-qty').value  = '';
-            document.querySelector('#inv-min').value  = '';
-            document.querySelector('#inv-loc').value  = '';
+            document.querySelector('#inv-qty').value = '';
+            document.querySelector('#inv-min').value = '';
+            document.querySelector('#inv-loc').value = '';
             alert("등록 성공");
             load();
         });
@@ -577,13 +603,16 @@ const stock = (() => {
             return;
         }
         const payload = {
-            stockCount  : document.querySelector('#inv-edit-qty')?.value,
-            minStock    : document.querySelector('#inv-edit-min')?.value,
-            location    : document.querySelector('#inv-edit-loc')?.value,
+            stockCount: document.querySelector('#inv-edit-qty')?.value,
+            minStock: document.querySelector('#inv-edit-min')?.value,
+            location: document.querySelector('#inv-edit-loc')?.value,
         };
         console.log(payload);
         _ajax('PUT', `/admin/stock/${id}`, payload, (err) => {
-            if (err) { alert('수정 실패'); return; }
+            if (err) {
+                alert('수정 실패');
+                return;
+            }
             closeModal('modal-inv-edit');
             load();
         });
@@ -594,10 +623,14 @@ const stock = (() => {
         if (!container) return;
         container.innerHTML = list.map(item => {
             const pct = Math.min(100, Math.round(item.stockCount / item.minStock * 100));
-            const { color, badge, badgeCls } =
-                item.stockCount < item.minStock * 0.5  ? { color: 'var(--c-red)',    badge: '부족', badgeCls: 'badge-red' } :
-                    item.stockCount < item.minStock        ? { color: 'var(--c-yellow)', badge: '경고', badgeCls: 'badge-yellow' } :
-                        { color: 'var(--c-green)',  badge: '정상', badgeCls: 'badge-green' };
+            const {color, badge, badgeCls} =
+                item.stockCount < item.minStock * 0.5 ? {color: 'var(--c-red)', badge: '부족', badgeCls: 'badge-red'} :
+                    item.stockCount < item.minStock ? {
+                            color: 'var(--c-yellow)',
+                            badge: '경고',
+                            badgeCls: 'badge-yellow'
+                        } :
+                        {color: 'var(--c-green)', badge: '정상', badgeCls: 'badge-green'};
             return `
         <div class="inv-item">
           <div class="inv-ico">📦</div>
@@ -631,7 +664,7 @@ const stock = (() => {
         openEdit(id, name, qty, min);
     }
 
-    return { load, register, update, search, openEditFromBtn };
+    return {load, register, update, search, openEditFromBtn};
 })();
 
 
@@ -651,6 +684,10 @@ const policy = (() => {
             .forEach(id => {
                 document.getElementById(id).style.display = (id === targetId ? '' : 'none');
             });
+
+        if (targetId === 'policy-season') {
+            resetForm();
+        }
     }
 
     let isEditMode = false;  // false = 등록 / true = 수정
@@ -715,7 +752,6 @@ const policy = (() => {
 
     /* 시즌 등록 */
     function addSeason() {
-
         if (isEditMode) {
             alert('신규 등록은 초기화 후 사용하세요.');
             return;
@@ -726,22 +762,20 @@ const policy = (() => {
 
         axios.post('/admin/policy', data)
             .then(() => {
-                alert('등록 완료되었습니다.')
-                location.reload()
+                alert('등록 완료되었습니다.');
+                resetForm();
             })
             .catch(handleError);
     }
 
     /* 시즌 수정 */
     function updateSeason() {
-
         if (!isEditMode) {
             alert('수정할 항목을 선택하세요.');
             return;
         }
 
         const policyId = document.getElementById('season-id').value;
-
         if (!policyId) {
             alert('정책 ID가 없습니다.');
             return;
@@ -752,8 +786,8 @@ const policy = (() => {
 
         axios.put(`/admin/policy/${policyId}`, data)
             .then(() => {
-                alert('저장 완료되었습니다.')
-                location.reload()
+                alert('저장 완료되었습니다.');
+                resetForm();
             })
             .catch(handleError);
     }
@@ -783,7 +817,7 @@ const policy = (() => {
         axios.put('/admin/policy/weekly', list)
             .then(() => {
                 alert('요일 정책 저장 완료되었습니다.');
-                location.reload();
+                resetForm();
             })
             .catch(handleError);
     }
@@ -818,7 +852,7 @@ const policy = (() => {
 
     /* ═════ 옵션 영역 ═════ */
     function loadOptions() {
-        axios.get('/api/admin/policy/options')
+        axios.get('/api/admin/policy/policy')
             .then(res => renderOptionTable(res.data?.list ?? []))
             .catch(handleError);
     }
@@ -826,16 +860,28 @@ const policy = (() => {
     function registerOption() {
         const payload = {
             name: document.querySelector('#opt-name')?.value.trim(),
-            adult: document.querySelector('#opt-adult')?.value.trim(),
-            child: document.querySelector('#opt-child')?.value.trim() || null,
+            category: document.querySelector('#opt-category')?.value.trim(),
+            target: document.querySelector('#opt-target')?.value.trim(),
+            price: 0
         };
-        if (!payload.name || !payload.adult) {
-            alert('옵션명과 대인 요금은 필수입니다.');
+
+        if (!payload.name) {
+            alert('옵션명은 필수입니다.');
             return;
+
+        }
+
+        if (payload.target === 'Common') {
+            payload.price = document.getElementById("opt-common").value;
+        } else if (payload.target === 'Adult') {
+            payload.price = document.getElementById("opt-adult").value;
+        } else if (payload.target === 'Child') {
+            payload.price = document.getElementById("opt-child").value;
         }
 
         axios.post('/api/admin/policy/options', payload)
             .then(() => {
+                alert('등록 완료되었습니다.');
                 closeModal('modal-option-reg');
                 loadOptions();
             })
@@ -844,10 +890,14 @@ const policy = (() => {
 
     function updateOption() {
         const id = document.querySelector('#opt-edit-id')?.value;
+
         const payload = {
-            name: document.querySelector('#opt-edit-name')?.value.trim(),
+            id: document.querySelector('#opt-edit-id')?.value.trim(),
+            name: document.querySelector('#opt-name')?.value.trim(),
+            target: document.querySelector('#opt-target')?.value.trim(),
             adult: document.querySelector('#opt-edit-adult')?.value.trim(),
-            child: document.querySelector('#opt-edit-child')?.value.trim() || null,
+            child: document.querySelector('#opt-edit-child')?.value.trim(),
+            price: 0
         };
 
         axios.put(`/api/admin/policy/options/${id}`, payload)
@@ -859,11 +909,46 @@ const policy = (() => {
     }
 
     function openOptionEdit(id, name, adult, child) {
-        document.querySelector('#opt-edit-id').value = id;
-        document.querySelector('#opt-edit-name').value = name;
-        document.querySelector('#opt-edit-adult').value = adult;
-        document.querySelector('#opt-edit-child').value = child;
+        document.getElementById("opt-edit-id").value = id;
+        document.getElementById("opt-edit-name").value = name;
+
+        document.getElementById("opt-edit-adult").value = '';
+        document.getElementById("opt-edit-child").value = '';
+
+        // 대상별 값 세팅
+        if (policy.target === 'Adult') {
+            document.getElementById("opt-edit-adult").value = policy.price;
+        } else if (policy.target === 'Child') {
+            document.getElementById("opt-edit-child").value = policy.price;
+        }
+
         openModal('modal-option-edit');
+    }
+
+    function changeTarget() {
+
+        const target = document.getElementById("opt-target").value;
+
+        const common = document.getElementById("opt-common");
+        const adult = document.getElementById("opt-adult");
+        const child = document.getElementById("opt-child");
+
+        // 전체 비활성화
+        common.disabled = true;
+        adult.disabled = true;
+        child.disabled = true;
+
+        common.value = '';
+        adult.value = '';
+        child.value = '';
+
+        if (target === 'Common') {
+            common.disabled = false;
+        } else if (target === 'Adult') {
+            adult.disabled = false;
+        } else if (target === 'Child') {
+            child.disabled = false;
+        }
     }
 
     function renderOptionTable(list) {
@@ -893,12 +978,16 @@ const policy = (() => {
         loadOptions,
         registerOption,
         updateOption,
-        openOptionEdit
+        openOptionEdit,
+        changeTarget
     };
 })();
 
 document.addEventListener('DOMContentLoaded', () => {
-    if (document.getElementById('page-policy')) policy.loadOptions();
+    if (document.getElementById('page-policy')) {
+        policy.loadOptions();
+        policy.resetForm();
+    }
 });
 
 
@@ -908,7 +997,9 @@ document.addEventListener('DOMContentLoaded', () => {
 const statistic = (() => {
     function switchTab(el, targetId) {
         document.querySelectorAll('#stats-tab-bar .tab-item').forEach(t => t.classList.remove('active'));
+
         el.classList.add('active');
+
         ['stats-revenue', 'stats-occupancy', 'stats-options'].forEach(id => {
             document.getElementById(id).style.display = id === targetId ? '' : 'none';
         });

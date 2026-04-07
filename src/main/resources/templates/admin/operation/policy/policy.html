@@ -14,7 +14,7 @@
 
     <!-- ══ 시즌 / 요일 ══ -->
     <div id="policy-season">
-        <div class="dash-grid" style="grid-template-columns:1fr 340px">
+        <div class="dash-grid" style="grid-template-columns:1fr 1fr">
 
             <!-- 시즌 등록 폼 -->
             <div class="card" style="align-self:start">
@@ -66,36 +66,38 @@
                 </div>
 
                 <div class="card-body">
-                    <table class="tbl">
-                        <thead>
-                        <tr>
-                            <th>시즌명</th>
-                            <th>반복</th>
-                            <th>기간</th>
-                            <th>요금</th>
-                        </tr>
-                        </thead>
+                    <div style="max-height:420px; overflow-y:auto;">
+                        <table class="tbl">
+                            <thead>
+                            <tr>
+                                <th>시즌명</th>
+                                <th>반복</th>
+                                <th>기간</th>
+                                <th>요금</th>
+                            </tr>
+                            </thead>
 
-                        <tbody>
-                        <tr th:each="s : ${seasons}"
-                            th:data-id="${s.policyId}"
-                            th:data-name="${s.policyName}"
-                            th:data-repeat="${s.repeatType}"
-                            th:data-start="${s.startDate}"
-                            th:data-end="${s.endDate}"
-                            th:data-rate="${s.discountRate}" onclick="policy.selectSeasonFromRow(this)">
+                            <tbody>
+                            <tr th:each="s : ${seasons}"
+                                th:data-id="${s.policyId}"
+                                th:data-name="${s.policyName}"
+                                th:data-repeat="${s.repeatType}"
+                                th:data-start="${s.startDate}"
+                                th:data-end="${s.endDate}"
+                                th:data-rate="${s.discountRate}" onclick="policy.selectSeasonFromRow(this)">
 
-                            <td th:text="${s.policyName}"></td>
-                            <td th:text="${s.repeatType == 'Monthly'} ? '월별' :
+                                <td th:text="${s.policyName}"></td>
+                                <td th:text="${s.repeatType == 'Monthly'} ? '월별' :
                                         (${s.repeatType == 'Weekly'} ? '주별' :
                                         (${s.repeatType == 'None'} ? '-' : s.repeatType))
                                     "></td>
-                            <td th:text="${s.startDate + ' ~ ' + s.endDate}"></td>
-                            <td th:text="${s.discountRate > 0 ? '+' + s.discountRate + '%' : s.discountRate + '%'}">
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
+                                <td th:text="${s.startDate + ' ~ ' + s.endDate}"></td>
+                                <td th:text="${s.discountRate > 0 ? '+' + s.discountRate + '%' : s.discountRate + '%'}">
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
@@ -108,34 +110,34 @@
 
             <div class="card-body">
                 <div class="weekday-grid">
-                        <div class="wd-cell" data-day="1">
-                            <div class="wd-name">월</div>
-                            <input class="wd-inp" th:value="${weekdayMap[1]}">
-                        </div>
-                        <div class="wd-cell" data-day="2">
-                            <div class="wd-name">화</div>
-                            <input class="wd-inp" th:value="${weekdayMap[2]}">
-                        </div>
-                        <div class="wd-cell" data-day="3">
-                            <div class="wd-name">수</div>
-                            <input class="wd-inp" th:value="${weekdayMap[3]}">
-                        </div>
-                        <div class="wd-cell" data-day="4">
-                            <div class="wd-name">목</div>
-                            <input class="wd-inp" th:value="${weekdayMap[4]}">
-                        </div>
-                        <div class="wd-cell weekend" data-day="5">
-                            <div class="wd-name">금</div>
-                            <input class="wd-inp" th:value="${weekdayMap[5]}">
-                        </div>
-                        <div class="wd-cell weekend" data-day="6">
-                            <div class="wd-name">토</div>
-                            <input class="wd-inp" th:value="${weekdayMap[6]}">
-                        </div>
-                        <div class="wd-cell weekend" data-day="7">
-                            <div class="wd-name">일</div>
-                            <input class="wd-inp" th:value="${weekdayMap[7]}">
-                        </div>
+                    <div class="wd-cell" data-day="1">
+                        <div class="wd-name">월</div>
+                        <input class="wd-inp" th:value="${weekdayMap[1]}">
+                    </div>
+                    <div class="wd-cell" data-day="2">
+                        <div class="wd-name">화</div>
+                        <input class="wd-inp" th:value="${weekdayMap[2]}">
+                    </div>
+                    <div class="wd-cell" data-day="3">
+                        <div class="wd-name">수</div>
+                        <input class="wd-inp" th:value="${weekdayMap[3]}">
+                    </div>
+                    <div class="wd-cell" data-day="4">
+                        <div class="wd-name">목</div>
+                        <input class="wd-inp" th:value="${weekdayMap[4]}">
+                    </div>
+                    <div class="wd-cell weekend" data-day="5">
+                        <div class="wd-name">금</div>
+                        <input class="wd-inp" th:value="${weekdayMap[5]}">
+                    </div>
+                    <div class="wd-cell weekend" data-day="6">
+                        <div class="wd-name">토</div>
+                        <input class="wd-inp" th:value="${weekdayMap[6]}">
+                    </div>
+                    <div class="wd-cell weekend" data-day="7">
+                        <div class="wd-name">일</div>
+                        <input class="wd-inp" th:value="${weekdayMap[7]}">
+                    </div>
                 </div>
                 <div class="form-actions mt-12">
                     <button class="btn btn-primary" onclick="policy.updateWeekly()">저장</button>
@@ -145,7 +147,7 @@
     </div>
 
     <!-- ══ 옵션별 요금 (최고 관리자 전용) ══ -->
-    <div id="policy-option" style="display:none">
+    <div id="policy-option">
         <div class="card">
             <div class="card-head">
                 <span class="card-title">옵션별 요금</span>
@@ -156,16 +158,26 @@
                     <table class="tbl">
                         <thead>
                         <tr>
-                            <th>옵션</th>
-                            <th>대인</th>
-                            <th>소인</th>
+                            <th>옵션명</th>
+                            <th>카테고리</th>
+                            <th>대상</th>
+                            <th>요금</th>
                         </tr>
                         </thead>
-                        <tbody>
-                        <tr th:each="op : ${optionPrices}">
-                            <td th:text="${op.name}">조식</td>
-                            <td th:text="${op.adult}">₩30,000</td>
-                            <td th:text="${op.child != null} ? ${op.child} : '-'">₩18,000</td>
+                        <tbody id="tbody-options">
+                        <tr th:each="op : ${optionPrices}"
+                            th:onclick="|policy.openOptionEdit(
+                                    '${op.optionId}',
+                                    '${op.optionName}',
+                                    '${op.optionCategory}',
+                                    '${op.optionTarget}',
+                                    '${op.optionPrice}'
+                                )|">
+
+                            <td th:text="${op.optionName}"></td>
+                            <td th:text="${op.optionCategory}"></td>
+                            <td th:text="${op.optionTarget}"></td>
+                            <td th:text="${op.optionPrice}"></td>
                         </tr>
                         </tbody>
                     </table>
@@ -173,8 +185,8 @@
                 <!-- 최고 관리자만 저장 버튼 활성 -->
                 <!-- SUPER 관리자 -->
                 <div class="form-actions mt-16" sec:authorize="hasRole('SUPER')">
-                    <button class="btn btn-gold" onclick="policy.openOptionEdit()">등록</button>
-<!--                    <button class="btn btn-primary" onclick="policy.updateOption()">저장</button>-->
+                    <button class="btn btn-gold" onclick="openModal('modal-option-reg')">등록</button>
+                    <button class="btn btn-primary" onclick="openModal('modal-option-edit')">수정</button>
                 </div>
 
                 <!-- 일반 관리자 -->
@@ -199,13 +211,29 @@
                     <label class="lbl">옵션명</label>
                     <input class="inp" id="opt-name" placeholder="예: 조식">
                 </div>
+                <select id="opt-category">
+                    <label class="lbl">카테고리</label>
+                    <option value="Meal">Meal</option>
+                    <option value="Leisure">Leisure</option>
+                    <option value="Consumable">Consumable</option>
+                </select>
+                <select id="opt-target" onchange="policy.changeTarget()">
+                    <label class="lbl">옵션 적용 대상</label>
+                    <option value="Adult">Adult</option>
+                    <option value="Child">Child</option>
+                    <option value="Common">Common</option>
+                </select>
+                <div class="fg" style="margin-bottom:12px">
+                    <label class="lbl">일반 요금</label>
+                    <input class="inp" id="opt-common" placeholder="예: 30000">
+                </div>
                 <div class="fg" style="margin-bottom:12px">
                     <label class="lbl">대인 요금</label>
                     <input class="inp" id="opt-adult" placeholder="예: 30000">
                 </div>
                 <div class="fg" style="margin-bottom:12px">
                     <label class="lbl">소인 요금</label>
-                    <input class="inp" id="opt-child" placeholder="예: 18000 (없으면 공백)">
+                    <input class="inp" id="opt-child" placeholder="예: 18000">
                 </div>
             </div>
             <div class="modal-foot">
@@ -223,7 +251,10 @@
                 <button class="modal-close" onclick="closeModal('modal-option-edit')">✕</button>
             </div>
             <div class="modal-body">
-                <!-- TODO: 수정 폼 -->
+                <input type="hidden" id="opt-edit-id">
+                <input id="opt-edit-name">
+                <input id="opt-edit-adult">
+                <input id="opt-edit-child">
             </div>
             <div class="modal-foot">
                 <button class="btn btn-ghost" onclick="closeModal('modal-option-edit')">취소</button>
