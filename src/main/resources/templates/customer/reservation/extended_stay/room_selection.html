@@ -377,11 +377,11 @@
     const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
 
     function goBack() {
-        window.location.href = '/extended/set_checkoutDate'
+        window.location.href = '/JHotel/extended/set_checkoutDate'
     }
 
     /* Session에서 값 꺼내기 */
-    let rooms = JSON.parse(sessionStorage.getItem('rooms'))
+    let rooms = JSON.parse(sessionStorage.getItem('rooms') || '[]')
     const checkinDate = sessionStorage.getItem('checkinDate')
     const checkoutDate = sessionStorage.getItem('checkoutDate')
     const regPeople = sessionStorage.getItem('regPeople')
@@ -438,6 +438,11 @@
     let currentFilter = '전체'
     let currentSort = 'default'
     function getFilteredAndSortedRooms() {
+        // filter 에러 방지
+        if (!Array.isArray(rooms)) {
+            return [];
+        }
+
         // 뷰 필터링
         let filtered = rooms.filter(r => {
             if (currentFilter === '전체') return true;
@@ -505,7 +510,7 @@
 
     /* 데이터 존재 여부 검사 후 없으면 목록 조회하기 */
     if (!rooms) {
-        fetch('/extended/rooms', {
+        fetch('/JHotel/extended/rooms', {
             method: 'POST',
             headers: {'Content-Type': 'application/json',  [csrfHeader]: csrfToken},
             body: JSON.stringify({
@@ -553,7 +558,7 @@
         sessionStorage.setItem('selectedRoom', JSON.stringify(selectedRoom))
         console.log('선택 객실 정보: ', selectedRoom)
 
-        window.location.href ='/onsite/option'
+        window.location.href ='/JHotel/onsite/option'
     }
 
     console.log('선택 객실 목록: ', selectedRooms)
@@ -588,7 +593,7 @@
             return
         }
 
-        window.location.href = '/onsite/checking'
+        window.location.href = '/JHotel/onsite/checking'
     }
 </script>
 

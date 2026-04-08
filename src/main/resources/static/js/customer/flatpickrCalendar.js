@@ -37,9 +37,14 @@ document.addEventListener('DOMContentLoaded', function () {
         const regPeople = sessionStorage.getItem('regPeople')
         console.log('regPeople: ', regPeople)
 
-        fetch('/onsite/rooms', {
+        // CSRF 토큰 가져오기
+        const csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content');
+
+        fetch('/JHotel/onsite/rooms', {
             method: 'POST',
-            headers: {'Content-Type': 'application/json'},
+            headers: {'Content-Type': 'application/json',
+                [csrfHeader]: csrfToken},
             body: JSON.stringify({
                 checkinDate: checkinDate,
                 checkoutDate: checkoutDate,

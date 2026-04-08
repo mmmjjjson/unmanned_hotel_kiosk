@@ -525,7 +525,7 @@
         grid.innerHTML = html
     }
 
-    fetch('/onsite/api/options')
+    fetch('/JHotel/onsite/api/options')
         .then(res => res.json())
         .then(function (data) {
             options = data;
@@ -599,10 +599,10 @@
         }
         sessionStorage.setItem('selectedRooms', JSON.stringify(selectedRooms))
         if (guestInfo) {
-            window.location.replace('/extended/rooms')
+            window.location.replace('/JHotel/extended/rooms')
             return
         }
-        window.location.replace('/onsite/selection') // href 대신 replace() 사용해 히스토리에 안 쌓이도록 (selection에서 이전으로 누르면 search로 가도록)
+        window.location.replace('/JHotel/onsite/selection') // href 대신 replace() 사용해 히스토리에 안 쌓이도록 (selection에서 이전으로 누르면 search로 가도록)
     }
 
     /* <바로 예약> 버튼 클릭 시 예약 객실 확인 */
@@ -641,7 +641,7 @@
         }
 
         sessionStorage.setItem('selectedRooms', JSON.stringify(selectedRooms))
-        window.location.replace('/onsite/checking')
+        window.location.replace('/JHotel/onsite/checking')
     }
 
     // function addRoom()        { alert('객실 추가 후 목록으로 이동'); }
@@ -651,6 +651,5 @@
     /************* ai 생성 코드임! 객실 클릭했을 때 상세 페이지로 가야하는데 선택됨으로 뜸 수정 */
 
 </script>
-<script src="/static/js/customer/header.js"></script>
 </body>
 </html>

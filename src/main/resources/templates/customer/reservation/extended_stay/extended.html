@@ -20,7 +20,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 10cqw;
+            gap: 5cqw;
             padding: 4cqw 5cqw;
             margin-bottom: 20cqw;
         }
@@ -28,17 +28,6 @@
         .hotel-name em {
             color: var(--green);
             font-style: normal;
-        }
-
-        /* ── 중앙 콘텐츠: 수직 중앙 ── */
-        .center-block {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 4cqw 5cqw;
-            animation: fadeUp 0.4s ease both 0.25s;
-            opacity: 0;
         }
 
         /* ── 입력 카드 ── */
@@ -142,6 +131,20 @@
         .btn-search:hover  { background: #1a1a1a; box-shadow: 0 1.5cqw 4cqw rgba(0,0,0,0.28); }
         .btn-search:active { transform: scale(0.99); }
 
+        /* ── 안내 텍스트 바 ── */
+        .guide-bar {
+            width: 100%;
+            margin: -1cqw 4cqw;
+            background: #4a4a4a;
+            border-radius: 1.2cqw;
+            padding: 1.8cqw 3cqw;
+            text-align: center;
+            font-size: 3cqw; font-weight: 400;
+            color: rgba(255,255,255,0.9);
+            letter-spacing: 0.03em;
+            animation: fadeUp 0.4s ease both 0.2s; opacity: 0;
+        }
+
         @keyframes pulse {
             0%, 100% {
                 box-shadow: 0 0 0 0.4cqw rgba(30, 77, 58, 0.2);
@@ -208,6 +211,9 @@
             </div>
             <button class="btn-search" onclick="searchReservation()">예약 조회</button>
         </div>
+
+        <div class="guide-bar">체크아웃 날짜가 지난 예약은 숙박 연장이 불가능합니다.</div>
+
     </div>
     <div class="bottom-spacer"></div>
 
@@ -231,7 +237,6 @@
     sessionStorage.removeItem('reservation')
     sessionStorage.removeItem('reservationDetail')
 
-    // todo!!!!!!!! 화면에 '숙박 연장은 체크아웃 날짜 이전으로만 가능합니다.' 메시지 추가
     /* 예약번호 앞 6자리 입력 후 뒤 칸 자동 포커스 */
     document.getElementById('reservationFront').addEventListener('input', function() {
         if (this.value.length === 6) {
@@ -258,7 +263,7 @@
         console.log(reservationId)
 
         // todo!!!!!!!!! 예외 처리 모달 작성
-        fetch('/extended/check_info', {
+        fetch('/JHotel/extended/check_info', {
             method: 'POST',
             headers: {'Content-Type': 'application/json',  [csrfHeader]: csrfToken},
             body: JSON.stringify({reservationId: reservationId})
@@ -269,12 +274,12 @@
                 console.log(text)
                 if (!text) {
                     openModal('exceptionModal')
-                    document.querySelector('.modal-msg').textContent = '숙박 기간을 연장할 수 없는 예약입니다.'
+                    document.querySelector('.modal-msg').textContent = '해당 사항이 없는 정보입니다.'
                     return
                 }
                 const reservation = JSON.parse(text)
                 sessionStorage.setItem('reservation', JSON.stringify(reservation))
-                window.location.href = '/extended/available'
+                window.location.href = '/JHotel/extended/available'
             })
 
     }

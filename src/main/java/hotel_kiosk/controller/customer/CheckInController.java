@@ -22,7 +22,7 @@ public class CheckInController {
     private final ReservationIdService reservationIdService;
 
     // 체크인 입력 페이지
-    @GetMapping("/checkin")
+    @GetMapping("")
     public String checkInPage() {
         return "customer/checkin/checkIn";
     }

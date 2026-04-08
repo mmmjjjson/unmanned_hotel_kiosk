@@ -8,10 +8,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 @Log4j2
 @Controller
-@RequestMapping("/reservation")
+@RequestMapping("/JHotel/reservation")
 @RequiredArgsConstructor
 public class ReservationServiceController {
-    @GetMapping
+    @GetMapping("")
     public String reservation() {
         return "customer/reservation/reservation_service";
     }

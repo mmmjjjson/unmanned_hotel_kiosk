@@ -17,7 +17,7 @@ function rippleCheckIn(e) {
     btn.appendChild(r);
     setTimeout(() => r.remove(), 450);
 
-    window.location.href = 'checkin/checkin'; // 체크인으로 이동
+    window.location.href = '/JHotel/checkin'; // 체크인으로 이동
 }
 
 /* 버튼 클릭 시 물결(ripple) 효과 생성 함수 */
@@ -35,5 +35,5 @@ function rippleReservation(e) {
     btn.appendChild(r);
     setTimeout(() => r.remove(), 450);
 
-    window.location.href = 'reservation/reservation_service'; // 예약하기로 이동
+    window.location.href = '/JHotel/reservation'; // 예약하기로 이동
 }

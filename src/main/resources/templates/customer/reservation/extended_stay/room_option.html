@@ -527,7 +527,7 @@
         grid.innerHTML = html
     }
 
-    fetch('/onsite/api/options')
+    fetch('/JHotel/onsite/api/options')
         .then(res => res.json())
         .then(function (data) {
             options = data;
@@ -592,7 +592,7 @@
         sessionStorage.setItem('selectedRooms', JSON.stringify(selectedRooms))
         console.log(selectedRooms)
 
-        window.location.href = '/pay'
+        window.location.href = '/JHotel/pay'
     }
 
     /************* ai 생성 코드임! 객실 클릭했을 때 상세 페이지로 가야하는데 선택됨으로 뜸 수정 */

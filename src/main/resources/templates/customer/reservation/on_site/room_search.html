@@ -264,7 +264,7 @@
         // console.log(checkoutDate)
         // console.log(regPeople)
 
-        fetch('/onsite/rooms', {
+        fetch('/JHotel/onsite/rooms', {
             method: 'POST',
             headers: {'Content-Type': 'application/json',  [csrfHeader]: csrfToken},
             body: JSON.stringify({checkinDate, checkoutDate, regPeople: parseInt(regPeople)})
@@ -275,8 +275,12 @@
                 sessionStorage.setItem('checkinDate', checkinDate);
                 sessionStorage.setItem('checkoutDate', checkoutDate);
                 sessionStorage.setItem('regPeople', regPeople);
-                window.location.href = '/onsite/selection';
+                window.location.href = '/JHotel/onsite/selection';
             })
+    }
+
+    function goBack() {
+        window.location.href = "/JHotel/reservation"
     }
 </script>
 </body>

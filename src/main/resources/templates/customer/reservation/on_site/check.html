@@ -199,7 +199,7 @@
       </div>
     </div>
 
-    <button class="btn-back" onclick="goBack()">
+    <button class="btn-back" onclick="goBackToSelection()">
       <svg class="back-icon" viewBox="0 0 24 24">
         <path d="M11.67 3.87L9.9 2.1 0 12l9.9 9.9 1.77-1.77L3.54 12z" />
       </svg>
@@ -225,7 +225,7 @@
       <span class="summary-total-value" id="totalAmt">480,000원</span>
     </div>
     <div class="footer-btns">
-      <button class="btn-prev" onclick="goBack()">이전으로</button>
+      <button class="btn-prev" onclick="goBackToSelection()">이전으로</button>
       <button class="btn-direct-reserve" onclick="directReserve()">바로 예약</button>
     </div>
   </div>
@@ -243,8 +243,8 @@
   console.log(checkinDate)
   console.log(checkoutDate)
   /* 조건 상관없이 checking 화면에서 '이전으로' 누르면 무조건 selection 화면으로 가기 위함 */
-  function goBack() {
-    window.location.href = '/onsite/selection'
+  function goBackToSelection() {
+    window.location.href = '/JHotel/onsite/selection'
   }
 
   const selectedRooms = JSON.parse(sessionStorage.getItem('selectedRooms'))
@@ -326,7 +326,7 @@
         break
       }
     }
-    window.location.href = '/onsite/option'
+    window.location.href = '/JHotel/onsite/option'
   }
 
   /* footer - 옵션 금액, 총 금액 계산 */
@@ -345,10 +345,10 @@
   /* 바로 예약 버튼 클릭 */
   function directReserve() {
     if (guestInfo) {
-      window.location.href = '/onsite/final_check'
+      window.location.href = '/JHotel/onsite/final_check'
       return
     }
-    window.location.href = '/onsite/checking_customer'
+    window.location.href = '/JHotel/onsite/checking_customer'
   }
 
 

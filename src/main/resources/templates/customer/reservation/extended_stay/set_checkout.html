@@ -280,7 +280,7 @@
 
         console.log(requestData)
 
-        fetch('/extended/set_checkoutDate', {
+        fetch('/JHotel/extended/set_checkoutDate', {
             method: 'POST',
             headers: {'Content-Type': 'application/json',  [csrfHeader]: csrfToken},
             body: JSON.stringify(requestData)
@@ -298,7 +298,7 @@
                       sessionStorage.setItem('guestInfo', JSON.stringify(data.memberInfo))
 
                       console.log('멤버 정보: ', data.memberInfo)
-                      window.location.href = '/extended/rooms'
+                      window.location.href = '/JHotel/extended/rooms'
                   }
                   yesOrNoModal.classList.remove('hidden')
                 } else {
@@ -322,7 +322,7 @@
                             sessionStorage.setItem('guestInfo', JSON.stringify(data.memberInfo))
 
                             console.log(data.memberInfo)
-                            window.location.href = '/extended/option'
+                            window.location.href = '/JHotel/extended/option'
                         } else {
                             console.error("필요 데이터 누락")
                             openModal('okModal')

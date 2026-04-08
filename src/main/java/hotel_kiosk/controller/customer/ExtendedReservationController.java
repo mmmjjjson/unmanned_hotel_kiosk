@@ -23,7 +23,7 @@ import java.util.Map;
 
 @Log4j2
 @Controller
-@RequestMapping("/extended")
+@RequestMapping("/JHotel/extended")
 @RequiredArgsConstructor
 public class ExtendedReservationController {
     private final ExtendedReservationService extendedReservationService;

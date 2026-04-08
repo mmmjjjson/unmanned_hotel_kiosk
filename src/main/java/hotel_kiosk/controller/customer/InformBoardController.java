@@ -18,16 +18,9 @@ import java.util.List;
 @Log4j2
 @Controller
 @RequiredArgsConstructor
-@RequestMapping("/customer")
+@RequestMapping("/JHotel")
 public class InformBoardController {
-
     private final InformBoardService informBoardService;
-
-    // 메인 화면
-    @GetMapping("/main")
-    public String mainBoard() {
-        return "customer/main";
-    }
 
     // 호텔 안내 게시판
     @GetMapping("/hotel_info")
@@ -39,23 +32,5 @@ public class InformBoardController {
         String informBoardsJson = objectMapper.writeValueAsString(informBoards);
         model.addAttribute("informBoardsJson", informBoardsJson);
         return "customer/hotel_info";
-    }
-
-    // 결제 페이지
-    @GetMapping("/pay")
-    public String pay() {
-        return "customer/pay";
-    }
-
-    // 예약 서비스 페이지
-    @GetMapping("/reservation/reservation_service")
-    public String reservationService() {
-        return "customer/reservation/reservation_service";
-    }
-
-    // 현장 예약 확인 페이지
-    @GetMapping("/reservation/on-site/check")
-    public String onSiteCheck() {
-        return "customer/reservation/on_site/check";
     }
 }
