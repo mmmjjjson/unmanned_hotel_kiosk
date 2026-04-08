@@ -16,34 +16,35 @@ import java.util.Optional;
 public class ReservationIdServiceImpl implements ReservationIdService {
     private final CustomerMapper customerMapper;
 
+    // Optional을 안쓰고 set으로 변환 하기.
     @Override
     public Optional<ReservationsDTO> getOneReservation(String reservationId) {
-        Reservations reservations = customerMapper.selectOneReservation(reservationId);
-        log.info("예약 조회 결과: {}", reservations);
+        ReservationsDTO reservationsDTO = customerMapper.selectOneReservation(reservationId);
+        log.info("예약 조회 결과: {}", reservationsDTO);
 
-        if (reservations == null) {
+        if (reservationsDTO == null) {
             return Optional.empty();
         }
 
-        Members members = customerMapper.selectOneMember(reservations.getMemberNo());
+        Members members = customerMapper.selectOneMember(reservationsDTO.getMemberNo());
         log.info("회원 조회 결과: {}", members);
 
         return Optional.of(ReservationsDTO.builder()
-                .reservationId(reservations.getReservationId())
-                .roomNo(reservations.getRoomNo())
-                .memberNo(reservations.getMemberNo())
-                .status(reservations.getStatus())
-                .checkinDate(reservations.getCheckinDate())
-                .checkoutDate(reservations.getCheckoutDate())
-                .checkInAt(reservations.getCheckInAt())
-                .checkOutAt(reservations.getCheckOutAt())
-                .regPeople(reservations.getRegPeople())
-                .parkingNum(reservations.getParkingNum())
-                .addOption(reservations.getAddOption())
-                .payStatus(reservations.getPayStatus())
-                .smsStatus(reservations.getSmsStatus())
+                .reservationId(reservationsDTO.getReservationId())
+                .roomNo(reservationsDTO.getRoomNo())
+                .memberNo(reservationsDTO.getMemberNo())
+                .status(reservationsDTO.getStatus())
+                .checkinDate(reservationsDTO.getCheckinDate())
+                .checkoutDate(reservationsDTO.getCheckoutDate())
+                .checkInAt(reservationsDTO.getCheckInAt())
+                .checkOutAt(reservationsDTO.getCheckOutAt())
+                .regPeople(reservationsDTO.getRegPeople())
+                .parkingNum(reservationsDTO.getParkingNum())
+                .addOption(reservationsDTO.getAddOption())
+                .payStatus(reservationsDTO.getPayStatus())
+                .smsStatus(reservationsDTO.getSmsStatus())
                 .memberName(members.getMemberName())
                 .memberPhone(members.getMemberPhone())
-                .build());
+                .roomName(reservationsDTO.getRoomName()).build());
     }
 }

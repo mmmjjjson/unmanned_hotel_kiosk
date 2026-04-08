@@ -262,7 +262,7 @@
                     <div class="info-avatar"></div>
                     <div class="info-box">
                         <span class="info-label">예약 객실</span>
-                        <span class="info-value" th:text="${reservation.roomNo} + '호'"></span>
+                        <span class="info-value" th:text="${reservation.roomNo} + '호 ' + ${reservation.roomName}"></span>
                     </div>
                 </div>
 
