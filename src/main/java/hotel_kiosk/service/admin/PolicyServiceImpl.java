@@ -45,7 +45,7 @@ public class PolicyServiceImpl implements PolicyService {
         }
     }
 
-    /* 시즌 요금 정책 목록 */
+    /* 요금 정책 목록 */
     @Override
     public List<PricingPolicyDTO> getAll() {
         List<PricingPolicy> pricingPolicyList = policyMapper.selectAll();
@@ -65,8 +65,18 @@ public class PolicyServiceImpl implements PolicyService {
 
     /* 요일 요금 정책 목록 */
     @Override
+    public List<PricingPolicyDTO> getSeasonPolicies() {
+        List<PricingPolicyDTO> pricingPolicyDTOList = policyMapper.selectSeasonPolicies();
+
+        log.info("PricingPolicyDTO : {}", pricingPolicyDTOList);
+
+        return pricingPolicyDTOList;
+    }
+
+    /* 요일 요금 정책 목록 */
+    @Override
     public List<PricingPolicyDTO> getWeeklyPolicies() {
-        List<PricingPolicyDTO>  pricingPolicyDTOList = policyMapper.selectWeeklyPolicies();
+        List<PricingPolicyDTO> pricingPolicyDTOList = policyMapper.selectWeeklyPolicies();
 
         log.info("PricingPolicyDTO : {}", pricingPolicyDTOList);
 
@@ -105,7 +115,7 @@ public class PolicyServiceImpl implements PolicyService {
         policyMapper.update(pricingPolicy);
     }
 
-     /* 최종 요금 책정 */
+    /* 최종 요금 책정 */
     @Override
     public int calculatePrice(int basePrice, LocalDate date) {
         double result = basePrice;

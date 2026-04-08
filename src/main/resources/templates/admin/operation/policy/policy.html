@@ -77,24 +77,7 @@
                             </tr>
                             </thead>
 
-                            <tbody>
-                            <tr th:each="s : ${seasons}"
-                                th:data-id="${s.policyId}"
-                                th:data-name="${s.policyName}"
-                                th:data-repeat="${s.repeatType}"
-                                th:data-start="${s.startDate}"
-                                th:data-end="${s.endDate}"
-                                th:data-rate="${s.discountRate}" onclick="policy.selectSeasonFromRow(this)">
-
-                                <td th:text="${s.policyName}"></td>
-                                <td th:text="${s.repeatType == 'Monthly'} ? '월별' :
-                                        (${s.repeatType == 'Weekly'} ? '주별' :
-                                        (${s.repeatType == 'None'} ? '-' : s.repeatType))
-                                    "></td>
-                                <td th:text="${s.startDate + ' ~ ' + s.endDate}"></td>
-                                <td th:text="${s.discountRate > 0 ? '+' + s.discountRate + '%' : s.discountRate + '%'}">
-                                </td>
-                            </tr>
+                            <tbody id="tbody-season">
                             </tbody>
                         </table>
                     </div>
@@ -140,7 +123,7 @@
                     </div>
                 </div>
                 <div class="form-actions mt-12">
-                    <button class="btn btn-primary" onclick="policy.updateWeekly()" disabled>저장</button>
+                    <button id="btn-weekly-save" class="btn btn-primary" onclick="policy.updateWeekly()" disabled>저장</button>
                 </div>
             </div>
         </div>
@@ -248,12 +231,6 @@
             </div>
         </div>
     </div>
-
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            policy.loadOptions();
-        });
-    </script>
 </main>
 </body>
 </html>

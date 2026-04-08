@@ -35,6 +35,10 @@ function updateClock() {
 /* ── 모달 ── */
 function openModal(id)  { const el = document.getElementById(id); if (el) el.classList.add('open'); }
 function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.remove('open'); }
+function showAlertModal(message) {
+  document.getElementById('modal-alert-msg').textContent = message;
+  openModal('modal-alert');
+}
 
 // 오버레이 배경 클릭으로 닫기
 document.addEventListener('click', e => {

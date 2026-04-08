@@ -10,10 +10,18 @@
         VALUES (#{policyName}, #{repeatType}, #{repeatValue}, #{startDate}, #{endDate}, #{discountRate})
     </insert>
 
-    <!-- 시즌 요금 정책 목록 -->
+    <!-- 요금 정책 목록 -->
     <select id="selectAll" resultType="hotel_kiosk.domain.admin.PricingPolicy">
         SELECT *
         FROM hotel_kiosk.pricing_policy
+        ORDER BY policy_id DESC
+    </select>
+
+    <!-- 시즌 요금 정책 조회 -->
+    <select id="selectSeasonPolicies" resultType="hotel_kiosk.dto.admin.PricingPolicyDTO">
+        Select *
+        FROM pricing_policy
+        WHERE policy_name != '요일 정책'
         ORDER BY policy_id DESC
     </select>
 
@@ -25,6 +33,7 @@
         AND policy_name = '요일 정책'
         ORDER BY policy_id DESC
     </select>
+
 
     <!-- 요금 정책 조회 -->
     <select id="selectOne" resultType="hotel_kiosk.domain.admin.PricingPolicy">

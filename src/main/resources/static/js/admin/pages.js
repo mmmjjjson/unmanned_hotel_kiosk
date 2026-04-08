@@ -47,7 +47,7 @@ const reservation = (() => {
         const status = document.querySelector('#res-status')?.value;
         console.log(keyword, date, status)
         if (!keyword && !date && !status) {
-            alert("검색어를 입력하세요");
+            showAlertModal("검색어를 입력하세요");
             return;
         }
 
@@ -122,7 +122,7 @@ const reservation = (() => {
         };
         _ajax('PUT', `/admin/reservation/${id}`, payload, (err) => {
             if (err) {
-                alert('저장 실패');
+                showAlertModal('저장을 실패하였습니다');
                 return;
             }
             closeModal('modal-res-detail');
@@ -136,10 +136,10 @@ const reservation = (() => {
 
         _ajax('PUT', `/admin/reservation/${id}/status`, {status}, (err) => {
             if (err) {
-                alert('상태 변경 실패');
+                showAlertModal('상태 변경을 실패하셨습니다');
                 return;
             }
-            alert(status + '으로 변경되었습니다.')
+            showAlertModal(status + '으로 변경되었습니다')
         });
     }
 
@@ -337,12 +337,12 @@ const room = (() => {
         };
         _ajax('POST', '/admin/room', payload, (err) => {
             if (err) {
-                alert('등록 실패');
+                showAlertModal('등록을 실패하였습니다');
                 return;
             }
             closeModal('modal-room-reg');
             openModal('modal-room-reg-done');
-            alert("등록 성공");
+            showAlertModal("등록을 성공하였습니다");
             const floor = getCurrentFloor();
             load(floor);
         });
@@ -368,11 +368,11 @@ const room = (() => {
         console.log(floor, currentRoomId)
         _ajax('PUT', `/admin/room/${floor}/${currentRoomId}`, payload, (err) => {
             if (err) {
-                alert('수정 실패');
+                showAlertModal('수정을 실패하였습니다');
                 return;
             }
 
-            alert('수정 성공');
+            showAlertModal('수정을 성공하였습니다');
 
             closeModal('modal-room-detail');
 
@@ -383,7 +383,7 @@ const room = (() => {
 
     function remove(id) {
         if (id == null) {
-            alert("삭제할 객실 ID가 없습니다.");
+            showAlertModal("삭제할 객실 ID가 없습니다.");
             return;
         }
         console.log(id);
@@ -393,12 +393,12 @@ const room = (() => {
                 return;
             }
             if (err) {
-                alert('삭제 실패');
+                showAlertModal('삭제를 실패하였습니다');
                 return;
             }
             console.log(id);
             console.log(data);
-            alert("삭제 성공")
+            showAlertModal("삭제를 성공하였습니다")
             closeModal('modal-room-detail');
             const floor = getCurrentFloor();
             load(floor);
@@ -417,7 +417,7 @@ const customer = (() => {
         const keyword = document.querySelector('#cust-keyword')?.value.trim();
         console.log(keyword)
         if (!keyword) {
-            alert("검색어를 입력하세요");
+            showAlertModal("검색어를 입력하세요");
             return;
         }
         _ajax('GET', `/admin/customer/search?keyword=${encodeURIComponent(keyword)}`, {keyword}, (err, data) => {
@@ -490,7 +490,7 @@ const refund = (() => {
         const reason = document.querySelector('#refund-reason')?.value;
         _ajax('POST', `/api/admin/refunds/${id}/approve`, {reason}, (err) => {
             if (err) {
-                alert('환불 처리 실패');
+                showAlertModal('환불 처리를 실패하였습니다');
                 return;
             }
             closeModal('modal-refund');
@@ -583,14 +583,14 @@ const stock = (() => {
         console.log(payload);
         _ajax('POST', '/admin/stock', payload, (err) => {
             if (err) {
-                alert('등록 실패');
+                showAlertModal('등록을 실패하였습니다');
                 return;
             }
             document.querySelector('#inv-name').value = '';
             document.querySelector('#inv-qty').value = '';
             document.querySelector('#inv-min').value = '';
             document.querySelector('#inv-loc').value = '';
-            alert("등록 성공");
+            showAlertModal("등록을 성공하였습니다");
             load();
         });
     }
@@ -599,7 +599,7 @@ const stock = (() => {
         const id = document.querySelector('#inv-edit-id')?.value;
 
         if (!id) {
-            alert("잘못된 접근입니다. (ID 없음)");
+            showAlertModal("잘못된 접근입니다. (ID 없음)");
             return;
         }
         const payload = {
@@ -610,7 +610,7 @@ const stock = (() => {
         console.log(payload);
         _ajax('PUT', `/admin/stock/${id}`, payload, (err) => {
             if (err) {
-                alert('수정 실패');
+                showAlertModal('수정을 실패하였습니다');
                 return;
             }
             closeModal('modal-inv-edit');
@@ -687,7 +687,40 @@ const policy = (() => {
 
         if (targetId === 'policy-season') {
             resetForm();
+            loadSeasonList();
         }
+    }
+
+    function loadSeasonList() {
+        axios.get('/admin/policy/season')
+            .then(res => renderSeasonTable(res.data))
+            .catch(handleError);
+    }
+
+    function renderSeasonTable(list) {
+        const tbody = document.querySelector('#tbody-season');
+        if (!tbody) return;
+
+        tbody.innerHTML = list.map(item => `
+        <tr onclick="policy.selectSeasonFromRow(this)"
+            data-id="${item.policyId}"
+            data-name="${item.policyName}"
+            data-repeat="${item.repeatType}"
+            data-start="${item.startDate}"
+            data-end="${item.endDate}"
+            data-rate="${item.discountRate}">
+            
+            <td>${item.policyName}</td>
+            <td>${
+                item.repeatType === 'Monthly' ? '월별' :
+                item.repeatType === 'Weekly' ? '주별' :
+                item.repeatType === 'None' ? '-' :
+                item.repeatType
+            }</td>
+            <td>${item.startDate} ~ ${item.endDate}</td>
+            <td>${item.discountRate > 0 ? '+' : ''}${item.discountRate}%</td>
+        </tr>
+    `).join('');
     }
 
     let isEditMode = false;  // false = 등록 / true = 수정
@@ -712,32 +745,32 @@ const policy = (() => {
 
         /* 필수값 검증 */
         if (!name.value) {
-            alert('시즌명을 입력하세요.');
+            showAlertModal('시즌명을 입력하세요.');
             name.focus();
             return null;
         }
         if (!repeatType.value) {
-            alert('반복 주기를 선택하세요.');
+            showAlertModal('반복 주기를 선택하세요.');
             repeatType.focus();
             return null;
         }
         if (!start.value) {
-            alert('시작일을 선택하세요.');
+            showAlertModal('시작일을 선택하세요.');
             start.focus();
             return null;
         }
         if (!end.value) {
-            alert('종료일을 선택하세요.');
+            showAlertModal('종료일을 선택하세요.');
             end.focus();
             return null;
         }
         if (isNaN(rateValue)) {
-            alert('요금을 숫자로 입력하세요.');
+            showAlertModal('요금을 숫자로 입력하세요.');
             extra.focus();
             return null;
         }
         if (start.value > end.value) {
-            alert('종료일은 시작일보다 이후여야 합니다.');
+            showAlertModal('종료일은 시작일보다 이후여야 합니다.');
             return null;
         }
 
@@ -753,16 +786,16 @@ const policy = (() => {
     /* 시즌 등록 */
     function addSeason() {
         if (isEditMode) {
-            alert('신규 등록은 초기화 후 사용하세요.');
+            showAlertModal('신규 등록은 초기화 후 사용하세요.');
             return;
         }
 
         const data = getSeasonData();
         if (!data) return;
 
-        axios.post('/admin/policy', data)
+        axios.post('/admin/policy/season', data)
             .then(() => {
-                alert('등록 완료되었습니다.');
+                showAlertModal('등록 완료되었습니다.');
                 resetForm();
             })
             .catch(handleError);
@@ -771,22 +804,22 @@ const policy = (() => {
     /* 시즌 수정 */
     function updateSeason() {
         if (!isEditMode) {
-            alert('수정할 항목을 선택하세요.');
+            showAlertModal('수정할 항목을 선택하세요.');
             return;
         }
 
         const policyId = document.getElementById('season-id').value;
         if (!policyId) {
-            alert('정책 ID가 없습니다.');
+            showAlertModal('정책 ID가 없습니다.');
             return;
         }
 
         const data = getSeasonData();
         if (!data) return;
 
-        axios.put(`/admin/policy/${policyId}`, data)
+        axios.put(`/admin/policy/season/${policyId}`, data)
             .then(() => {
-                alert('저장 완료되었습니다.');
+                showAlertModal('저장 완료되었습니다.');
                 resetForm();
             })
             .catch(handleError);
@@ -804,7 +837,10 @@ const policy = (() => {
         inputs.forEach(input => {
             const day = input.closest('.wd-cell').dataset.day;
 
-            if (input.value != originalWeekdayValues[day]) {
+            const current = parseRate(input.value);
+            const original = parseRate(originalWeekdayValues[day]);
+
+            if (current !== original) {
                 changed = true;
             }
         });
@@ -827,13 +863,17 @@ const policy = (() => {
         let changed = false;
         inputs.forEach(input => {
             const day = input.closest('.wd-cell').dataset.day;
-            if (input.value != originalWeekdayValues[day]) {
+
+            const current = parseRate(input.value);
+            const original = parseRate(originalWeekdayValues[day]);
+
+            if (current !== original) {
                 changed = true;
             }
         });
 
         if (!changed) {
-            alert('변경된 내용이 없습니다.');
+            showAlertModal('변경된 내용이 없습니다.');
             return;
         }
 
@@ -842,7 +882,7 @@ const policy = (() => {
         document.querySelectorAll('.wd-cell').forEach(cell => {
 
             const day = cell.dataset.day;
-            const value = parseFloat(cell.querySelector('.wd-inp').value.trim().replace('%', '').replace('+', '')) || 0;
+            const value = parseRate(cell.querySelector('.wd-inp').value);
             if (!map[value]) map[value] = [];
             map[value].push(day);
         });
@@ -858,11 +898,14 @@ const policy = (() => {
 
         axios.put('/admin/policy/weekly', list)
             .then(() => {
-                alert('요일 정책 저장 완료되었습니다.');
+                showAlertModal('요일 정책 저장 완료되었습니다.');
 
                 // 기준값 갱신
                 inputs.forEach(input => {
                     const day = input.closest('.wd-cell').dataset.day;
+
+                    // 포맷 맞춰 저장
+                    input.value = formatRate(input.value);
                     originalWeekdayValues[day] = input.value;
                 });
 
@@ -872,6 +915,22 @@ const policy = (() => {
                 resetForm();
             })
             .catch(handleError);
+    }
+
+    /* 요일 정책 값 형식 */
+    function formatRate(value) {
+        const num = parseFloat(value) || 0;
+
+        if (num > 0) return `+${num.toFixed(1)}%`;
+        if (num < 0) return `${num.toFixed(1)}%`;
+        return '0%';
+    }
+
+    /* 요일 정책 값 비교 함수 */
+    function parseRate(value) {
+        return parseFloat(
+            value.toString().replace('%', '').replace('+', '').trim()
+        ) || 0;
     }
 
     /* 선택 */
@@ -945,12 +1004,12 @@ const policy = (() => {
         }
 
         if (!name) {
-            alert("옵션명을 입력해주세요");
+            showAlertModal("옵션명을 입력해주세요");
             return;
         }
 
         if (!price) {
-            alert("금액을 입력해주세요");
+            showAlertModal("금액을 입력해주세요");
             return;
         }
 
@@ -965,7 +1024,7 @@ const policy = (() => {
         if (!id) {
             axios.post('/admin/policy/options', payload)
                 .then(() => {
-                    alert("등록 완료되었습니다.");
+                    showAlertModal("등록 완료되었습니다.");
                     closeModal('modal-option');
                     loadOptions();
                 })
@@ -973,7 +1032,7 @@ const policy = (() => {
         } else {
             axios.put(`/admin/policy/options/${id}`, payload)
                 .then(() => {
-                    alert("수정 완료되었습니다.");
+                    showAlertModal("수정 완료되었습니다.");
                     closeModal('modal-option');
                     loadOptions();
                 })
@@ -1049,8 +1108,34 @@ const policy = (() => {
         `).join('');
     }
 
+    function initWeekly() {
+
+        const inputs = document.querySelectorAll('.wd-inp');
+
+        // 초기값 저장
+        inputs.forEach(input => {
+            const day = input.closest('.wd-cell').dataset.day;
+
+            // 처음부터 포맷 맞추기
+            input.value = formatRate(input.value);
+
+            originalWeekdayValues[day] = input.value;
+
+            input.addEventListener('input', checkWeeklyChanged);
+
+            // 입력 후 포맷 자동 적용 (blur 추천)
+            input.addEventListener('blur', () => {
+                input.value = formatRate(input.value);
+            });
+        });
+
+        // 버튼 비활성화
+        toggleWeeklySaveButton(false);
+    }
+
     return {
         switchTab,
+        loadSeasonList,
         addSeason,
         updateSeason,
         updateWeekly,
@@ -1060,32 +1145,16 @@ const policy = (() => {
         openOptionModal,
         saveOption,
         openOptionEdit,
-        changeTarget
+        changeTarget,
+        initWeekly
     };
 })();
 
 document.addEventListener('DOMContentLoaded', () => {
-    if (document.getElementById('page-policy')) {
-        policy.loadOptions();
-
-        const inputs = document.querySelectorAll('.wd-inp');
-
-        // 초기값 저장
-        inputs.forEach(input => {
-            const day = input.closest('.wd-cell').dataset.day;
-            originalWeekdayValues[day] = input.value;
-        });
-
-        // 버튼 비활성화
-        toggleWeeklySaveButton(false);
-
-        // 변경 감지 이벤트
-        inputs.forEach(input => {
-            input.addEventListener('input', checkWeeklyChanged);
-        });
-
-        policy.resetForm();
-    }
+    policy.loadSeasonList();
+    policy.loadOptions();
+    policy.initWeekly();
+    policy.resetForm();
 });
 
 
@@ -1143,7 +1212,7 @@ const accounts = (() => {
     function load() {
         _ajax('GET', '/api/admin/account', {}, (err, data) => {
             if (err) {
-                alert('목록 조회 실패');
+                showAlertModal('목록 조회를 실패하였습니다');
                 return;
             }
             renderAccountTable(data.list || []);
@@ -1274,7 +1343,7 @@ const accounts = (() => {
         clearErrors()
 
         if (!isIdValid || !isEmailValid) {
-            alert('중복 값을 확인해주세요.');
+            showAlertModal('중복 값을 확인해주세요.');
             return;
         }
 
@@ -1288,7 +1357,7 @@ const accounts = (() => {
 
         _ajax('POST', '/api/admin/account', payload, (err) => {
             if (err) {
-                alert('등록에 실패하였습니다.');
+                showAlertModal('등록을 실패하였습니다.');
                 return;
             }
             closeModal('modal-acct-reg');
@@ -1305,7 +1374,7 @@ const accounts = (() => {
 
         _ajax('PUT', `/api/admin/account/${id}`, payload, (err) => {
             if (err) {
-                alert('수정을 실패하였습니다.');
+                showAlertModal('수정을 실패하였습니다.');
                 return;
             }
             closeModal('modal-acct-edit');
@@ -1316,7 +1385,7 @@ const accounts = (() => {
     function updatePermission(adminId, adminGrade) {
         _ajax('PATCH', `/api/admin/account/${adminId}/adminGrade`, {adminGrade}, (err) => {
             if (err) {
-                alert('권한 변경 실패');
+                showAlertModal('권한 변경을 실패하였습니다');
                 return;
             }
             load();
@@ -1326,7 +1395,7 @@ const accounts = (() => {
     function updateStatement(adminId, statement) {
         _ajax('PATCH', `/api/admin/account/${adminId}/statement`, {statement}, (err) => {
             if (err) {
-                alert('상태 변경 실패');
+                showAlertModal('상태 변경을 실패하였습니다');
                 return;
             }
             load();
@@ -1362,7 +1431,7 @@ const mypage = (() => {
 
         _ajax('GET', '/api/admin/mypage', {}, (err, data) => {
             if (err) {
-                alert('목록 조회 실패');
+                showAlertModal('목록 조회를 실패하였습니다');
                 return;
             }
 
@@ -1380,13 +1449,13 @@ const mypage = (() => {
         const email = document.getElementById('email-input').value.trim();
 
         if (!email) {
-            alert('이메일을 입력해주세요.');
+            showAlertModal('이메일을 입력해주세요.');
             return;
         }
 
         _ajax('POST', '/api/admin/email/verify', {email}, (err, res) => {
             if (err || !res.success) {
-                alert(res?.message || '인증번호 발송 실패');
+                showAlertModal(res?.message || '인증번호 발송을 실패하였습니다');
                 return;
             }
 
@@ -1405,13 +1474,13 @@ const mypage = (() => {
         const code = document.getElementById('verify-code').value.trim();
 
         if (!code) {
-            alert('인증번호를 입력해주세요.');
+            showAlertModal('인증번호를 입력해주세요.');
             return;
         }
 
         _ajax('POST', '/api/admin/email/verify/confirm', {email, code}, (err, res) => {
             if (err || !res.success) {
-                alert(res?.message || '인증 실패');
+                showAlertModal(res?.message || '인증을 실패하였습니다');
                 return;
             }
 
@@ -1424,7 +1493,7 @@ const mypage = (() => {
             stopTimer();
             closeModal('modal-email-verify');
 
-            alert('이메일 인증 완료');
+            showAlertModal('이메일 인증을 완료하였습니다');
         });
     }
 
@@ -1439,7 +1508,7 @@ const mypage = (() => {
 
             if (remainSeconds <= 0) {
                 stopTimer();
-                alert('인증 시간이 만료되었습니다.');
+                showAlertModal('인증 시간이 만료되었습니다.');
             }
         }, 1000);
     }
@@ -1477,7 +1546,7 @@ const mypage = (() => {
         const isAnyChanged = isEmailChanged || isPhoneChanged || isPasswordChanged;
 
         if (!isAnyChanged) {
-            openModal('modal-no-change');
+            showAlertModal('변경된 내용이 없습니다.');
             return;
         }
 
@@ -1490,11 +1559,11 @@ const mypage = (() => {
         // 비밀번호 검증
         if (newPw) {
             if (!currentPw) {
-                alert('현재 비밀번호를 입력해주세요.');
+                showAlertModal('현재 비밀번호를 입력해주세요.');
                 return;
             }
             if (newPw !== confirmPw) {
-                alert('비밀번호가 일치하지 않습니다.');
+                showAlertModal('비밀번호가 일치하지 않습니다.');
                 return;
             }
         }
@@ -1505,7 +1574,7 @@ const mypage = (() => {
             adminPhone: phone
         }, (err) => {
             if (err) {
-                alert('정보 수정 실패');
+                showAlertModal('정보 수정을 실패하였습니다');
                 return;
             }
 
@@ -1516,7 +1585,7 @@ const mypage = (() => {
                     newPassword: newPw
                 }, (err2) => {
                     if (err2) {
-                        alert('비밀번호 변경 실패');
+                        showAlertModal('비밀번호 변경을 실패하였습니다');
                         return;
                     }
                     openModal('modal-mypage-done');

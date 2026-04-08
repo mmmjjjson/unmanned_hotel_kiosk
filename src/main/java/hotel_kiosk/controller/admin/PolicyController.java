@@ -21,9 +21,9 @@ public class PolicyController {
     private final PolicyService policyService;
     private final OptionService optionService;
 
+    /* 옵션 정책 목록*/
     @GetMapping("/options")
     public List<OptionsMasterDTO> options(Model model) {
-        // 옵션 정책 목록
         List<OptionsMasterDTO> options = optionService.getAll();
         model.addAttribute("options", options);
 
@@ -50,15 +50,24 @@ public class PolicyController {
         optionService.modify(optionsMasterDTO);
     }
 
+    /* 시즌 정책 목록*/
+    @GetMapping("/season")
+    public List<PricingPolicyDTO> season(Model model) {
+        List<PricingPolicyDTO> season = policyService.getSeasonPolicies();
+        model.addAttribute("season", season);
+
+        return season;
+    }
+
     /* 시즌 등록 */
-    @PostMapping
+    @PostMapping("/season")
     public void add(@RequestBody PricingPolicyDTO pricingPolicyDTO) {
         log.info("policy add post...");
         policyService.add(pricingPolicyDTO);
     }
 
     /* 시즌 수정 */
-    @PutMapping("/{policyId}")
+    @PutMapping("/season/{policyId}")
     public void modify(
             @PathVariable Long policyId,
             @RequestBody PricingPolicyDTO pricingPolicyDTO

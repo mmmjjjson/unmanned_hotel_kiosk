@@ -12,8 +12,11 @@ public interface PolicyMapper {
     /* 요금 정책 등록 */
     void insert (PricingPolicy pricingPolicy);
 
-    /* 시즌 요금 정책 목록 */
+    /* 요금 정책 목록 */
     List<PricingPolicy> selectAll();
+
+    /* 시즌 요금 정책 목록 */
+    List<PricingPolicyDTO> selectSeasonPolicies();
 
     /* 요일 요금 정책 목록 */
     List<PricingPolicyDTO> selectWeeklyPolicies();

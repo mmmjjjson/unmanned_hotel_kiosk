@@ -15,6 +15,9 @@ public interface PolicyService {
     /* 요금 정책 목록 */
     List<PricingPolicyDTO> getAll();
 
+    /* 시즌 요금 정책 목록 */
+    List<PricingPolicyDTO> getSeasonPolicies();
+
     /* 요일 요금 정책 목록 */
     List<PricingPolicyDTO> getWeeklyPolicies();
 
