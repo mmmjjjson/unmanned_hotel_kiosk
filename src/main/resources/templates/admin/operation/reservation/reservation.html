@@ -16,11 +16,10 @@
                th:value="${param.date}">
         <select id="res-status" class="flt-select">
             <option value="">전체 상태</option>
-            <option value="CONFIRMED" th:selected="${param.status == 'CONFIRMED'}">확정</option>
-            <option value="CHECKIN" th:selected="${param.status == 'CHECKIN'}">체크인</option>
-            <option value="CHECKOUT" th:selected="${param.status == 'CHECKOUT'}">체크아웃</option>
-            <option value="CANCELLED" th:selected="${param.status == 'CANCELLED'}">취소</option>
-            <option value="PENDING" th:selected="${param.status == 'PENDING'}">대기</option>
+            <option value="Waiting" th:selected="${param.payStatus == 'Waiting'}">대기</option>
+            <option value="Success" th:selected="${param.payStatus == 'Success'}">결제 확정</option>
+            <option value="Refund" th:selected="${param.payStatus == 'Refund'}">환불</option>
+            <option value="Failed" th:selected="${param.payStatus == 'Failed'}">취소</option>
         </select>
         <button class="btn btn-primary" onclick="reservation.search()">검색</button>
     </div>
@@ -50,14 +49,14 @@
                     <td th:text="${r.checkoutDate}">03/14</td>
                     <td>
               <span class="badge"
-                    th:classappend="${r.status == 'CONFIRMED'  ? 'badge-green'  :
-                                     r.status == 'CHECKIN'    ? 'badge-blue'   :
-                                     r.status == 'CHECKOUT'   ? 'badge-orange' :
-                                     r.status == 'CANCELLED'  ? 'badge-red'    : 'badge-yellow'}"
-                    th:text="${r.status == 'CONFIRMED'  ? '확정'     :
-                               r.status == 'CHECKIN'    ? '체크인'   :
-                               r.status == 'CHECKOUT'   ? '체크아웃' :
-                               r.status == 'CANCELLED'  ? '취소'     : '대기'}">확정</span>
+                    th:classappend="${r.payStatus == 'Success' ? 'badge-blue' :
+                       r.payStatus == 'Waiting' ? 'badge-yellow' :
+                       r.payStatus == 'Refund'  ? 'badge-orange' :
+                       r.payStatus == 'Failed'  ? 'badge-red' : ''}"
+                    th:text="${r.payStatus == 'Success' ? '결제 완료' :
+                         r.payStatus == 'Waiting' ? '대기' :
+                         r.payStatus == 'Refund'  ? '환불' :
+                         r.payStatus == 'Failed'  ? '실패' : '-'}">확정</span>
                     </td>
                     <td>
                         <button class="btn btn-ghost btn-xs"
@@ -113,16 +112,10 @@
                     <!-- 우: 상태 변경 + 옵션 -->
                     <div>
                         <div class="section-hd">예약 상태 변경</div>
-                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
-                            <button class="btn btn-ghost btn-sm"
-                                    onclick="reservation.changeStatus(currentResId, 'Reserved')">결제 대기
-                            </button>
-                            <button class="btn btn-primary btn-sm"
-                                    onclick="reservation.changeStatus(currentResId, 'Reserved')">결제 확정
-                            </button>
-                            <button class="btn btn-danger btn-sm"
-                                    onclick="reservation.changeStatus(currentResId, 'Cancelled')">취소
-                            </button>
+                        <div id="status-group" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+                            <button class="btn btn-ghost btn-sm" data-status="Waiting">결제 대기</button>
+                            <button class="btn btn-primary btn-sm" data-status="Success">결제 확정</button>
+                            <button class="btn btn-danger btn-sm" data-status="Failed">취소</button>
                         </div>
                         <div class="section-hd">선택 옵션</div>
                         <div class="detail-kv">
@@ -157,15 +150,11 @@
                             <!-- AJAX로 가용 객실 목록 채움 -->
                         </select>
                     </div>
-                    <div class="fg">
-                        <label class="lbl">메모</label>
-                        <input class="inp" id="res-edit-memo" placeholder="특이사항 입력">
-                    </div>
-                </div>
-                <div style="margin-top:12px;padding:12px 14px;background:var(--c-surface-2);
+                    <div style="margin-top:12px;padding:12px 14px;background:var(--c-surface-2);
                     border-radius:var(--r-sm);display:flex;justify-content:space-between">
-                    <span style="font-size:12px;color:var(--c-txt-2)">변경 후 요금</span>
-                    <span class="fw700" id="detail-changed-amount" style="font-size:16px"></span>
+                        <span style="font-size:12px;color:var(--c-txt-2)">변경 후 요금</span>
+                        <span class="fw700" id="detail-changed-amount" style="font-size:16px"></span>
+                    </div>
                 </div>
             </div>
             <div class="modal-foot">

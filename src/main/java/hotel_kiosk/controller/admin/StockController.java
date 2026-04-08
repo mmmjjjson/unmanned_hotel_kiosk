@@ -1,7 +1,6 @@
 package hotel_kiosk.controller.admin;
 
 import hotel_kiosk.dto.admin.StocksDTO;
-import hotel_kiosk.dto.customer.ReservationDTO;
 import hotel_kiosk.service.admin.StockService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

@@ -8,7 +8,7 @@
   <div class="toolbar">
     <div class="search-wrap">
       <span class="ico">🔍</span>
-      <input type="text" id="search-keyword" placeholder="품목명 / 보관 위치 검색">
+      <input type="text" id="search-keyword" placeholder="품목명 검색">
     </div>
 
     <select id="search-status" class="flt-select">
@@ -94,7 +94,6 @@
         <input class="inp" id="inv-name" placeholder="품목명">
         <input class="inp" id="inv-qty" type="number" placeholder="수량">
         <input class="inp" id="inv-min" type="number" placeholder="최소 수량">
-        <input class="inp" id="inv-loc" placeholder="위치">
 
         <button class="btn btn-gold" onclick="stock.register()">등록</button>
       </div>
@@ -106,13 +105,18 @@
   <div class="overlay" id="modal-inv-edit">
     <div class="modal modal-sm">
       <div class="modal-head">
-        <span id="inv-edit-title">재고 수정</span>
+        <span>재고 수정</span>
         <button onclick="closeModal('modal-inv-edit')">×</button>
       </div>
 
       <div class="modal-body">
 
         <input type="hidden" id="inv-edit-id">
+
+        <div class="form-row">
+          <label for="inv-edit-title">품목명</label>
+          <input id="inv-edit-title" placeholder="품목명 입력">
+        </div>
 
         <div class="form-row">
           <label for="inv-edit-qty">수량</label>
@@ -122,11 +126,6 @@
         <div class="form-row">
           <label for="inv-edit-min">최소 수량</label>
           <input type="number" id="inv-edit-min" placeholder="최소 수량 입력">
-        </div>
-
-        <div class="form-row">
-          <label for="inv-edit-loc">위치</label>
-          <input id="inv-edit-loc" placeholder="보관 위치 입력">
         </div>
       </div>
 

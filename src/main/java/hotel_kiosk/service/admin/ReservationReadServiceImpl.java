@@ -8,6 +8,7 @@ import hotel_kiosk.mapper.admin.ReservationReadMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.modelmapper.ModelMapper;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -94,8 +95,10 @@ public class ReservationReadServiceImpl implements ReservationReadService {
     }
 
     @Override
-    public void modifyStatus(String id, String status) {
-        reservationReadMapper.updateReservationStatus(id, status);
+    public void modifyStatus(
+            @Param("reservationId") String id,
+            @Param("payStatus") String payStatus) {
+        reservationReadMapper.updateReservationStatus(id, payStatus);
     }
 
     @Override

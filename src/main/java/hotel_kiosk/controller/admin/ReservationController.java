@@ -43,11 +43,11 @@ public class ReservationController {
     public ResponseEntity<List<ReservationsDTO>> searchCustomer(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String date,
-            @RequestParam(required = false) String status) {
+            @RequestParam(required = false) String payStatus) {
 
         log.info("검색 keyword: " + keyword);
         log.info("검색 date: " + date);
-        log.info("검색 status: " + status);
+        log.info("검색 status: " + payStatus);
 
         List<ReservationsDTO> result = reservationReadService.read();
 
@@ -82,11 +82,11 @@ public class ReservationController {
         }
 
         // 5. 상태 검색
-        if (status != null && !status.isBlank()) {
-            List<ReservationsDTO> byStatus = reservationReadService.readByStatus(status);
+        if (payStatus != null && !payStatus.isBlank()) {
+            List<ReservationsDTO> byPayStatus = reservationReadService.readByStatus(payStatus);
 
             result = result.stream()
-                    .filter(byStatus::contains)
+                    .filter(byPayStatus::contains)
                     .toList();
         }
 
@@ -100,15 +100,14 @@ public class ReservationController {
     @PutMapping(value = "/{reservationId}/status")
     @ResponseBody
     public Map<String, String> modifyStatus(@PathVariable String reservationId,
-                                             @RequestBody Map<String, String> map) throws BindException {
+                                             @RequestBody ReservationsDTO dto) throws BindException {
         log.info("Put Status....");
         log.info(reservationId);;
-        String status = map.get("status");
-        log.info(status);
+        log.info(dto.getStatus());
 
-        reservationReadService.modifyStatus(reservationId, status);
+        reservationReadService.modifyStatus(reservationId, dto.getStatus());
 
-        return Map.of(reservationId, status);
+        return Map.of(reservationId, dto.getStatus());
     }
 
     @PutMapping(value = "/{reservationId}")
@@ -118,10 +117,12 @@ public class ReservationController {
         log.info("Put modify....");
         log.info(reservationId);
         log.info(reservationDTO);
+        log.info(reservationDTO.getPayStatus());
 
         reservationDTO.setReservationId(reservationId);
 
         reservationReadService.modify(reservationDTO);
+        reservationReadService.modifyStatus(reservationId, reservationDTO.getPayStatus());
 
         return reservationDTO;
     }

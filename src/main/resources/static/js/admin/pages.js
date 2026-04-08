@@ -34,10 +34,10 @@ document.addEventListener('DOMContentLoaded', () => {
 const reservation = (() => {
 
     const STATUS_MAP = {
-        Reserved: { label: '대기', class: 'badge-yellow' },
-        In: { label: '체크인', class: 'badge-blue' },
-        Out: { label: '체크아웃', class: 'badge-orange' },
-        Cancelled: { label: '취소', class: 'badge-red' }
+        Waiting: { label: '대기', class: 'badge-yellow' },
+        Success: { label: '결제 확정', class: 'badge-blue' },
+        Refund:  { label: '환불', class: 'badge-orange' },
+        Failed:  { label: '취소', class: 'badge-red' }
     };
 
     /** 예약 목록 조회 */
@@ -46,27 +46,15 @@ const reservation = (() => {
         const date    = document.querySelector('#res-date')?.value;
         const status  = document.querySelector('#res-status')?.value;
         console.log(keyword, date, status)
-        if (!keyword && !date && !status) {
-            alert("검색어를 입력하세요");
-            return;
-        }
 
         const params = new URLSearchParams();
 
         if (keyword) params.append("keyword", keyword);
         if (date) params.append("date", date);
 
-        const statusMap = {
-            CONFIRMED: "Reserved",
-            CHECKIN: "In",
-            CHECKOUT: "Out",
-            CANCELLED: "Cancelled",
-            PENDING: "Reserved"
-        };
-
         if (status) {
-            params.append("status", statusMap[status]);
-            console.log(statusMap[status])
+            params.append("payStatus", status);
+            console.log(status)
         }
 
         _ajax('GET', `/admin/reservation/search?${params.toString()}`, {}, (err, data) => {
@@ -118,7 +106,7 @@ const reservation = (() => {
             checkinDate  : document.querySelector('#res-edit-checkin')?.value,
             checkoutDate : document.querySelector('#res-edit-checkout')?.value,
             roomNo   : Number(document.querySelector('#res-edit-room')?.value),
-            memo     : document.querySelector('#res-edit-memo')?.value,
+            payStatus   : selectedStatus
         };
         _ajax('PUT', `/admin/reservation/${id}`, payload, (err) => {
             if (err) { alert('저장 실패'); return; }
@@ -128,18 +116,41 @@ const reservation = (() => {
     }
 
     /** 상태 변경 */
-    function changeStatus(id, status) {
-        console.log("id: " + id)
+    let selectedStatus = null;
 
-        _ajax('PUT', `/admin/reservation/${id}/status`, { status }, (err) => {
-            if (err) { alert('상태 변경 실패'); return; }
-            alert(status + '으로 변경되었습니다.')
+    document.querySelectorAll('#status-group button').forEach(btn => {
+        btn.addEventListener('click', function () {
+
+            // 1. 기존 선택 제거
+            document.querySelectorAll('#status-group button')
+                .forEach(b => b.classList.remove('active'));
+
+            // 2. 현재 버튼 선택 표시
+            this.classList.add('active');
+
+            // 3. 값 저장
+            selectedStatus = this.dataset.status;
+
+            console.log("선택된 상태:", selectedStatus);
+        });
+    });
+
+    function setStatus(status) {
+        selectedStatus = status;
+
+        document.querySelectorAll('#status-group button').forEach(btn => {
+            btn.classList.remove('active');
+
+            if (btn.dataset.status === status) {
+                btn.classList.add('active');
+            }
         });
     }
 
     function renderTable(list) {
         const tbody = document.getElementById('tbody-reservations');
         if (!tbody) return;
+        setStatus(reservation.payStatus);
         tbody.innerHTML = list.map(r => `
       <tr onclick="selectRow(this)">
         <td class="fw700">${r.reservationId}</td>
@@ -147,7 +158,7 @@ const reservation = (() => {
         <td>${r.roomNo}</td>
         <td>${r.checkinDate}</td>
         <td>${r.checkoutDate}</td>
-        <td><span class="badge ${STATUS_MAP[r.status]?.class || 'badge-gray'}">${STATUS_MAP[r.status]?.label || r.status}</span></td>
+        <td><span class="badge ${STATUS_MAP[r.payStatus]?.class || 'badge-gray'}">${STATUS_MAP[r.payStatus]?.label || r.payStatus}</span></td>
         <td>
           <button class="btn btn-ghost btn-xs"
             onclick="reservation.loadDetail('${r.reservationId}');event.stopPropagation()">상세</button>
@@ -177,7 +188,7 @@ const reservation = (() => {
         });
     }
 
-    return { search, loadDetail, save, changeStatus };
+    return { search, loadDetail, save};
 })();
 
 
@@ -542,10 +553,9 @@ const stock = (() => {
 
     function openEdit(id, name, qty, min, loc) {
         document.getElementById('inv-edit-id').value = id || 0;
-        document.getElementById('inv-edit-title').textContent = `재고 수정 - ${name || ''}`;
+        document.getElementById('inv-edit-title').value = name || '';
         document.getElementById('inv-edit-qty').value = qty || 0;
         document.getElementById('inv-edit-min').value = min || 0;
-        document.getElementById('inv-edit-loc').value = loc || '';
 
         openModal('modal-inv-edit');
     }
@@ -555,7 +565,6 @@ const stock = (() => {
             stockName   : document.querySelector('#inv-name')?.value,
             stockCount  : document.querySelector('#inv-qty')?.value,
             minStock    : document.querySelector('#inv-min')?.value,
-            location    : document.querySelector('#inv-loc')?.value,
         };
         console.log(payload);
         _ajax('POST', '/admin/stock', payload, (err) => {
@@ -563,7 +572,6 @@ const stock = (() => {
             document.querySelector('#inv-name').value = '';
             document.querySelector('#inv-qty').value  = '';
             document.querySelector('#inv-min').value  = '';
-            document.querySelector('#inv-loc').value  = '';
             alert("등록 성공");
             load();
         });
@@ -577,9 +585,9 @@ const stock = (() => {
             return;
         }
         const payload = {
+            stockName   : document.querySelector('#inv-edit-title')?.value,
             stockCount  : document.querySelector('#inv-edit-qty')?.value,
             minStock    : document.querySelector('#inv-edit-min')?.value,
-            location    : document.querySelector('#inv-edit-loc')?.value,
         };
         console.log(payload);
         _ajax('PUT', `/admin/stock/${id}`, payload, (err) => {
@@ -603,7 +611,6 @@ const stock = (() => {
           <div class="inv-ico">📦</div>
           <div class="inv-info">
             <div class="inv-name">${item.stockName}</div>
-            <div class="inv-loc">${item.location}</div>
           </div>
           <div class="inv-bar-col">
             <div class="inv-bar-labels"><span>${item.stockCount}개</span><span>최소 ${item.minStock}개</span></div>
