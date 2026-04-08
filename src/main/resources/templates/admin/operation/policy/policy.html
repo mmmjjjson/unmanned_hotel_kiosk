@@ -140,14 +140,14 @@
                     </div>
                 </div>
                 <div class="form-actions mt-12">
-                    <button class="btn btn-primary" onclick="policy.updateWeekly()">저장</button>
+                    <button class="btn btn-primary" onclick="policy.updateWeekly()" disabled>저장</button>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- ══ 옵션별 요금 (최고 관리자 전용) ══ -->
-    <div id="policy-option">
+    <div id="policy-option" style="display: none">
         <div class="card">
             <div class="card-head">
                 <span class="card-title">옵션별 요금</span>
@@ -165,19 +165,14 @@
                         </tr>
                         </thead>
                         <tbody id="tbody-options">
-                        <tr th:each="op : ${optionPrices}"
-                            th:onclick="|policy.openOptionEdit(
-                                    '${op.optionId}',
-                                    '${op.optionName}',
-                                    '${op.optionCategory}',
-                                    '${op.optionTarget}',
-                                    '${op.optionPrice}'
-                                )|">
-
-                            <td th:text="${op.optionName}"></td>
-                            <td th:text="${op.optionCategory}"></td>
-                            <td th:text="${op.optionTarget}"></td>
-                            <td th:text="${op.optionPrice}"></td>
+                        <tr th:each="option : ${options}"
+                            th:onclick="|option.openOptionEdit(
+                                        ${option.optionId},
+                                        '${option.optionName}',
+                                        '${option.optionCategory}',
+                                        '${option.optionTarget}',
+                                        ${option.optionPrice}
+                                    )|">
                         </tr>
                         </tbody>
                     </table>
@@ -185,83 +180,80 @@
                 <!-- 최고 관리자만 저장 버튼 활성 -->
                 <!-- SUPER 관리자 -->
                 <div class="form-actions mt-16" sec:authorize="hasRole('SUPER')">
-                    <button class="btn btn-gold" onclick="openModal('modal-option-reg')">등록</button>
-                    <button class="btn btn-primary" onclick="openModal('modal-option-edit')">수정</button>
+                    <button class="btn btn-gold" onclick="policy.openOptionModal()">등록</button>
                 </div>
 
                 <!-- 일반 관리자 -->
                 <div class="form-actions mt-16" sec:authorize="!hasRole('SUPER')">
-                    <button class="btn btn-gold" onclick="openModal('modal-perm-denied')">등록</button>
-                    <button class="btn btn-primary" onclick="openModal('modal-perm-denied')">저장</button>
+                    <button class="btn btn-gold" onclick="policy.openOptionModal()">등록</button>
                 </div>
             </div>
         </div>
     </div>
 
 
-    <!-- 옵션 등록 모달 -->
-    <div class="overlay" id="modal-option-reg">
+    <!-- 옵션 등록/수정 모달 -->
+    <div class="overlay" id="modal-option">
         <div class="modal modal-sm">
             <div class="modal-head">
-                <span class="modal-title">옵션 등록</span>
-                <button class="modal-close" onclick="closeModal('modal-option-reg')">✕</button>
+                <span class="modal-title" id="modal-title">옵션 등록</span>
+                <button class="modal-close" onclick="closeModal('modal-option')">✕</button>
             </div>
+
             <div class="modal-body">
-                <div class="fg" style="margin-bottom:12px">
+                <input type="hidden" id="opt-id">
+
+                <div class="fg">
                     <label class="lbl">옵션명</label>
-                    <input class="inp" id="opt-name" placeholder="예: 조식">
+                    <input class="inp" id="opt-name">
                 </div>
-                <select id="opt-category">
+
+                <div class="fg">
                     <label class="lbl">카테고리</label>
-                    <option value="Meal">Meal</option>
-                    <option value="Leisure">Leisure</option>
-                    <option value="Consumable">Consumable</option>
-                </select>
-                <select id="opt-target" onchange="policy.changeTarget()">
-                    <label class="lbl">옵션 적용 대상</label>
-                    <option value="Adult">Adult</option>
-                    <option value="Child">Child</option>
-                    <option value="Common">Common</option>
-                </select>
-                <div class="fg" style="margin-bottom:12px">
+                    <select id="opt-category" class="sel">
+                        <option value="Meal">Meal</option>
+                        <option value="Leisure">Leisure</option>
+                        <option value="Consumable">Consumable</option>
+                    </select>
+                </div>
+
+                <div class="fg">
+                    <label class="lbl">적용 대상</label>
+                    <select id="opt-target" class="sel" onchange="policy.changeTarget()">
+                        <option value="Common">Common</option>
+                        <option value="Adult">Adult</option>
+                        <option value="Child">Child</option>
+                    </select>
+                </div>
+
+                <div class="fg">
                     <label class="lbl">일반 요금</label>
-                    <input class="inp" id="opt-common" placeholder="예: 30000">
+                    <input class="inp" id="opt-common">
                 </div>
-                <div class="fg" style="margin-bottom:12px">
+
+                <div class="fg">
                     <label class="lbl">대인 요금</label>
-                    <input class="inp" id="opt-adult" placeholder="예: 30000">
+                    <input class="inp" id="opt-adult">
                 </div>
-                <div class="fg" style="margin-bottom:12px">
+
+                <div class="fg">
                     <label class="lbl">소인 요금</label>
-                    <input class="inp" id="opt-child" placeholder="예: 18000">
+                    <input class="inp" id="opt-child">
                 </div>
             </div>
+
             <div class="modal-foot">
-                <button class="btn btn-ghost" onclick="closeModal('modal-option-reg')">취소</button>
-                <button class="btn btn-gold" onclick="policy.registerOption()">등록</button>
+                <button class="btn btn-ghost" onclick="closeModal('modal-option')">취소</button>
+                <button class="btn btn-primary" onclick="policy.saveOption()">저장</button>
             </div>
         </div>
     </div>
 
-    <!-- 옵션 수정 모달 -->
-    <div class="overlay" id="modal-option-edit">
-        <div class="modal modal-sm">
-            <div class="modal-head">
-                <span class="modal-title">옵션 수정</span>
-                <button class="modal-close" onclick="closeModal('modal-option-edit')">✕</button>
-            </div>
-            <div class="modal-body">
-                <input type="hidden" id="opt-edit-id">
-                <input id="opt-edit-name">
-                <input id="opt-edit-adult">
-                <input id="opt-edit-child">
-            </div>
-            <div class="modal-foot">
-                <button class="btn btn-ghost" onclick="closeModal('modal-option-edit')">취소</button>
-                <button class="btn btn-primary" onclick="policy.updateOption()">저장</button>
-            </div>
-        </div>
-    </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            policy.loadOptions();
+        });
+    </script>
 </main>
 </body>
 </html>

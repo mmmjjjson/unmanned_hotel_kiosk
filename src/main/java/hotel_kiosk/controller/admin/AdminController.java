@@ -1,6 +1,5 @@
 package hotel_kiosk.controller.admin;
 
-import hotel_kiosk.domain.admin.Admin;
 import hotel_kiosk.dto.admin.AdminDTO;
 import hotel_kiosk.dto.admin.OptionsMasterDTO;
 import hotel_kiosk.dto.admin.PricingPolicyDTO;
@@ -53,10 +52,6 @@ public class AdminController {
 
     @GetMapping("/policy")
     public String policy(Model model) {
-        // 옵션 정책 목록
-        List<OptionsMasterDTO> options = optionService.getAll();
-        model.addAttribute("options", options);
-
         // 시즌 정책 목록
         List<PricingPolicyDTO> seasons = policyService.getAll();
         model.addAttribute("seasons", seasons);

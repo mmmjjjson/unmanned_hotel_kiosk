@@ -1,10 +1,13 @@
 package hotel_kiosk.controller.admin;
 
+import hotel_kiosk.dto.admin.OptionsMasterDTO;
 import hotel_kiosk.dto.admin.PricingPolicyDTO;
+import hotel_kiosk.service.admin.OptionService;
 import hotel_kiosk.service.admin.PolicyService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,11 +19,41 @@ import java.util.List;
 @RequiredArgsConstructor
 public class PolicyController {
     private final PolicyService policyService;
+    private final OptionService optionService;
+
+    @GetMapping("/options")
+    public List<OptionsMasterDTO> options(Model model) {
+        // 옵션 정책 목록
+        List<OptionsMasterDTO> options = optionService.getAll();
+        model.addAttribute("options", options);
+
+        return options;
+    }
+
+    /* 옵션 등록 */
+    @PostMapping("/options")
+    public void add(@RequestBody OptionsMasterDTO optionsMasterDTO) {
+        log.info("options add post...");
+        optionService.add(optionsMasterDTO);
+    }
+
+    /* 옵션 수정 */
+    @PutMapping("/options/{optionId}")
+    public void modify(
+            @PathVariable Long optionId,
+            @RequestBody OptionsMasterDTO optionsMasterDTO
+    ) {
+        log.info("options modify put...");
+
+        /* 수정 처리 */
+        optionsMasterDTO.setOptionId(optionId);
+        optionService.modify(optionsMasterDTO);
+    }
 
     /* 시즌 등록 */
     @PostMapping
     public void add(@RequestBody PricingPolicyDTO pricingPolicyDTO) {
-        log.info("add post...");
+        log.info("policy add post...");
         policyService.add(pricingPolicyDTO);
     }
 
@@ -30,7 +63,7 @@ public class PolicyController {
             @PathVariable Long policyId,
             @RequestBody PricingPolicyDTO pricingPolicyDTO
     ) {
-        log.info("modify put...");
+        log.info("policy modify put...");
 
         /* 수정 처리 */
         pricingPolicyDTO.setPolicyId(policyId);

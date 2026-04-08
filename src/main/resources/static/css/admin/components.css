@@ -170,6 +170,11 @@
     border-radius: 5px;
 }
 
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 /* ── 테이블 ── */
 .tbl-wrap {
     overflow-x: auto;

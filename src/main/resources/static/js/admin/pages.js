@@ -793,7 +793,49 @@ const policy = (() => {
     }
 
     /* 요일 수정 */
+
+    let originalWeekdayValues = {};
+
+    function checkWeeklyChanged() {
+        const inputs = document.querySelectorAll('.wd-inp');
+
+        let changed = false;
+
+        inputs.forEach(input => {
+            const day = input.closest('.wd-cell').dataset.day;
+
+            if (input.value != originalWeekdayValues[day]) {
+                changed = true;
+            }
+        });
+
+        toggleWeeklySaveButton(changed);
+    }
+
+    function toggleWeeklySaveButton(enable) {
+        const btn = document.getElementById('btn-weekly-save');
+        if (!btn) return;
+
+        btn.disabled = !enable;
+    }
+
     function updateWeekly() {
+
+        const inputs = document.querySelectorAll('.wd-inp');
+
+        // 변경 여부 체크
+        let changed = false;
+        inputs.forEach(input => {
+            const day = input.closest('.wd-cell').dataset.day;
+            if (input.value != originalWeekdayValues[day]) {
+                changed = true;
+            }
+        });
+
+        if (!changed) {
+            alert('변경된 내용이 없습니다.');
+            return;
+        }
 
         const map = {}; // rate별로 요일 묶기
 
@@ -817,6 +859,16 @@ const policy = (() => {
         axios.put('/admin/policy/weekly', list)
             .then(() => {
                 alert('요일 정책 저장 완료되었습니다.');
+
+                // 기준값 갱신
+                inputs.forEach(input => {
+                    const day = input.closest('.wd-cell').dataset.day;
+                    originalWeekdayValues[day] = input.value;
+                });
+
+                // 버튼 다시 비활성화
+                toggleWeeklySaveButton(false);
+
                 resetForm();
             })
             .catch(handleError);
@@ -852,77 +904,108 @@ const policy = (() => {
 
     /* ═════ 옵션 영역 ═════ */
     function loadOptions() {
-        axios.get('/api/admin/policy/policy')
-            .then(res => renderOptionTable(res.data?.list ?? []))
+        axios.get('/admin/policy/options')
+            .then(res => renderOptionTable(res.data))
             .catch(handleError);
     }
 
-    function registerOption() {
-        const payload = {
-            name: document.querySelector('#opt-name')?.value.trim(),
-            category: document.querySelector('#opt-category')?.value.trim(),
-            target: document.querySelector('#opt-target')?.value.trim(),
-            price: 0
-        };
+    function openOptionModal() {
+        document.getElementById("modal-title").innerText = "옵션 등록";
 
-        if (!payload.name) {
-            alert('옵션명은 필수입니다.');
+        document.getElementById("opt-id").value = '';
+        document.getElementById("opt-name").value = '';
+        document.getElementById("opt-category").value = 'Meal';
+        document.getElementById("opt-target").value = 'Common';
+
+        document.getElementById("opt-common").value = '';
+        document.getElementById("opt-adult").value = '';
+        document.getElementById("opt-child").value = '';
+
+        changeTarget();
+
+        openModal('modal-option');
+    }
+
+    function saveOption() {
+
+        const id = document.getElementById("opt-id").value;
+
+        const name = document.getElementById("opt-name").value.trim();
+        const category = document.getElementById("opt-category").value;
+        const target = document.getElementById("opt-target").value;
+
+        let price = 0;
+
+        if (target === 'Common') {
+            price = document.getElementById("opt-common").value;
+        } else if (target === 'Adult') {
+            price = document.getElementById("opt-adult").value;
+        } else if (target === 'Child') {
+            price = document.getElementById("opt-child").value;
+        }
+
+        if (!name) {
+            alert("옵션명을 입력해주세요");
             return;
-
         }
 
-        if (payload.target === 'Common') {
-            payload.price = document.getElementById("opt-common").value;
-        } else if (payload.target === 'Adult') {
-            payload.price = document.getElementById("opt-adult").value;
-        } else if (payload.target === 'Child') {
-            payload.price = document.getElementById("opt-child").value;
+        if (!price) {
+            alert("금액을 입력해주세요");
+            return;
         }
-
-        axios.post('/api/admin/policy/options', payload)
-            .then(() => {
-                alert('등록 완료되었습니다.');
-                closeModal('modal-option-reg');
-                loadOptions();
-            })
-            .catch(handleError);
-    }
-
-    function updateOption() {
-        const id = document.querySelector('#opt-edit-id')?.value;
 
         const payload = {
-            id: document.querySelector('#opt-edit-id')?.value.trim(),
-            name: document.querySelector('#opt-name')?.value.trim(),
-            target: document.querySelector('#opt-target')?.value.trim(),
-            adult: document.querySelector('#opt-edit-adult')?.value.trim(),
-            child: document.querySelector('#opt-edit-child')?.value.trim(),
-            price: 0
+            optionName: name,
+            optionCategory: category,
+            optionTarget: target,
+            optionPrice: Number(price)
         };
 
-        axios.put(`/api/admin/policy/options/${id}`, payload)
-            .then(() => {
-                closeModal('modal-option-edit');
-                loadOptions();
-            })
-            .catch(handleError);
+        // 등록 / 수정 분기
+        if (!id) {
+            axios.post('/admin/policy/options', payload)
+                .then(() => {
+                    alert("등록 완료되었습니다.");
+                    closeModal('modal-option');
+                    loadOptions();
+                })
+                .catch(handleError);
+        } else {
+            axios.put(`/admin/policy/options/${id}`, payload)
+                .then(() => {
+                    alert("수정 완료되었습니다.");
+                    closeModal('modal-option');
+                    loadOptions();
+                })
+                .catch(handleError);
+        }
     }
 
-    function openOptionEdit(id, name, adult, child) {
-        document.getElementById("opt-edit-id").value = id;
-        document.getElementById("opt-edit-name").value = name;
+    function openOptionEdit(id, name, category, target, price) {
 
-        document.getElementById("opt-edit-adult").value = '';
-        document.getElementById("opt-edit-child").value = '';
+        document.getElementById("modal-title").innerText = "옵션 수정";
 
-        // 대상별 값 세팅
-        if (policy.target === 'Adult') {
-            document.getElementById("opt-edit-adult").value = policy.price;
-        } else if (policy.target === 'Child') {
-            document.getElementById("opt-edit-child").value = policy.price;
+        document.getElementById("opt-id").value = id;
+        document.getElementById("opt-name").value = name;
+        document.getElementById("opt-category").value = category;
+        document.getElementById("opt-target").value = target;
+
+        // 초기화
+        document.getElementById("opt-common").value = '';
+        document.getElementById("opt-adult").value = '';
+        document.getElementById("opt-child").value = '';
+
+        if (target === 'Common') {
+            document.getElementById("opt-common").value = price;
+        } else if (target === 'Adult') {
+            document.getElementById("opt-adult").value = price;
+        } else if (target === 'Child') {
+            document.getElementById("opt-child").value = price;
         }
 
-        openModal('modal-option-edit');
+        changeTarget();
+
+        openModal('modal-option');
     }
 
     function changeTarget() {
@@ -938,10 +1021,6 @@ const policy = (() => {
         adult.disabled = true;
         child.disabled = true;
 
-        common.value = '';
-        adult.value = '';
-        child.value = '';
-
         if (target === 'Common') {
             common.disabled = false;
         } else if (target === 'Adult') {
@@ -955,17 +1034,19 @@ const policy = (() => {
         const tbody = document.querySelector('#tbody-options');
         if (!tbody) return;
         tbody.innerHTML = list.map(op => `
-            <tr>
-                <td>${op.name}</td>
-                <td>₩${Number(op.adult).toLocaleString()}</td>
-                <td>${op.child != null ? '₩' + Number(op.child).toLocaleString() : '-'}</td>
-                <td>
-                    <button class="btn btn-ghost btn-xs"
-                        onclick="policy.openOptionEdit('${op.id}','${op.name}','${op.adult}','${op.child ?? ''}')">
-                        수정
-                    </button>
-                </td>
-            </tr>`).join('');
+                <tr onclick="policy.openOptionEdit(
+                '${op.optionId}',
+                '${op.optionName}',
+                '${op.optionCategory}',
+                '${op.optionTarget}',
+                ${op.optionPrice}
+            )">
+                <td>${op.optionName}</td>
+                <td>${op.optionCategory}</td>
+                <td>${op.optionTarget}</td>
+                <td>₩${Number(op.optionPrice).toLocaleString()}</td>
+            </tr>
+        `).join('');
     }
 
     return {
@@ -976,8 +1057,8 @@ const policy = (() => {
         selectSeasonFromRow,
         resetForm,
         loadOptions,
-        registerOption,
-        updateOption,
+        openOptionModal,
+        saveOption,
         openOptionEdit,
         changeTarget
     };
@@ -986,6 +1067,23 @@ const policy = (() => {
 document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('page-policy')) {
         policy.loadOptions();
+
+        const inputs = document.querySelectorAll('.wd-inp');
+
+        // 초기값 저장
+        inputs.forEach(input => {
+            const day = input.closest('.wd-cell').dataset.day;
+            originalWeekdayValues[day] = input.value;
+        });
+
+        // 버튼 비활성화
+        toggleWeeklySaveButton(false);
+
+        // 변경 감지 이벤트
+        inputs.forEach(input => {
+            input.addEventListener('input', checkWeeklyChanged);
+        });
+
         policy.resetForm();
     }
 });
