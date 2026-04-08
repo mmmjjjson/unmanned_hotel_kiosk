@@ -97,6 +97,24 @@ public class AdminServiceImpl implements AdminService {
         return adminDTO;
     }
 
+    /* 관리자 검색 키워드 조회 */
+    @Override
+    public List<AdminDTO> searchKeyword(String keyword) {
+        List<Admin> admins = adminMapper.selectKeyword(keyword);
+        List<AdminDTO> adminDTOList = new ArrayList<>();
+
+        for (Admin admin : admins) {
+            AdminDTO adminDTO = modelMapper.map(admin, AdminDTO.class);
+            adminDTOList.add(adminDTO);
+        }
+
+        for (AdminDTO adminDTO : adminDTOList) {
+            log.info("AdminDTO : {}", adminDTO);
+        }
+
+        return adminDTOList;
+    }
+
     /* 관리자 계정 수정 */
     @Override
     public void modify(AdminDTO adminDTO) {

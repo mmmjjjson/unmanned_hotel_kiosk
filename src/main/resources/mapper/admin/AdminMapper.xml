@@ -24,6 +24,20 @@
         WHERE admin_id = #{adminId}
     </select>
 
+    <!-- 관리자 검색 키워드 조회 -->
+    <select id="selectKeyword" resultType="hotel_kiosk.domain.admin.Admin">
+        SELECT *
+        FROM admin
+        WHERE 1=1
+
+        <if test="keyword != null and keyword != ''">
+            AND (
+                admin_id LIKE CONCAT('%', #{keyword}, '%')
+                OR admin_email LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+    </select>
+
     <!-- 현재 관리자 비밀번호 조회 -->
     <select id="findPasswordById" resultType="java.lang.String">
         SELECT password

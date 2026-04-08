@@ -14,6 +14,9 @@ public interface AdminService {
     /* 관리자 계정 조회 */
     AdminDTO getOne(String adminId);
 
+    /* 관리자 검색 키워드 조회 */
+    List<AdminDTO> searchKeyword (String keyword);
+
     /* 관리자 계정 수정 */
     void modify(AdminDTO adminDTO);
 

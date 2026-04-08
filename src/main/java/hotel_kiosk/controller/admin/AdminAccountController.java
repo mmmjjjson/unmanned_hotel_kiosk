@@ -10,6 +10,8 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Log4j2
@@ -23,10 +25,20 @@ public class AdminAccountController {
 
     /* 관리자 계정 목록 */
     @GetMapping("")
-    public ResponseEntity<Map<String, Object>> getAccounts(@RequestParam(required = false) String type) {
-        log.info("계정 목록 조회 - type={}", type);
+    public ResponseEntity<Map<String, Object>> getAccounts(
+            @RequestParam(required = false) String keyword
+    ) {
+        log.info("계정 목록 조회 - keyword={}", keyword);
 
-        return ResponseEntity.ok(Map.of("list", adminService.getAll()));
+        List<AdminDTO> list;
+
+        if (keyword == null || keyword.isBlank()) {
+            list = adminService.getAll();  // 전체 조회
+        } else {
+            list = adminService.searchKeyword(keyword);  // 검색 키워드 조회
+        }
+
+        return ResponseEntity.ok(Map.of("list", list));
     }
 
     /* 관리자 계정 등록 */
