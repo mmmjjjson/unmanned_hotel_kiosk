@@ -1348,6 +1348,7 @@ const accounts = (() => {
 ══════════════════════════════════════════════ */
 const mypage = (() => {
     let originalEmail = '';
+    let originalPhone = '';
     let emailVerified = false;
     let timerInterval = null;
     let remainSeconds = 300;
@@ -1355,6 +1356,7 @@ const mypage = (() => {
     function load() {
 
         originalEmail = document.getElementById('email-input')?.value || '';
+        originalPhone = document.getElementById('phone-input')?.value || '';
 
         console.log('originalEmail:', originalEmail);
 
@@ -1399,6 +1401,7 @@ const mypage = (() => {
 
     function confirmEmailVerify() {
         const email = document.getElementById('verify-email-display').value;
+        const phone = document.getElementById('phone-input').value;
         const code = document.getElementById('verify-code').value.trim();
 
         if (!code) {
@@ -1413,6 +1416,10 @@ const mypage = (() => {
             }
 
             emailVerified = true;
+
+            // 기준값 업데이트
+            originalEmail = email;
+            originalPhone = phone;
 
             stopTimer();
             closeModal('modal-email-verify');
@@ -1462,8 +1469,20 @@ const mypage = (() => {
         const newPw = document.getElementById('new-pw').value;
         const confirmPw = document.getElementById('confirm-pw').value;
 
-        // 이메일 변경 시 인증 체크
-        if (email !== originalEmail && !emailVerified) {
+        // 변경 여부 체크
+        const isEmailChanged = email !== originalEmail;
+        const isPhoneChanged = phone !== originalPhone;
+        const isPasswordChanged = !!newPw;
+
+        const isAnyChanged = isEmailChanged || isPhoneChanged || isPasswordChanged;
+
+        if (!isAnyChanged) {
+            openModal('modal-no-change');
+            return;
+        }
+
+        // 하나라도 변경 시 이메일 인증 필수
+        if (isAnyChanged && !emailVerified) {
             openModal('modal-mypage-unverified');
             return;
         }
