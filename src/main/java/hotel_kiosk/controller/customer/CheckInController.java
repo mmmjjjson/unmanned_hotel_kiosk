@@ -51,6 +51,6 @@ public class CheckInController {
     @PostMapping("/checkin/reservation_detail")
     public String reservationDetail(@RequestParam String reservationId, RedirectAttributes redirectAttributes) {
         redirectAttributes.addFlashAttribute("reservationId",  reservationId);
-        return "redirect:/customer/checkin/reservation_detail";
+        return "redirect:/JHotel/checkin/reservation_detail";
     }
 }

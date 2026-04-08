@@ -205,10 +205,18 @@
 
     <!-- 상단 네비 -->
     <div class="header">
-        <button class="btn-home" onclick="goHome()">홈</button>
-        <div class="tab-bar">
-            <button class="tab active" onclick="goInfo()">호텔 안내</button>
+        <div class="header-left">
+            <button class="btn-home" onclick="goHome()">홈</button>
+            <div class="tab-bar">
+                <button class="tab active" onclick="goInfo()">호텔 안내</button>
+            </div>
         </div>
+
+        <button class="btn-back" onclick="goBack()">
+            <svg class="back-icon" viewBox="0 0 24 24">
+                <path d="M11.67 3.87L9.9 2.1 0 12l9.9 9.9 1.77-1.77L3.54 12z" />
+            </svg>
+        </button>
     </div>
 
     <div class="center-block">
