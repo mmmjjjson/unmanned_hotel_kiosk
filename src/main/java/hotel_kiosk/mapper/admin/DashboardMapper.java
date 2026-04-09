@@ -1,5 +1,8 @@
 package hotel_kiosk.mapper.admin;
 
+import hotel_kiosk.domain.admin.Stocks;
+import hotel_kiosk.dto.admin.ReservationSummaryDTO;
+import hotel_kiosk.dto.admin.RoomSummaryDTO;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
@@ -19,8 +22,14 @@ public interface DashboardMapper {
     int countReservationToday();
 
     /* 예약 현황 수 */
-    List<Integer> countReservation();
+    ReservationSummaryDTO countReservation();
+
+    /* 재고 경고 목록 */
+    List<Stocks> findStockByWarning();
 
     /* 재고 경고 수 */
     int countStockWarning();
+
+    /* 객실 현황 수 */
+    RoomSummaryDTO countRooms();
 }

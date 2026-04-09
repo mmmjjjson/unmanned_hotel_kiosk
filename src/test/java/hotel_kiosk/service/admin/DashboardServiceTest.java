@@ -1,5 +1,6 @@
 package hotel_kiosk.service.admin;
 
+import hotel_kiosk.dto.admin.ReservationSummaryDTO;
 import lombok.extern.log4j.Log4j2;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,9 +48,7 @@ class DashboardServiceTest {
 
     @Test
     void countReservationTest() {
-        List<Integer> integerList = dashboardService.countReservation();
-        for (Integer result : integerList) {
-            log.info(result);
-        }
+        ReservationSummaryDTO integerList = dashboardService.countReservation();
+        log.info(integerList);
     }
 }

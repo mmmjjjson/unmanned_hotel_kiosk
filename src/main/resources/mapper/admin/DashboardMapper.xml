@@ -47,8 +47,20 @@
 
     <!-- 예약 현황 -->
     <select id="countReservation">
-        SELECT COUNT(*)
+        SELECT
+            SUM(CASE WHEN pay_status = 'Success' THEN 1 ELSE 0 END) AS Success,
+            SUM(CASE WHEN pay_status = 'Waiting' THEN 1 ELSE 0 END) AS Waiting,
+            SUM(CASE WHEN pay_status IN ('Refund', 'Failed') THEN 1 ELSE 0 END) AS cancelled
         FROM hotel_kiosk.reservations
-        GROUP BY status;
+    </select>
+    <!-- 객실 현황 -->
+    <select id="countRooms">
+        SELECT
+            SUM(CASE WHEN current_status = 'Available' THEN 1 ELSE 0 END) AS Available,
+            SUM(CASE WHEN current_status = 'Occupied' THEN 1 ELSE 0 END) AS Occupied,
+            SUM(CASE WHEN current_status = 'Cleaning' THEN 1 ELSE 0 END) AS Cleaning,
+            SUM(CASE WHEN current_status = 'Cleaning Required' THEN 1 ELSE 0 END) AS Cleaning_Required,
+            SUM(CASE WHEN current_status = 'Maintenance' THEN 1 ELSE 0 END) AS Maintenance
+        FROM hotel_kiosk.room_status
     </select>
 </mapper>

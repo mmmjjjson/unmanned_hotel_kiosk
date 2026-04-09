@@ -4,6 +4,7 @@ import hotel_kiosk.domain.admin.RoomMaster;
 import hotel_kiosk.domain.admin.Stocks;
 import hotel_kiosk.domain.customer.Members;
 import hotel_kiosk.domain.customer.Reservations;
+import hotel_kiosk.dto.admin.ReservationSummaryDTO;
 import lombok.extern.log4j.Log4j2;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -284,7 +285,7 @@ class AdminMapperTest {
 
     @Test
     void countReservationTest() {
-        List<Integer> result = dashboardMapper.countReservation();
+        ReservationSummaryDTO result = dashboardMapper.countReservation();
         log.info(result);
     }
 }
