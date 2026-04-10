@@ -807,34 +807,50 @@ button:disabled {
 
 /* ── 권한 토글 ── */
 .perm-toggle {
-    display: inline-flex;
-    border: 1.5px solid var(--c-border);
-    border-radius: 5px;
+    position: relative;
+    display: flex;
+    border-radius: 20px;
+    background: #eee;
     overflow: hidden;
 }
 
+.perm-slider {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 50%;
+    height: 100%;
+    background: #222;
+    border-radius: 20px;
+    transition: all 0.3s ease;
+    z-index: 0;
+}
+
 .perm-btn {
-    padding: 4px 10px;
+    flex: 1;
+    text-align: center;
     font-size: 11px;
-    font-weight: 600;
-    color: var(--c-txt-3);
+    font-weight: 700;
+    padding: 5px 0;
     cursor: pointer;
-    border-right: 1.5px solid var(--c-border);
-    transition: all var(--t);
+    z-index: 1;
+    color: #666;
+}
+
+.perm-btn.on {
+    color: #fff;
 }
 
 .perm-btn:last-child {
     border-right: none;
 }
 
-.perm-btn.super.on {
-    background: var(--c-gold);
-    color: #1A1F2E;
+.perm-toggle.super .perm-slider {
+    transform: translateX(0%);
 }
 
-.perm-btn.general.on {
-    background: var(--c-sidebar);
-    color: #fff;
+.perm-toggle:not(.super) .perm-slider {
+    transform: translateX(100%);
 }
 
 /* ── 정책 요일 그리드 ── */

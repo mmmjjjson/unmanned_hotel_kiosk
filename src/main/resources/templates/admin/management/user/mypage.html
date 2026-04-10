@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{admin/layout/layout :: page(title='My Page', content=~{::main})}">
+      th:replace="~{admin/layout/layout :: page(title='My Page', content=~{::main}, pageScript=~{::script})}">
 <head></head>
 <body>
 <main>
@@ -113,11 +113,6 @@
             </div>
         </div>
     </div>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            mypage.load();
-        });
-    </script>
 </main>
 </body>
 </html>

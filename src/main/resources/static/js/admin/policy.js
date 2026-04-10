@@ -463,7 +463,15 @@ const policy = (() => {
         toggleWeeklySaveButton(false);
     }
 
+    function init() {
+        policy.loadSeasonList();
+        policy.loadOptions();
+        policy.initWeekly();
+        policy.resetForm();
+    }
+
     return {
+        init,
         switchTab,
         loadSeasonList,
         addSeason,
@@ -480,9 +488,8 @@ const policy = (() => {
     };
 })();
 
-document.addEventListener('DOMContentLoaded', () => {
-    policy.loadSeasonList();
-    policy.loadOptions();
-    policy.initWeekly();
-    policy.resetForm();
-});
+(function () {
+    if (document.body.dataset.page !== 'policy') return;
+
+    policy.init();
+})();

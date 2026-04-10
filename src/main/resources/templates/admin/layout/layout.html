@@ -6,7 +6,7 @@
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
-      th:fragment="page(title, content)"
+      th:fragment="page(title, content, pageScript)"
       lang="ko">
 <head>
     <meta charset="UTF-8">
@@ -207,8 +207,38 @@
 <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 
 <!-- Admin JS -->
-<script th:src="@{/js/admin/main.js}"></script>
-<script th:src="@{/js/admin/pages.js}"></script>
+<!-- 공통 JS -->
+<script src="/js/admin/main.js"></script>
 
+<script>
+    (function () {
+        const path = window.location.pathname;
+        const page = path.split('/').pop();
+
+        document.body.dataset.page = page;
+    })();
+</script>
+
+<script>
+    (function () {
+        const path = window.location.pathname;
+
+        // /admin/policy → policy
+        const page = path.split('/').pop();
+
+        document.body.dataset.page = page;
+
+        if (!page) return;
+
+        const script = document.createElement('script');
+        script.src = `/js/admin/${page}.js`;
+
+        script.onerror = () => {
+            console.warn(`${script.src} 없음`);
+        };
+
+        document.body.appendChild(script);
+    })();
+</script>
 </body>
 </html>
