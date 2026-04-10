@@ -13,9 +13,22 @@
     </select>
 
     <select id="findCustomer" resultType="hotel_kiosk.domain.customer.Members">
-        SELECT *
-        FROM hotel_kiosk.members m JOIN hotel_kiosk.reservations r
-        ON m.member_no = r.member_no
+        SELECT
+            m.member_no,
+            m.member_name,
+            m.member_phone,
+            m.member_birth,
+            m.member_point,
+            m.reservation_count,
+
+            /* 마지막 방문 (가장 최근 체크아웃 기준) */
+            (
+                SELECT MAX(r.check_out_at)
+                FROM reservations r
+                WHERE r.member_no = m.member_no
+            ) AS lastVisit
+
+        FROM members m
         WHERE m.member_no = #{memberNo}
     </select>
 

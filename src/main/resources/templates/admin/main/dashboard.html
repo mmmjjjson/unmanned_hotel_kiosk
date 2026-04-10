@@ -124,7 +124,7 @@
         <div class="alert-list">
 
           <div th:each="item : ${stockAlerts ?: {}}"
-               th:classappend="${item.stockStatus == 'Shortage'} ? 'danger' : 'warn'"
+               th:classappend="${item.stockStatus == 'Shortage'} ? 'warn' : 'danger'"
                class="alert-row">
             <div class="alert-left">
               <span class="alert-name" th:text="${item.stockName}">수건</span>
@@ -133,8 +133,8 @@
               </span>
             </div>
             <span class="badge"
-                  th:classappend="${item.stockStatus == 'Shortage'} ? 'badge-red' : 'badge-yellow'"
-                  th:text="${item.stockStatus == 'Shortage'} ? '부족' : '경고'">
+                  th:classappend="${item.stockStatus == 'Shortage'} ? 'badge-yellow' : 'badge-red'"
+                  th:text="${item.stockStatus == 'Shortage'} ? '경고' : '부족'">
             </span>
           </div>
 
