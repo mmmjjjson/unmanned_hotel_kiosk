@@ -47,4 +47,9 @@ public class ReservationIdServiceImpl implements ReservationIdService {
                 .memberPhone(members.getMemberPhone())
                 .roomName(reservationsDTO.getRoomName()).build());
     }
+
+    @Override
+    public void checkIn(String reservationId) {
+        customerMapper.checkIn(reservationId);
+    }
 }

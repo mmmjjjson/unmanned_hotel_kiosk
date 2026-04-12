@@ -6,4 +6,7 @@ import java.util.Optional;
 
 public interface ReservationIdService {
     Optional<ReservationsDTO> getOneReservation(String reservationId);
+
+    /* 체크인 처리 */
+    void checkIn(String reservationId);
 }

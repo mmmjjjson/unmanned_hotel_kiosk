@@ -54,4 +54,12 @@ public class CheckInController {
         redirectAttributes.addFlashAttribute("reservationId",  reservationId);
         return "redirect:/JHotel/checkin/reservation_detail";
     }
+
+    // 체크인 처리
+    @PostMapping
+    @ResponseBody
+    public ResponseEntity<String> doCheckIn(@RequestParam String reservationId) {
+        reservationIdService.checkIn(reservationId);
+        return ResponseEntity.ok("success");
+    }
 }

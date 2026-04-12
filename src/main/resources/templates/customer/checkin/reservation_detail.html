@@ -306,8 +306,9 @@
 </div>
 
 <script th:inline="javascript">
-    // Thymeleaf에서 예약 체크인 날짜 전달 (예: "2025-04-05")
-    const checkinDateStr = [[${reservation != null ? reservation.checkinDate : null}]];
+    // Thymeleaf에서 예약 데이터 전달
+    const checkinDateStr  = [[${reservation != null ? reservation.checkinDate  : null}]];
+    const reservationId   = [[${reservation != null ? reservation.reservationId : null}]];
 
     function setState(s) {
         ['A','B','C'].forEach(function(x) {
@@ -353,7 +354,25 @@
         }
     }
 
-    function doCheckin() { alert('체크인 처리'); }
+    function doCheckin() {
+        fetch("/JHotel/checkin/do", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: "reservationId=" + reservationId
+        })
+        .then(function(res) { return res.text(); })
+        .then(function(result) {
+            if (result === "success") {
+                alert("체크인이 완료되었습니다.");
+                window.location.href = "/JHotel/main";
+            } else {
+                alert("체크인 처리 중 오류가 발생했습니다.");
+            }
+        })
+        .catch(function() {
+            alert("서버와 통신 중 오류가 발생했습니다.");
+        });
+    }
     function doRepay()   { alert('재결제 페이지로 이동'); }
     function goHome()    { alert('메인 화면으로 이동'); }
 

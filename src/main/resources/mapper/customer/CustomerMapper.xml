@@ -14,10 +14,19 @@
         select s.*, r.room_name as rn, r.room_no as ron from reservations s join room_master r on s.room_no = r.room_no
         where reservation_id = #{reservationId} and status = 'Reserved';
     </select>
+
+    <!-- 호텔 안내 가져오기 -->
     <select id="selectAllInformBoard" resultType="hotel_kiosk.domain.admin.InformBoard">
         select * from inform_board;
     </select>
+
+    <!-- 고객 조회 -->
     <select id="selectOneMember" resultType="hotel_kiosk.domain.customer.Members">
         select * from members where member_no = #{memberNo}
     </select>
+
+    <!-- 체크인 처리 -->
+    <update id="checkIn">
+        update reservations set status = 'in', check_in_at = NOW() where reservation_id = #{reservationId}
+    </update>
 </mapper>
