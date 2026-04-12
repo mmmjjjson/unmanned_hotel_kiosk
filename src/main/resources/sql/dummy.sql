@@ -118,46 +118,45 @@ VALUES
 ('260320-156928', 402, 9, 'Out', '2026-04-01', '2026-04-04', '2026-04-01 15:00:00', '2026-04-04 11:00:00', 3, NULL, 1, 'Success', 'Success');
 
 -- 10. 예약 옵션 기록 데이터
-INSERT INTO options_record (reservation_id, option_id, quantity, option_charge)
+INSERT INTO options_record (idx, option_id, quantity, option_charge)
 VALUES
-('260220-184520', 1, 2, 50000),
-('260220-184520', 7, 1, 50000),
-('260328-392017', 1, 2, 50000),
-('260328-392017', 8, 2, 30000),
-('260425-219476', 2, 1, 12000),
-('260425-219476', 6, 1, 20000),
-('260530-763094', 1, 2, 50000),
-('260530-763094', 10, 1, 60000),
-('260607-531870', 3, 2, 70000),
-('260607-531870', 9, 1, 10000),
-('260610-847162', 1, 2, 50000),
-('260610-847162', 7, 2, 100000),
-('260620-325609', 1, 2, 50000),
-('260620-325609', 10, 1, 60000),
-('260320-156928', 3, 2, 70000),
-('260320-156928', 8, 2, 30000);
+    (1, 1, 2, 30000),
+    (1, 2, 1, 30000),
+    (3, 1, 2, 30000),
+    (3, 3, 1, 50000),
+    (5, 2, 1, 30000),
+    (5, 3, 1, 50000),
+    (7, 1, 2, 30000),
+    (7, 3, 1, 50000),
+    (8, 3, 2, 100000),
+    (9, 1, 2, 30000),
+    (9, 2, 1, 30000),
+    (11, 1, 2, 30000),
+    (11, 3, 1, 50000),
+    (14, 2, 1, 30000),
+    (15, 3, 2, 100000);
 
 -- 11. 결제 데이터
-INSERT INTO payments (reservation_id, pay_method, approval_no, room_price, point_amount, option_charge, total_charge, sms_status, pay_status)
+INSERT INTO payments (idx, pay_method, approval_no, room_price, point_amount, option_charge, total_charge, sms_status, pay_status ,toss_key)
 VALUES
-('260220-184520', 'Card', 'CARD20260220001', 240000, 0, 100000, 340000, 'Success', 'Success'),
-('260305-073841', 'Card', 'CARD20260305001', 320000, 10000, 0, 310000, 'Success', 'Success'),
-('260328-392017', 'Pay', NULL, 160000, 0, 80000, 240000, 'Success', 'Success'),
-('260410-654308', 'Card', 'CARD20260410001', 460000, 15000, 0, 445000, 'Success', 'Success'),
-('260425-219476', 'Card', 'CARD20260425001', 250000, 0, 32000, 282000, 'Success', 'Success'),
-('260601-408253', 'Card', 'CARD20260601001', 160000, 0, 0, 160000, 'Success', 'Success'),
-('260530-763094', 'Pay', NULL, 500000, 0, 110000, 610000, 'Success', 'Success'),
-('260607-531870', 'Card', 'CARD20260607001', 375000, 8000, 80000, 447000, 'Success', 'Success'),
-('260610-847162', 'Card', 'CARD20260610001', 360000, 0, 150000, 510000, 'Success', 'Success'),
-('260615-093485', 'Card', NULL, 540000, 0, 0, 540000, 'Sending', 'Waiting'),
-('260620-325609', 'Pay', NULL, 1000000, 20000, 110000, 1090000, 'Success', 'Success'),
-('260508-710243', 'Card', 'CARD20260508001', 320000, 0, 0, 320000, 'Success', 'Refund'),
-('260203-468031', 'Card', 'CARD20260203001', 160000, 0, 0, 160000, 'Success', 'Success'),
-('260625-982714', 'Card', NULL, 230000, 0, 50000, 280000, 'Sending', 'Success'),
-('260320-156928', 'Card', 'CARD20260320001', 840000, 30000, 100000, 910000, 'Success', 'Success');
+    (1, 'Card', 'APPR001', 100000, 0, 60000, 160000, 'Success', 'Success', 'TOSS_001'),
+    (2, 'Card', 'APPR002', 120000, 0, 0, 120000, 'Success', 'Success', 'TOSS_002'),
+    (3, 'Card', 'APPR003', 110000, 0, 80000, 190000, 'Success', 'Success', 'TOSS_003'),
+    (4, 'Card', 'APPR004', 150000, 0, 0, 150000, 'Success', 'Success', 'TOSS_004'),
+    (5, 'Card', 'APPR005', 130000, 0, 80000, 210000, 'Success', 'Success', 'TOSS_005'),
+    (6, 'Pay', NULL, 120000, 0, 0, 120000, 'Success', 'Success', 'TOSS_006'),
+    (7, 'Card', 'APPR007', 140000, 0, 80000, 220000, 'Success', 'Success', 'TOSS_007'),
+    (8, 'Card', 'APPR008', 160000, 0, 100000, 260000, 'Success', 'Success', 'TOSS_008'),
+    (9, 'Card', 'APPR009', 150000, 0, 60000, 210000, 'Success', 'Success', 'TOSS_009'),
+    (10, 'Pay', NULL, 200000, 10000, 0, 190000, 'Sending', 'Waiting', 'TOSS_010'),
+    (11, 'Card', 'APPR011', 130000, 0, 80000, 210000, 'Success', 'Success', 'TOSS_011'),
+    (12, 'Card', 'APPR012', 120000, 0, 0, 120000, 'Success', 'Refund', 'TOSS_012'),
+    (13, 'Card', 'APPR013', 90000, 0, 0, 90000, 'Success', 'Success', 'TOSS_013'),
+    (14, 'Card', 'APPR014', 110000, 0, 30000, 140000, 'Success', 'Success', 'TOSS_014'),
+    (15, 'Card', 'APPR015', 170000, 0, 100000, 270000, 'Success', 'Success', 'TOSS_015');
 
 -- 12. 포인트 내역 데이터
-INSERT INTO members_point (member_no, reservation_id, earning, using_point)
+INSERT INTO members_point (member_no, idx, earning, using_point)
 VALUES
 (1, '260220-184520', 3400, 0),
 (2, '260305-073841', 3100, 10000),

@@ -123,9 +123,4 @@ public class AdminController {
 //    public String stock() {
 //        return "admin/operation/room/stock";
 //    }
-
-    @GetMapping("/statistic")
-    public String statistic() {
-        return "admin/management/report/statistic";
-    }
 }
