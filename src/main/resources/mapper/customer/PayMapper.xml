@@ -5,26 +5,36 @@
 <mapper namespace="hotel_kiosk.mapper.customer.PayMapper">
     <!-- 예약 idx 조회 -->
     <select id="selectIdxByReservationId" resultType="java.lang.Long">
-        SELECT idx from hotel_kiosk.reservations where reservation_id = #{reservationId}
+        SELECT idx
+        from hotel_kiosk.reservations
+        where reservation_id = #{reservationId}
     </select>
 
     <!-- 결제 정보 저장 -->
     <insert id="insertPayment" useGeneratedKeys="true" keyProperty="paymentId">
-
+        insert into hotel_kiosk.payments (idx, pay_method, approval_no, room_price, point_amount, option_charge,
+                                          total_charge, sms_status, pay_status, toss_key)
+        values ((select idx from hotel_kiosk.reservations where reservation_id = #{reservationId}),
+                #{payMethod}, #{approvalNo}, #{roomPrice}, #{pointAmount}, #{optionCharge}, #{totalCharge},
+                #{smsStatus}, #{payStatus}, #{tossKey})
     </insert>
 
     <!-- 토스 로그 저장 -->
     <insert id="insertTossLog">
-
+        insert into hotel_kiosk.toss_log (payment_id, toss_key, result_code, result_message, log_content)
+        values (#{paymentId}, #{paymentKey}, #{resultCode}, #{resultMessage}, #{logContent})
     </insert>
 
     <!-- 예약 결제 상태 업데이트 -->
     <update id="updateReservationStatus">
-
+        update hotel_kiosk.reservations set pay_status = #{payStatus} where idx = #{idx}
     </update>
 
     <!-- 회원 조회 -->
     <select id="selectMemberByPhoneAndBirth" resultType="hotel_kiosk.domain.customer.Members">
-        SELECT * FROM members WHERE member_phone = #{memberPhone} AND member_birth = #{memberBirth};
+        SELECT *
+        FROM hotel_kiosk.members
+        WHERE member_phone = #{memberPhone}
+          AND member_birth = #{memberBirth};
     </select>
 </mapper>

@@ -24,7 +24,7 @@ public class PaymentsDTO {
     private int roomPrice;          // 객실 총 부과 요금 -> payments 테이블
     private int pointAmount;        // 포인트 사용 금액 -> payments 테이블
     private int optionCharge;       // 옵션 총 부과 요금 -> payments 테이블
-    private int total_charge;       // 최종 결제 금액 -> payments 테이블
+    private int totalCharge;        // 최종 결제 금액 -> payments 테이블
     private String smsStatus;       // 결제 완료 문자 발송 여부 -> payments 테이블
     private String payStatus;       // 결제 여부 -> payments 테이블
 
