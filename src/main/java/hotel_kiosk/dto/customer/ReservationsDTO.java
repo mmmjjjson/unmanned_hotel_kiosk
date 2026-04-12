@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @Builder
 public class ReservationsDTO {
-    private int id;                   // 인덱스
+    private Long idx;                 // 인덱스 (int id -> Long idx 로 변경)
     private String reservationId;     // 예약 번호
     private int roomNo;               // 객실 호수 (FK)
     private Long memberNo;            // 고객 번호 (FK)

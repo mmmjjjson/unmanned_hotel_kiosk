@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @ToString
 public class Reservations {
+    private Long idx;                 // 인덱스
     private String reservationId;     // 예약 번호
     private int roomNo;               // 객실 호수 (FK),
     private Long memberNo;            // 고객 번호 (FK),
