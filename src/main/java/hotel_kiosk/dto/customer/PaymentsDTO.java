@@ -17,7 +17,7 @@ public class PaymentsDTO {
     1. 일반 카드 결제
     2. 토스 페이 결제
      */
-    private String paymentId;       // 결제번호 -> payments 테이블
+    private Long paymentId;         // 결제번호 -> payments 테이블
     private String reservationId;   // 예약번호 -> payments 테이블
     private String payMethod;       // 결제 방식 -> payments 테이블
     private String approvalNo;      // 카드 승인 번호 -> payments 테이블

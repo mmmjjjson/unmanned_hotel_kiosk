@@ -16,7 +16,7 @@ import java.util.Optional;
 public class ReservationIdServiceImpl implements ReservationIdService {
     private final CustomerMapper customerMapper;
 
-    // Optional을 안쓰고 set으로 변환 하기.
+    // todo(JHL) Optional을 안쓰고 set으로 변환 하기
     @Override
     public Optional<ReservationsDTO> getOneReservation(String reservationId) {
         ReservationsDTO reservationsDTO = customerMapper.selectOneReservation(reservationId);

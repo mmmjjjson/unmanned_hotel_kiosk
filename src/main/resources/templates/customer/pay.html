@@ -6,6 +6,8 @@
     <meta name="_csrf" th:content="${_csrf.token}"/>
     <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
     <title>Hotel Kiosk - 호텔 안내</title>
+    <!-- 토스페이먼츠 결제 위젯 SDK -->
+    <script src="https://js.tosspayments.com/v1/payment-widget"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" th:href="@{/css/customer/kiosk.css}"> <!-- 공통 css -->
     <link rel="stylesheet" th:href="@{/css/customer/header_main.css}"> <!-- 메인 헤더 css -->
@@ -299,6 +301,37 @@
             animation: fadeUp 0.4s ease both 0.35s;
             opacity: 0;
         }
+
+        /* ── 토스 결제 모달 ── */
+        .toss-modal-box {
+            background: var(--surface);
+            border-radius: 2cqw;
+            padding: 4cqw;
+            width: 88cqw;
+            max-height: 85vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2cqw;
+        }
+        .toss-modal-btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2cqw;
+            margin-top: 2cqw;
+        }
+        .btn-toss-cancel {
+            font-size: 3cqw; font-weight: 500;
+            background: #e0e0e0; color: var(--text);
+            border: none; border-radius: 1.5cqw;
+            padding: 2.5cqw; cursor: pointer;
+        }
+        .btn-toss-pay {
+            font-size: 3cqw; font-weight: 600;
+            background: #0064ff; color: #fff;
+            border: none; border-radius: 1.5cqw;
+            padding: 2.5cqw; cursor: pointer;
+        }
     </style>
 </head>
 <body>
@@ -394,9 +427,23 @@
             </div>
         </div>
     </div>
+
+    <!-- 토스 결제 모달 -->
+    <div class="modal-overlay hidden" id="tossModal">
+        <div class="toss-modal-box">
+            <div id="payment-widget"></div>
+            <div id="agreement"></div>
+            <div class="toss-modal-btns">
+                <button class="btn-toss-cancel" onclick="closeTossModal()">닫기</button>
+                <button class="btn-toss-pay"    onclick="requestTossPay()">결제하기</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script>
+    let paymentWidget = null
+
     const csrfToken = document.querySelector('meta[name="_csrf"]').content;
     const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
 
@@ -432,6 +479,58 @@
         })
 
     // todo!!!!!!! 포인트 사용 함수
+
+    // ── 결제 수단 선택 ──────────────────────────────────────
+    function selectMethod(btn) {
+        document.querySelectorAll('.pay-method-btn').forEach(b => b.classList.remove('active'))
+        btn.classList.add('active')
+    }
+
+    async function openTossModal() {
+        document.getElementById('tossModal').classList.remove('hidden')
+        if (!paymentWidget) {
+            paymentWidget = PaymentWidget('test_gck_docs_Ovk5rk1EwkEbP0W43n07xlzm', PaymentWidget.ANONYMOUS)
+            const amount = getTotalAmountRaw()
+            await paymentWidget.renderPaymentMethods('#payment-widget', { value: amount })
+            await paymentWidget.renderAgreement('#agreement')
+        }
+    }
+
+    function closeTossModal() {
+        document.getElementById('tossModal').classList.add('hidden')
+    }
+
+    // 최종 결제 금액을 숫자로 반환
+    function getTotalAmountRaw() {
+        const text = document.getElementById('totalAmt').textContent
+        return parseInt(text.replace(/[^0-9]/g, ''), 10)
+    }
+
+    async function requestTossPay() {
+        const amount        = getTotalAmountRaw()
+        const reservationId = preReservation?.reservationId || ''
+        const roomPrice     = parseInt(sessionStorage.getItem('roomPrice') || '0') // *** 객실 요금 저장
+        const optionCharge  = parseInt(sessionStorage.getItem('optionCharge') || '0') // *** 옵션 요금 저장
+        const pointAmount   = parseInt(document.getElementById('pointInput').value || '0')
+        const orderId       = 'HOTEL-' + Date.now()
+
+        try {
+            await paymentWidget.requestPayment({
+                orderId:      orderId,
+                orderName:    '호텔 객실 결제',
+                customerName: guestInfo?.guestName || '고객',
+                successUrl: window.location.origin
+                    + '/pay/toss/success'
+                    + '?reservationId=' + reservationId
+                    + '&roomPrice='     + roomPrice
+                    + '&optionCharge='  + optionCharge
+                    + '&pointAmount='   + pointAmount,
+                failUrl: window.location.origin + '/pay/toss/fail',
+            })
+        } catch (e) {
+            console.error('결제 요청 오류:', e)
+        }
+    }
 
     /* 객실 확인 정보 출력 */
     function renderPayRoomInfo() {
@@ -489,6 +588,8 @@
             </div>
         `
             document.getElementById('totalAmt').textContent = ((r.room.basePrice * period) + optionTotal).toLocaleString() + '원'
+            sessionStorage.setItem('roomPrice', r.room.basePrice * period) // *** 객실 요금 저장
+            sessionStorage.setItem('optionCharge', optionTotal) // ***** 옵션 요금 저장
         }
 
         billRows.innerHTML = html
@@ -499,13 +600,19 @@
     // function doPay() {
     //     document.getElementById('receiptModal').classList.remove('hidden');
     // }
-    // function closeModal() {
-    //     document.getElementById('receiptModal').classList.add('hidden');
-    // }
-    // function printReceipt() {
-    //     closeModal();
-    //     alert('영수증을 출력합니다.');
-    // }
+    function doPay() {
+        const activeBtn = document.querySelector('.pay-method-btn.active')
+        const method = activeBtn ? activeBtn.textContent.trim() : ''
+
+        if (method === '페이') {
+            openTossModal()
+        } else if (method === '카드') {
+            // 카드 결제 로직 (추후 구현)
+            alert('카드 결제는 준비 중입니다.')
+        } else {
+            alert('결제 수단을 선택해주세요.')
+        }
+    }
 </script>
 <script th:src="@{/js/customer/header.js}"></script>
 </body>

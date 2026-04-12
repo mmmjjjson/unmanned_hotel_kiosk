@@ -6,7 +6,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 import java.util.Map;
@@ -40,5 +42,35 @@ public class PayController {
             return ResponseEntity.ok().build();
         }
         return ResponseEntity.ok(member);
+    }
+
+    // todo(JHL) PostMapping은 안되나?!
+    @GetMapping("/toss/success")
+    public String tossSuccess(@RequestParam String paymentKey, @RequestParam String orderId,
+                              @RequestParam Long amount, @RequestParam String reservationId,
+                              @RequestParam int roomPrice, @RequestParam int optionCharge,
+                              @RequestParam int pointAmount, Model model) {
+        log.info("toss success - paymentKey={}, orderId={}, amount={}", paymentKey, orderId, amount);
+
+        try {
+            payService.confirmTossPayment(paymentKey, orderId, amount, reservationId, roomPrice, optionCharge, pointAmount);
+            model.addAttribute("amount", amount);
+            model.addAttribute("orderId", orderId);
+            return "customer/pay_complete";
+        } catch (Exception e) {
+            log.error("결제 승인 중 오류: {}", e.getMessage());
+            String safeMessage = e.getMessage().replaceAll("[\\r\\n]", " ");
+            return "redirect:/pay/toss/fail?code=CONFIRM_ERROR&message=" + safeMessage;
+        }
+    }
+
+    @GetMapping("/toss/fail")
+    public String tossFail(@RequestParam(required = false) String code,
+                           @RequestParam(required = false) String message,
+                           Model model) {
+        log.info("toss fail - code={}, message={}", code, message);
+        model.addAttribute("code", code);
+        model.addAttribute("message", message);
+        return "customer/pay_fail";
     }
 }

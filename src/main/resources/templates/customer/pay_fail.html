@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>결제 실패</title>
+    <link rel="stylesheet" th:href="@{/css/customer/kiosk.css}">
+    <link rel="stylesheet" th:href="@{/css/customer/header_main.css}">
+    <style>
+        .fail-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            gap: 3cqw;
+            padding: 4cqw;
+        }
+        .fail-icon {
+            font-size: 12cqw;
+        }
+        .fail-title {
+            font-size: 5cqw;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .fail-info {
+            font-size: 3cqw;
+            color: var(--text-sub);
+            text-align: center;
+            line-height: 2;
+        }
+        .fail-code {
+            font-size: 2.6cqw;
+            color: var(--red);
+        }
+        .btn-retry {
+            margin-top: 3cqw;
+            font-size: 3.5cqw;
+            font-weight: 600;
+            padding: 2.5cqw 8cqw;
+            border-radius: 1.5cqw;
+            border: none;
+            background: var(--red);
+            color: #fff;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<div class="kiosk">
+    <div class="fail-wrap">
+        <span class="fail-icon">❌</span>
+        <span class="fail-title">결제에 실패했습니다.</span>
+        <div class="fail-info">
+            사유 : <span th:text="${message}"></span><br>
+            <span class="fail-code" th:text="${code}"></span>
+        </div>
+        <button class="btn-retry" onclick="history.back()">다시 시도</button>
+    </div>
+</div>
+</body>
+</html>
