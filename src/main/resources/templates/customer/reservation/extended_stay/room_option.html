@@ -459,7 +459,25 @@
 <script th:src="@{/js/customer/header.js}"></script>
 <script th:src="@{/js/customer/modal.js}"></script>
 <script>
-    // todo!!!!!!!! 이전으로 눌렀을 때 날짜 설정 화면으로 가는데 화면 초기화가 안된채로 뜸
+    /* 뒤로가기로 접근(BFCache 복원)시, 애니메이션 효과 재실행 */
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+            const animated = document.querySelectorAll(
+                '.content-area, .footer'
+            )
+
+            animated.forEach(el => {
+                el.style.animation = 'none'
+                el.style.opacity = '0'
+
+                el.offsetHeight
+
+                el.style.animation = ''
+                el.style.opacity = ''
+            })
+        }
+    })
+
     /* 객실 상세 정보 */
     const roomDescription = ({
         '1101': '" 합리적인 가격으로 즐기는\n도심 속 깔끔한 휴식 공간 "',
@@ -537,7 +555,7 @@
             // 기존 옵션 수량 복원 (checking에서 되돌아왔을 때)
             let selectedRooms = JSON.parse(sessionStorage.getItem('selectedRooms') || '[]')
             for (let i = 0; i < selectedRooms.length; i++) {
-                if (selectedRooms[i].room.roomNo === selectedRoom.room.roomNo) {
+                if (selectedRooms[i].room.roomNo === selectedRoom.roomNo) {
                     optionsQty = selectedRooms[i].optionsQty
                     for (let id in optionsQty) {
                         const qty = document.getElementById(`qty-${id}`)

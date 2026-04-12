@@ -233,6 +233,25 @@
 <script th:src="@{/js/customer/2actionBtns.js}"></script>
 <script th:src="@{/js/customer/modal.js}"></script>
 <script>
+    /* 뒤로가기로 접근(BFCache 복원)시, 애니메이션 효과 재실행 */
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+            const animated = document.querySelectorAll(
+                '.header, .guide-bar'
+            )
+
+            animated.forEach(el => {
+                el.style.animation = 'none'
+                el.style.opacity = '0'
+
+                el.offsetHeight
+
+                el.style.animation = ''
+                el.style.opacity = ''
+            })
+        }
+    })
+
     /* 이전 선택 정보 초기화 (세션에 저장된 정보 모두 초기화) */
     sessionStorage.removeItem('reservation')
     sessionStorage.removeItem('reservationDetail')
@@ -262,7 +281,6 @@
         const reservationId = reservation1stId + '-' + reservation2ndId
         console.log(reservationId)
 
-        // todo!!!!!!!!! 예외 처리 모달 작성
         fetch('/JHotel/extended/check_info', {
             method: 'POST',
             headers: {'Content-Type': 'application/json',  [csrfHeader]: csrfToken},

@@ -360,7 +360,7 @@
         const r = selectedRooms[i]
         basePrice += r.room.basePrice
         basePrice *= period
-        expectedPoint = basePrice * 0.01 // todo!! 포인트 적립률 확정
+        expectedPoint = basePrice * 0.01
 
         for (const id in r.optionsQty) {
             optionTotal += r.optionsQty[id].qty * r.optionsQty[id].optionPrice

@@ -233,6 +233,25 @@
 </div>
 
 <script>
+  /* 뒤로가기로 접근(BFCache 복원)시, 애니메이션 효과 재실행 */
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) {
+      const animated = document.querySelectorAll(
+              '.content-area, .footer'
+      )
+
+      animated.forEach(el => {
+        el.style.animation = 'none'
+        el.style.opacity = '0'
+
+        el.offsetHeight
+
+        el.style.animation = ''
+        el.style.opacity = ''
+      })
+    }
+  })
+
   const checkinDate = sessionStorage.getItem('checkinDate')
   const checkoutDate = sessionStorage.getItem('checkoutDate')
   const period = (new Date(checkoutDate) - new Date(checkinDate)) / (1000 * 60 * 60 * 24)
@@ -263,7 +282,7 @@
         const o = r.optionsQty[id]
         if (o.qty > 0) {
           htmlWithOptions += `<div class="option-list-item">- ${o.optionName} <span class="qty">x ${o.qty}</span></div>`
-        } else { // todo!!! 이거 안 뜸
+        } else {
           htmlWithOptions = `<span>선택 옵션 없음</span>`
         }
       }

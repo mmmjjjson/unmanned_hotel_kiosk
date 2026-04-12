@@ -106,9 +106,15 @@
         <div class="header-left">
             <button class="btn-home" onclick="goHome()">홈</button>
             <div class="tab-bar">
-                <button class="tab active"  onclick="goInfo()">호텔 안내</button>
+                <button class="tab active">호텔 안내</button>
             </div>
         </div>
+
+        <button class="btn-back" onclick="goBack()">
+            <svg class="back-icon" viewBox="0 0 24 24">
+                <path d="M11.67 3.87L9.9 2.1 0 12l9.9 9.9 1.77-1.77L3.54 12z" />
+            </svg>
+        </button>
     </div>
 
     <!-- center-block: 호텔명 + 버튼 + 설명 바 -->
@@ -147,6 +153,25 @@
 </div>
 
 <script>
+    /* 뒤로가기로 접근(BFCache 복원)시, 애니메이션 효과 재실행 */
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+            const animated = document.querySelectorAll(
+                '.header, .hotel-section, .actions-row, .status-bar'
+            )
+
+            animated.forEach(el => {
+                el.style.animation = 'none'
+                el.style.opacity = '0'
+
+                el.offsetHeight
+
+                el.style.animation = ''
+                el.style.opacity = ''
+            })
+        }
+    })
+
     /* 이전 선택 정보 초기화 (세션에 저장된 정보 모두 초기화) */
     sessionStorage.clear()
 
@@ -176,6 +201,9 @@
     //     })
     // }
 
+    function goBack() {
+        window.location.href = '/JHotel/main'
+    }
 </script>
 <script th:src="@{/js/customer/header.js}"></script>
 <script th:src="@{/js/customer/2actionBtns.js}"></script>

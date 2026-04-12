@@ -188,6 +188,27 @@
 </div>
 
 <script>
+    /* 뒤로가기로 접근(BFCache 복원)시, 애니메이션 효과 재실행 */
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+            // 애니메이션 대상 요소들
+            const animated = document.querySelectorAll(
+                '.header, .hotel-section, .actions-row, .status-bar'
+            )
+
+            animated.forEach(el => {
+                el.style.animation = 'none' // 기존 CSS 애니메이션 끄기
+                el.style.opacity = '0' // 투명도 0으로 만들어 애니메이션 시작 전 초기 상태로
+
+                // reflow 강제 발생 (애니메이션 리셋을 위해 필요)
+                el.offsetHeight
+
+                el.style.animation = '' // CSS fadeUp 살리기
+                el.style.opacity = '' // CSS opacity 살리기
+            })
+        }
+    })
+
     /* 다국어 데이터 정의 (선택) */
     const strings = {
         ko: {

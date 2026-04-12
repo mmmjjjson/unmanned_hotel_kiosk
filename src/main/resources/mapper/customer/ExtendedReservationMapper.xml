@@ -20,11 +20,10 @@
     </select>
 
     <!-- 해당 객실이 체크인, 체크아웃 날짜에 숙박이 가능한지 판단 -->
-    <!-- todo!!!!!!!!! 숙박 연장 프로세스 중, 예약 가능한 객실 많은데 객실이 안 뜨는 문제 해결할 것 -->
     <select id="selectAvailableRoom" resultType="int">
         <![CDATA[
         SELECT COUNT(*) FROM reservations WHERE room_no = #{reservations.roomNo}
-        AND status = ('Reserved', 'IN') AND reservation_id != #{reservations.reservationId}
+        AND status IN ('Reserved', 'IN') AND reservation_id != #{reservations.reservationId}
         AND checkin_date < #{reservations.checkoutDate} AND checkout_date > #{reservations.checkinDate};
         ]]>
     </select>

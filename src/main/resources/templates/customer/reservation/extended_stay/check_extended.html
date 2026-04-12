@@ -186,6 +186,25 @@
 </div>
 
 <script>
+  /* 뒤로가기로 접근(BFCache 복원)시, 애니메이션 효과 재실행 */
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) {
+      const animated = document.querySelectorAll(
+              '.header, .page-title-bar, .footer, .content-area, .guide-bar'
+      )
+
+      animated.forEach(el => {
+        el.style.animation = 'none'
+        el.style.opacity = '0'
+
+        el.offsetHeight
+
+        el.style.animation = ''
+        el.style.opacity = ''
+      })
+    }
+  })
+
   const csrfToken = document.querySelector('meta[name="_csrf"]').content;
   const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
 
@@ -194,7 +213,6 @@
   console.log(reservation)
   console.log(reservationId)
 
-  // todo!!!!!! reservation의 roomNo와 같은 객실 정보 불러오기
   fetch('/JHotel/extended/available', {
     method: 'POST',
     headers: {'Content-Type': 'application/json', [csrfHeader]: csrfToken},

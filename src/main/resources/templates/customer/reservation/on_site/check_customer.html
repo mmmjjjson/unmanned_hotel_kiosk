@@ -277,6 +277,25 @@
 <script th:src="@{/js/customer/header.js}"></script>
 <script th:src="@{/js/customer/modal.js}"></script>
 <script>
+    /* 뒤로가기로 접근(BFCache 복원)시, 애니메이션 효과 재실행 */
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+            const animated = document.querySelectorAll(
+                '.content-area, .footer'
+            )
+
+            animated.forEach(el => {
+                el.style.animation = 'none'
+                el.style.opacity = '0'
+
+                el.offsetHeight
+
+                el.style.animation = ''
+                el.style.opacity = ''
+            })
+        }
+    })
+
     /* 이전 선택 정보 초기화 (세션에 저장된 정보 모두 초기화) */
     sessionStorage.removeItem('guestInfo')
 
@@ -322,7 +341,6 @@
     }
 
     function directReserve() {
-        // todo: guestInfo 로그 안 찍힘. input 값이 안 넘어오는듯
         const guestName = document.getElementById('guestName').value.trim();
         const phoneMiddle = document.getElementById('phoneMiddle').dataset.raw || '';
         const phoneLast = document.getElementById('phoneLast').value;

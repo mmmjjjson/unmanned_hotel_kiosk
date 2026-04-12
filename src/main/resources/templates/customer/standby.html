@@ -1,136 +1,208 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hotel Kiosk</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" th:href="@{/css/customer/kiosk.css}"> <!-- 공통 css -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Kiosk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" th:href="@{/css/customer/kiosk.css}"> <!-- 공통 css -->
 
-  <style>
-    /* 대기 화면 전체 컨테이너 */
-    #idle-screen {
-      position: absolute;
-      top: 0; left: 0; width: 100%; height: 100%;
-      z-index: 1000;
-      display: none; /* 기본값 숨김, active 클래스로 제어 */
-      cursor: pointer;
-    }
-    #idle-screen.active { display: block; }
+    <style>
+        .kiosk {
+            /* 기존 grid 설정을 flex로 강제 변경하여 중앙 정렬 */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
 
-    /* 이미지 슬라이더 */
-    .slider { width: 100%; height: 100%; position: relative; background: #000; }
-    .slide {
-      position: absolute; width: 100%; height: 100%;
-      background-size: cover; background-position: center;
-      opacity: 0;
-      transition: opacity 1.5s ease-in-out, transform 8s linear;
-      transform: scale(1);
-    }
-    .slide.active {
-      opacity: 1;
-      transform: scale(1.1); /* 미세한 줌 효과로 고급감 부여 */
-    }
+        /* ── CENTER: 호텔명 + 버튼 + 설명 바 ── */
+        .center-block {
+            width: 85%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0 auto;
+        }
 
-    /* 오버레이 UI */
-    .idle-overlay {
-      position: absolute;
-      bottom: 15%; left: 0; width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 0 8cqw;
-      pointer-events: none;
-    }
+        /* ── BOTTOM: 설명 바 ── */
+        .status-bar {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 1.8cqw;
+            padding: 4cqw 2cqw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5cqw;
+            box-shadow: 0 0.3cqw 1.5cqw var(--shadow);
+        }
 
-    /* 애니메이션 효과 */
-    .animate-pulse {
-      animation: pulse-border 2s infinite;
-    }
-    @keyframes pulse-border {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.03); }
-      100% { transform: scale(1); }
-    }
-  </style>
+        .status-dot {
+            width: 1.5cqw;
+            height: 1.2cqw;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 0 0.4cqw rgba(30, 77, 58, 0.2);
+            animation: pulse 2.5s infinite;
+            margin-bottom: 1cqw;
+        }
+
+        .status-text {
+            display: block;
+            font-size: 3.2cqw;
+            font-weight: 500;
+            color: var(--text);
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        #description-text {
+            font-size: 2.4cqw;
+            font-weight: 300;
+            color: var(--text-sub);
+            opacity: 0.8;
+        }
+
+        /* 슬라이드쇼 래퍼 */
+        .bg-slideshow {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        /* 각 슬라이드 */
+        .bg-slide {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out; /* 페이드 전환 시간 */
+        }
+
+        .bg-slide.active {
+            opacity: 1;
+        }
+
+        /* 어두운 오버레이 (투명도 조절로 밝기 조정) */
+        .bg-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            background: rgba(0, 0, 0, 0.35);
+        }
+
+        /* 콘텐츠가 배경 위에 오도록 */
+        .center-block {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 배경이 생겼으니 status-bar 배경 반투명 처리 (선택) */
+        .status-bar {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        /* 텍스트도 흰색으로 (배경이 어두워졌으니) */
+        .status-text {
+            color: #ffffff;
+        }
+
+        #description-text {
+            color: rgba(255, 255, 255, 0.75);
+        }
+
+        .status-dot {
+            background: #ffffff;
+            box-shadow: 0 0 0 0.4cqw rgba(255, 255, 255, 0.3);
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0.4cqw rgba(30, 77, 58, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 0 0.8cqw rgba(30, 77, 58, 0.08);
+            }
+        }
+
+        /* 입장 애니메이션 */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(2cqw);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-1cqw);
+            }
+        }
+
+        .status-bar {
+            animation:
+                    fadeUp 0.5s ease both 0.45s,  /* 기존 입장 애니메이션 */
+                    float 3.5s ease-in-out infinite 1s;  /* 둥둥 효과, 1초 딜레이 후 시작 */
+        }
+    </style>
 </head>
 <body>
-<div id="idle-screen" class="active" onclick="goToMain()">
-  <div class="slider">
-    <div class="slide active" th:style="|background-image: url('@{/img/lobby.jpg}');|"></div>
-    <div class="slide" th:style="|background-image: url('@{/img/room_view.jpg}');|"></div>
-    <div class="slide" th:style="|background-image: url('@{/img/dining_night.jpg}');|"></div>
-    <div class="slide" th:style="|background-image: url('@{/img/infinity_pool.jpg}');|"></div>
-    <div class="slide" th:style="|background-image: url('@{/img/membership.jpg}');|"></div>
-  </div>
 
-  <div class="idle-overlay">
-    <div class="hotel-section">
-      <div class="hotel-label" style="color: white; opacity: 0.9;">Luxury Experience</div>
-      <div class="hotel-name-box" style="background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2);">
-        <div class="hotel-name" style="color: white;">Hotel <em style="color: var(--light-green);">Grand</em></div>
-      </div>
+<div class="kiosk">
+    <!-- 배경 슬라이드쇼 레이어 -->
+    <div class="bg-slideshow">
+        <div class="bg-slide active" th:style="'background-image: url(' + @{/img/lobby.jpeg} + ')'"></div>
+        <div class="bg-slide" th:style="'background-image: url(' + @{/img/room.jpeg} + ')'"></div>
+        <div class="bg-slide" th:style="'background-image: url(' + @{/img/bar.jpeg} + ')'"></div>
+        <div class="bg-slide" th:style="'background-image: url(' + @{/img/pool.jpeg} + ')'"></div>
+        <div class="bg-slide" th:style="'background-image: url(' + @{/img/rounge.jpeg} + ')'"></div>
     </div>
-    <div class="status-bar animate-pulse" style="margin-top: 5cqw; background: rgba(255,255,255,0.9);">
-      <div class="status-dot"></div>
-      <span class="status-text">Touch to Start / 시작하려면 터치하세요</span>
+
+    <!-- 배경 어둡게 하는 오버레이 -->
+    <div class="bg-overlay"></div>
+
+    <div class="center-block">
+        <div class="status-bar">
+            <div class="status-dot"></div>
+            <span class="status-text" id="status-text">시작하시려면 터치해 주세요.</span>
+            <span class="status-text" id="description-text">Tap to Start</span>
+        </div>
     </div>
-  </div>
+
 </div>
 
 <script>
-  let noReact = 0; // 사용자 반응이 없는 시간 누적
-  const noReactLimit = 60; // 대기 화면으로 넘어갈 시간 기준(초)
-  let slideIndex = 0; // 현재 몇 번째 광고 이미지를 보여줄지 저장하는 변수
-  const slides = document.querySelectorAll('.slide'); // 모든 슬라이드 이미지들을 불러오기
+    const slides = document.querySelectorAll('.bg-slide');
+    let current = 0;
 
-  /* 광고 사진 자동으로 넘기기 */
-  function showSlides() {
-    slides.forEach(s => s.classList.remove('active'));
-
-    slideIndex++; // 다음 사진 이동
-    if (slideIndex > slides.length) { slideIndex = 1; } // 마지막 사진 다음은 첫 번째 사진으로
-
-    slides[slideIndex - 1].classList.add('active');
-
-    // 5초 뒤 다시 실행
-    setTimeout(showSlides, 5000);
-  }
-
-  // [2] 1초마다 실행되면서 시간을 재는 함수
-  function timerIncrement() {
-    noReact++; // 1초씩 숫자를 올림
-
-    // 만약 안 만진 시간이 설정한 기준(60초) 이상이 되면
-    if (noReact >= noReactLimit) {
-      // 대기 화면(광고 레이어)을 다시 보여줌
-      document.getElementById('idle-screen').classList.add('active');
+    function nextSlide() {
+        slides[current].classList.remove('active');
+        current = (current + 1) % slides.length;
+        slides[current].classList.add('active');
     }
-  }
 
-  // [3] 사용자가 화면을 건드리면 시간을 0으로 초기화하는 함수
-  function resetTimer() {
-    noReact = 0; // 숫자를 다시 0으로 돌림
-  }
+    setInterval(nextSlide, 5000);
 
-  /* 대기 화면을 터치했을 때 메인 화면 이동 */
-  function goToMain() {
-    document.getElementById('idle-screen').classList.remove('active');
-    resetTimer();
-    window.location.href = '/JHotel/main'
-  }
-
-  // [5] 페이지가 열리자마자 작동 시작
-  window.onload = function() {
-    showSlides(); // 광고 슬라이드 시작
-
-    setInterval(timerIncrement, 1000); // 1초마다 타이머 함수를 계속 실행해라
-
-    // 아래의 동작이 발생하면 리셋 함수(resetTimer)를 실행해라
-    window.addEventListener('mousemove', resetTimer);  // 마우스 움직임 감지
-    window.addEventListener('touchstart', resetTimer); // 화면 터치 감지
-    window.addEventListener('click', resetTimer);      // 클릭 감지
-  };
+    document.addEventListener('DOMContentLoaded', () => {
+        const kiosk = document.querySelector('.kiosk')
+        kiosk.addEventListener('click', function () {
+            window.location.href = '/JHotel/main'
+        })
+    })
 </script>
 </body>
 </html>
