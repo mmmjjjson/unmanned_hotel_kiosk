@@ -10,12 +10,12 @@
          <result property="memberName" column="rn"/>
          <result property="memberPhone" column="rn"/>
      </resultMap>
-    <select id="selectAllInformBoard" resultType="hotel_kiosk.domain.admin.InformBoard">
-        select * from inform_board;
-    </select>
     <select id="selectOneReservation" resultMap="reservationName">
         select s.*, r.room_name as rn, r.room_no as ron from reservations s join room_master r on s.room_no = r.room_no
-                 where reservation_id = #{reservationId} and status = 'Reserved';
+        where reservation_id = #{reservationId} and status = 'Reserved';
+    </select>
+    <select id="selectAllInformBoard" resultType="hotel_kiosk.domain.admin.InformBoard">
+        select * from inform_board;
     </select>
     <select id="selectOneMember" resultType="hotel_kiosk.domain.customer.Members">
         select * from members where member_no = #{memberNo}

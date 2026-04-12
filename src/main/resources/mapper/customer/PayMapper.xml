@@ -3,9 +3,28 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="hotel_kiosk.mapper.customer.PayMapper">
+    <!-- 예약 idx 조회 -->
+    <select id="selectIdxByReservationId" resultType="java.lang.Long">
+        SELECT idx from hotel_kiosk.reservations where reservation_id = #{reservationId}
+    </select>
+
+    <!-- 결제 정보 저장 -->
+    <insert id="insertPayment" useGeneratedKeys="true" keyProperty="paymentId">
+
+    </insert>
+
+    <!-- 토스 로그 저장 -->
+    <insert id="insertTossLog">
+
+    </insert>
+
+    <!-- 예약 결제 상태 업데이트 -->
+    <update id="updateReservationStatus">
+
+    </update>
+
     <!-- 회원 조회 -->
     <select id="selectMemberByPhoneAndBirth" resultType="hotel_kiosk.domain.customer.Members">
         SELECT * FROM members WHERE member_phone = #{memberPhone} AND member_birth = #{memberBirth};
     </select>
-
 </mapper>
