@@ -30,6 +30,29 @@ public class OnSiteReservationService {
         return onSiteReservationMapper.selectAllOptions();
     }
 
+    /* 결제 전 예약 임시 등록 (pay_status = 'Waiting') → reservationId 반환 */
+    @Transactional
+    public String preRegisterReservation(Members members, Reservations reservations) {
+        // 1. 회원 등록 시도 (이미 존재하면 INSERT 무시됨)
+        onSiteReservationMapper.insertNewMember(members);
+
+        // 2. memberNo 확보: INSERT 후 세팅됐으면 사용, 없으면 전화번호로 조회
+        Long memberNo = members.getMemberNo();
+        if (memberNo == null) {
+            Members existing = onSiteReservationMapper.selectMemberByPhone(members.getMemberPhone());
+            if (existing != null) memberNo = existing.getMemberNo();
+        }
+
+        // 3. 예약 임시 등록
+        reservations.setMemberNo(memberNo);
+        onSiteReservationMapper.insertReservationPending(reservations);
+
+        // 4. 트리거로 생성된 reservation_id를 idx로 조회해서 반환
+        Long idx = reservations.getIdx();
+        String reservationId = onSiteReservationMapper.selectReservationIdByIdx(idx);
+        return reservationId;
+    }
+
     /******* 주의!!! 결제가 완료된 후에 실행되어야 함 *******/
     @Transactional
     public void processOnSiteReservation(Members members, Reservations reservations, Payments payments) {

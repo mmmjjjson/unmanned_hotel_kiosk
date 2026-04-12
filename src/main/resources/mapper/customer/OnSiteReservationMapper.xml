@@ -35,6 +35,11 @@
             AND member_name = #{memberName} AND member_birth = #{memberBirth});
     </insert>
 
+    <!-- 전화번호로 회원 조회 -->
+    <select id="selectMemberByPhone" resultType="hotel_kiosk.domain.customer.Members">
+        SELECT * FROM members WHERE member_phone = #{memberPhone} LIMIT 1
+    </select>
+
     <!-- 예약 내역 등록 -->
     <insert id="insertReservations" useGeneratedKeys="true" keyProperty="reservationId">
         INSERT INTO reservations (room_no, member_no, status, checkin_date, checkout_date, reg_people, add_option, pay_status,
@@ -42,6 +47,17 @@
         VALUES (#{roomNo}, #{memberNo}, 'Reserved', #{checkinDate}, #{checkoutDate}, #{regPeople}, #{addOption}, 'Success',
                 'Success');
     </insert>
+
+    <!-- 예약 임시 등록 (결제 전, pay_status = 'Waiting') -->
+    <insert id="insertReservationPending" useGeneratedKeys="true" keyProperty="idx">
+        INSERT INTO reservations (room_no, member_no, status, checkin_date, checkout_date, reg_people, add_option, pay_status, sms_status)
+        VALUES (#{roomNo}, #{memberNo}, 'Reserved', #{checkinDate}, #{checkoutDate}, #{regPeople}, #{addOption}, 'Waiting', 'Sending');
+    </insert>
+
+    <!-- idx로 reservation_id 조회 -->
+    <select id="selectReservationIdByIdx" resultType="String">
+        SELECT reservation_id FROM reservations WHERE idx = #{idx}
+    </select>
 
     <!-- 결제 내역 등록 -->
     <insert id="insertPayments">

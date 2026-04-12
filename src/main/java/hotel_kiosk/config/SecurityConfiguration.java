@@ -43,6 +43,17 @@ public class SecurityConfiguration {
         http
                 .userDetailsService(adminDetailsService)
 
+                /* 클로드 - 아예 Security 설정에서 고객(customer) 관련 경로는 CSRF 검증을 제외하는 게 맞아요.
+                고객 키오스크는 세션 기반 인증이 필요 없으니까요. */
+
+                /* ───────── 고객 경로 CSRF 제외 (키오스크는 세션 인증 불필요) ───────── */
+                // todo(JHL) url 정리되면 "/JHotel/**" 있으면 될 듯?!
+                .csrf(csrf -> csrf
+                        .ignoringRequestMatchers(
+                                "/onsite/**", "/pay/**", "/checkin/**", "/JHotel/**", "/extended/**"
+                        )
+                )
+
                 /* ───────────── 접근 권한 설정 ──────────────── */
                 .authorizeHttpRequests(auth -> auth
 

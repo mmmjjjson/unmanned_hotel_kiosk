@@ -26,8 +26,17 @@ public interface OnSiteReservationMapper {
     /* 신규 회원 등록 */
     void insertNewMember(Members members);
 
+    /* 전화번호로 회원 조회 */
+    Members selectMemberByPhone(@Param("memberPhone") String memberPhone);
+
     /* 예약 내역 등록 */
     void insertReservations(Reservations reservations);
+
+    /* 예약 임시 등록 (결제 전, pay_status = 'Waiting') */
+    void insertReservationPending(Reservations reservations);
+
+    /* idx로 reservation_id 조회 */
+    String selectReservationIdByIdx(@Param("idx") Long idx);
 
     /* 결제 내역 등록 */
     void insertPayments(Payments payments);
