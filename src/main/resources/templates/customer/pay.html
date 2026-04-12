@@ -376,7 +376,7 @@
             <span class="card-title">포인트 사용</span>
             <span class="point-avail">사용 가능 포인트 : <strong id="availPoint">2,600</strong>P</span>
             <div class="point-input-row">
-                <input class="point-input" id="pointInput" type="number" placeholder="" min="0" max="2600"/>
+                <input class="point-input" id="pointInput" type="number" placeholder="" min="0" max="0"/>
                 <button class="btn-point-use" onclick="usePoint()">사용</button>
                 <button class="btn-point-cancel" onclick="cancelPoint()">취소</button>
             </div>
@@ -473,12 +473,55 @@
             console.log('회원 정보: ', member)
             if (member) {
                 document.getElementById('availPoint').textContent = member.memberPoint.toLocaleString()
+                document.getElementById('pointInput').max = member.memberPoint
             } else {
                 document.getElementById('availPoint').textContent = '0'
+                document.getElementById('pointInput').max = 0
             }
         })
 
-    // todo!!!!!!! 포인트 사용 함수
+    // ── 포인트 사용 ──────────────────────────────────────
+    let appliedPoint = 0
+
+    function usePoint() {
+        const input = document.getElementById('pointInput')
+        const maxPoint = parseInt(input.max) || 0
+        let inputVal = parseInt(input.value) || 0
+
+        if (inputVal <= 0) {
+            alert('사용할 포인트를 입력해주세요.')
+            return
+        }
+        if (inputVal > maxPoint) {
+            alert('사용 가능한 포인트를 초과했습니다.')
+            inputVal = maxPoint
+            input.value = maxPoint
+        }
+
+        appliedPoint = inputVal
+
+        // 원래 결제 금액 계산
+        const roomPrice = parseInt(sessionStorage.getItem('roomPrice') || '0')
+        const optionCharge = parseInt(sessionStorage.getItem('optionCharge') || '0')
+        const originalTotal = roomPrice + optionCharge
+
+        const finalTotal = Math.max(0, originalTotal - appliedPoint)
+
+        document.getElementById('discountAmt').textContent = appliedPoint.toLocaleString() + '원'
+        document.getElementById('totalAmt').textContent = finalTotal.toLocaleString() + '원'
+    }
+
+    function cancelPoint() {
+        appliedPoint = 0
+        document.getElementById('pointInput').value = ''
+
+        const roomPrice = parseInt(sessionStorage.getItem('roomPrice') || '0')
+        const optionCharge = parseInt(sessionStorage.getItem('optionCharge') || '0')
+        const originalTotal = roomPrice + optionCharge
+
+        document.getElementById('discountAmt').textContent = '0원'
+        document.getElementById('totalAmt').textContent = originalTotal.toLocaleString() + '원'
+    }
 
     // ── 결제 수단 선택 ──────────────────────────────────────
     function selectMethod(btn) {
@@ -512,6 +555,7 @@
         const roomPrice     = parseInt(sessionStorage.getItem('roomPrice') || '0') // *** 객실 요금 저장
         const optionCharge  = parseInt(sessionStorage.getItem('optionCharge') || '0') // *** 옵션 요금 저장
         const pointAmount   = parseInt(document.getElementById('pointInput').value || '0')
+        const memberPhone   = guestInfo?.guestPhone || guestInfo?.memberPhone || ''
         const orderId       = 'HOTEL-' + Date.now()
 
         try {
@@ -524,7 +568,8 @@
                     + '?reservationId=' + reservationId
                     + '&roomPrice='     + roomPrice
                     + '&optionCharge='  + optionCharge
-                    + '&pointAmount='   + pointAmount,
+                    + '&pointAmount='   + pointAmount
+                    + '&memberPhone='   + memberPhone,
                 failUrl: window.location.origin + '/pay/toss/fail',
             })
         } catch (e) {

@@ -37,4 +37,9 @@
         WHERE member_phone = #{memberPhone}
           AND member_birth = #{memberBirth};
     </select>
+
+    <!-- 회원 포인트 차감 -->
+    <update id="updateMemberPoint">
+        update hotel_kiosk.members set member_point = member_point - #{pointAmount} where member_phone = #{memberPhone}
+    </update>
 </mapper>

@@ -33,8 +33,9 @@ public class PayService {
         return payMapper.selectMemberByPhoneAndBirth(memberPhone, memberBirth);
     }
 
+    /* 토스 결제 */
     public void confirmTossPayment(String paymentKey, String orderId, Long amount, String reservationId, int roomPrice,
-                                   int optionCharge, int pointAmount) {
+                                   int optionCharge, int pointAmount, String memberPhone) {
 
         // 1. 시크릿 키 Base64 인코딩 토스 뒤에 ":" 필수 !
         String encoded = Base64.getEncoder().encodeToString((tossSecretKey + ":").getBytes());
@@ -103,5 +104,11 @@ public class PayService {
         Long idx = payMapper.selectIdxByReservationId(reservationId);
         payMapper.updateReservationStatus(idx, "Success");
         log.info("예약 idx={} pay_status 업데이트 완료", idx);
+
+        // 6. 포인트 차감
+        if (pointAmount > 0 && memberPhone != null && !memberPhone.isBlank()) {
+            payMapper.updateMemberPoint(memberPhone, pointAmount);
+            log.info("포인트 차감 완료 - memberPhone={}, pointAmount={}", memberPhone, pointAmount);
+        }
     }
 }

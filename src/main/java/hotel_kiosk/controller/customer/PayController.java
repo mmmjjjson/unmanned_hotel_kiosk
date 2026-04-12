@@ -10,6 +10,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.Map;
 
@@ -49,18 +51,20 @@ public class PayController {
     public String tossSuccess(@RequestParam String paymentKey, @RequestParam String orderId,
                               @RequestParam Long amount, @RequestParam String reservationId,
                               @RequestParam int roomPrice, @RequestParam int optionCharge,
-                              @RequestParam int pointAmount, Model model) {
+                              @RequestParam int pointAmount,
+                              @RequestParam(required = false, defaultValue = "") String memberPhone,
+                              Model model) {
         log.info("toss success - paymentKey={}, orderId={}, amount={}", paymentKey, orderId, amount);
 
         try {
-            payService.confirmTossPayment(paymentKey, orderId, amount, reservationId, roomPrice, optionCharge, pointAmount);
+            payService.confirmTossPayment(paymentKey, orderId, amount, reservationId, roomPrice, optionCharge, pointAmount,  memberPhone);
             model.addAttribute("amount", amount);
             model.addAttribute("orderId", orderId);
             return "customer/pay_complete";
         } catch (Exception e) {
             log.error("결제 승인 중 오류: {}", e.getMessage());
-            String safeMessage = e.getMessage().replaceAll("[\\r\\n]", " ");
-            return "redirect:/pay/toss/fail?code=CONFIRM_ERROR&message=" + safeMessage;
+            String encodedMessage = URLEncoder.encode(e.getMessage() != null ? e.getMessage() : "알 수 없는 오류", StandardCharsets.UTF_8);
+            return "redirect:/pay/toss/fail?code=CONFIRM_ERROR&message=" + encodedMessage;
         }
     }
 

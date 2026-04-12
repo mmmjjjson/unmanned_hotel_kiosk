@@ -24,4 +24,7 @@ public interface PayMapper {
 
     /* 예약 결제 상태 업데이트 -> reservations.pay_status */
     void updateReservationStatus(@Param("idx") Long idx, @Param("payStatus") String payStatus);
+
+    /* 회원 포인트 차감 */
+    void updateMemberPoint(@Param("memberPhone") String memberPhone, @Param("pointAmount") int pointAmount);
 }
