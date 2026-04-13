@@ -229,12 +229,12 @@
                 <div class="phone-input-wrap">
                     <span class="phone-prefix">010 - </span>
                     <input class="input-field phone-middle" id="phoneMiddle"
-                           type="tel" placeholder="****" maxlength="4"
-                           oninput="handlePhoneMiddle(this)">
+                           type="tel" placeholder="0000" maxlength="4"
+                           oninput="handlePhone(this)">
                     <span class="phone-dash"> - </span>
                     <input class="input-field phone-last" id="phoneLast"
                            type="tel" placeholder="0000" maxlength="4"
-                           oninput="handlePhoneLast(this)">
+                           oninput="handlePhone(this)">
                 </div>
             </div>
 
@@ -313,30 +313,30 @@
         }
     })
 
-    /* 연락처 중간 4자리 * 처리 */
-    function handlePhoneMiddle(input) {
-        let raw = input.dataset.raw || ''; // 숨김 처리 될 실제 값
+    // /* 연락처 중간 4자리 * 처리 */
+    // function handlePhoneMiddle(input) {
+    //     let raw = input.dataset.raw || ''; // 숨김 처리 될 실제 값
+    //
+    //     // 입력값에서 숫자만 추출
+    //     const digits = input.value.replace(/\*/g, '').replace(/[^0-9]/g, '');
+    //
+    //     // raw에 새 숫자 추가
+    //     raw = raw + digits;
+    //
+    //     // 4자리 제한
+    //     if (raw.length > 4) raw = raw.slice(0, 4);
+    //
+    //     // 저장하고 * 처리
+    //     input.dataset.raw = raw;
+    //     input.value = '*'.repeat(raw.length);
+    //
+    //     if (raw.length === 4) {
+    //         document.getElementById('phoneLast').focus();
+    //     }
+    // }
 
-        // 입력값에서 숫자만 추출
-        const digits = input.value.replace(/\*/g, '').replace(/[^0-9]/g, '');
-
-        // raw에 새 숫자 추가
-        raw = raw + digits;
-
-        // 4자리 제한
-        if (raw.length > 4) raw = raw.slice(0, 4);
-
-        // 저장하고 * 처리
-        input.dataset.raw = raw;
-        input.value = '*'.repeat(raw.length);
-
-        if (raw.length === 4) {
-            document.getElementById('phoneLast').focus();
-        }
-    }
-
-    /* 연락처 마지막 4자리 */
-    function handlePhoneLast(input) {
+    /* 연락처 입력 */
+    function handlePhone(input) {
         input.value = input.value.replace(/[^0-9]/g, '');
     }
 
