@@ -24,6 +24,7 @@ import java.util.Map;
 @Log4j2
 public class PayService {
     private final PayMapper payMapper;
+
     // application.properties 내 토스키 자동 주입.
     @Value("${my.toss.widgetSecretKey}")
     private String tossSecretKey;
@@ -81,7 +82,7 @@ public class PayService {
                 .pointAmount(pointAmount)
                 .optionCharge(optionCharge)
                 .totalCharge(amount.intValue())
-//                .smsStatus("sending")
+                .smsStatus("sending")
                 .payStatus("Success")
                 .tossKey(paymentKey)
                 .build();
@@ -100,7 +101,7 @@ public class PayService {
 
         payMapper.insertTossLog(tossLogDTO);
 
-        // 5. reservations.pay_status -> Success
+        // 5. reservations 테이블 pay_status 칼럼 -> Success 변경
         Long idx = payMapper.selectIdxByReservationId(reservationId);
         payMapper.updateReservationStatus(idx, "Success");
         log.info("예약 idx={} pay_status 업데이트 완료", idx);
@@ -109,6 +110,35 @@ public class PayService {
         if (pointAmount > 0 && memberPhone != null && !memberPhone.isBlank()) {
             payMapper.updateMemberPoint(memberPhone, pointAmount);
             log.info("포인트 차감 완료 - memberPhone={}, pointAmount={}", memberPhone, pointAmount);
+        }
+    }
+
+    /* 카드 결제 */
+    public void cardPayment(String reservationId, int roomPrice, int optionCharge,
+                            int pointAmount, int totalCharge, String memberPhone) {
+        // 1. payments INSERT
+        PaymentsDTO paymentsDTO = PaymentsDTO.builder()
+                .reservationId(reservationId)
+                .payMethod("card")
+                .approvalNo(reservationId)
+                .roomPrice(roomPrice)
+                .optionCharge(optionCharge)
+                .pointAmount(pointAmount)
+                .totalCharge(totalCharge)
+                .smsStatus("sending")
+                .payStatus("Success")
+                .tossKey(null)
+                .build();
+
+        payMapper.insertPayment(paymentsDTO);
+
+        // 2. reservations 테이블 pay_status 칼럼 -> Success 변경
+        Long idx = payMapper.selectIdxByReservationId(reservationId);
+        payMapper.updateReservationStatus(idx, "Success");
+
+        // 3. 포인트 차감
+        if (pointAmount > 0 && memberPhone != null && !memberPhone.isBlank()) {
+            payMapper.updateMemberPoint(memberPhone, pointAmount);
         }
     }
 }

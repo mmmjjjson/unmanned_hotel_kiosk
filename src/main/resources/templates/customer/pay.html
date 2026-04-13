@@ -417,17 +417,6 @@
         </div>
     </div>
 
-    <!-- 모달 -->
-    <div class="modal-overlay hidden" id="receiptModal">
-        <div class="modal-box">
-            <span class="modal-msg">결제가 완료되었습니다.<br>영수증을 출력하시겠습니까?</span>
-            <div class="modal-btns">
-                <button class="btn-modal-no"  onclick="closeModal()">아니오</button>
-                <button class="btn-modal-yes" onclick="printReceipt()">예</button>
-            </div>
-        </div>
-    </div>
-
     <!-- 토스 결제 모달 -->
     <div class="modal-overlay hidden" id="tossModal">
         <div class="toss-modal-box">
@@ -436,6 +425,58 @@
             <div class="toss-modal-btns">
                 <button class="btn-toss-cancel" onclick="closeTossModal()">닫기</button>
                 <button class="btn-toss-pay"    onclick="requestTossPay()">결제하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 영수증 출력 여부 모달 -->
+    <div class="modal-overlay hidden" id="receiptConfirmModal">
+        <div class="modal-box">
+            <span class="modal-msg">결제가 완료되었습니다.<br>영수증을 출력하시겠습니까?</span>
+            <div class="modal-btns">
+                <button class="btn-modal-no"  onclick="skipReceipt()">아니오</button>
+                <button class="btn-modal-yes" onclick="showReceipt()">예</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 영수증 모달 -->
+    <div class="modal-overlay hidden" id="receiptModal">
+        <div class="modal-box">
+            <span class="modal-msg">🧾 영수증</span>
+            <div style="width:100%; font-size:3.2cqw; color:var(--text); line-height:2.2;">
+                <div style="display:flex; justify-content:space-between;">
+                    <span>예약번호</span>
+                    <span id="receipt-reservationId"></span>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span>객실</span>
+                    <span id="receipt-roomName"></span>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span>결제 수단</span>
+                    <span id="receipt-payMethod"></span>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span>객실 요금</span>
+                    <span id="receipt-roomPrice"></span>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span>옵션 요금</span>
+                    <span id="receipt-optionCharge"></span>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span>할인 금액</span>
+                    <span id="receipt-discount"></span>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-weight:700; border-top: 1px solid var(--border); padding-top: 1cqw; margin-top: 0.5cqw;">
+                    <span>결제 금액</span>
+                    <span id="receipt-total"></span>
+                </div>
+            </div>
+            <div class="modal-btns">
+                <button class="btn-modal-yes" style="grid-column: 1 / -1;"
+                        onclick="goHomeFromReceipt()">확인</button>
             </div>
         </div>
     </div>
@@ -634,7 +675,7 @@
         `
             document.getElementById('totalAmt').textContent = ((r.room.basePrice * period) + optionTotal).toLocaleString() + '원'
             sessionStorage.setItem('roomPrice', r.room.basePrice * period) // *** 객실 요금 저장
-            sessionStorage.setItem('optionCharge', optionTotal) // ***** 옵션 요금 저장
+            sessionStorage.setItem('optionCharge', optionTotal) // *** 옵션 요금 저장
         }
 
         billRows.innerHTML = html
@@ -649,14 +690,85 @@
         const activeBtn = document.querySelector('.pay-method-btn.active')
         const method = activeBtn ? activeBtn.textContent.trim() : ''
 
-        if (method === '페이') {
+        if (method === '카드') {
+            doCardPay() // 카드 결제 fetch 호출
+        } else if (method === '페이') {
             openTossModal()
-        } else if (method === '카드') {
-            // 카드 결제 로직 (추후 구현)
             alert('카드 결제는 준비 중입니다.')
         } else {
             alert('결제 수단을 선택해주세요.')
         }
+    }
+
+    // 카드 결제 fetch → 서버 저장 → 영수증 모달
+    function doCardPay() {
+        const reservationId = preReservation?.reservationId || ''
+        const roomPrice     = parseInt(sessionStorage.getItem('roomPrice') || '0')
+        const optionCharge  = parseInt(sessionStorage.getItem('optionCharge') || '0')
+        const pointAmount   = parseInt(document.getElementById('pointInput').value || '0')
+        const totalCharge   = getTotalAmountRaw()
+        const memberPhone   = guestInfo?.guestPhone || guestInfo?.memberPhone || ''
+
+        fetch('/pay/card', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                [csrfHeader]: csrfToken
+            },
+            body: JSON.stringify({
+                reservationId, roomPrice, optionCharge,
+                pointAmount, totalCharge, memberPhone
+            })
+        })
+            .then(res => res.text())
+            .then(result => {
+                if (result === 'success') {
+                    openReceiptConfirmModal()   // 영수증 출력 여부 모달
+                } else {
+                    alert('결제 처리 중 오류가 발생했습니다.')
+                }
+            })
+            .catch(() => alert('서버와 통신 중 오류가 발생했습니다.'))
+    }
+
+    // 영수증 출력 여부 모달 열기
+    function openReceiptConfirmModal() {
+        document.getElementById('receiptConfirmModal').classList.remove('hidden')
+    }
+
+    // 아니오 → 바로 홈으로
+    function skipReceipt() {
+        document.getElementById('receiptConfirmModal').classList.add('hidden')
+        window.location.href = '/JHotel/main'
+    }
+
+    // 예 → 영수증 모달
+    function showReceipt() {
+        document.getElementById('receiptConfirmModal').classList.add('hidden')
+
+        const reservationId = preReservation?.reservationId || '-'
+        const roomName      = selectedRooms?.[0]?.room?.roomName || '-'
+        const payMethod     = document.querySelector('.pay-method-btn.active')?.textContent.trim() || '-'
+        const roomPrice     = parseInt(sessionStorage.getItem('roomPrice') || '0')
+        const optionCharge  = parseInt(sessionStorage.getItem('optionCharge') || '0')
+        const discountAmt   = document.getElementById('discountAmt').textContent
+        const totalAmt      = document.getElementById('totalAmt').textContent
+
+        document.getElementById('receipt-reservationId').textContent = reservationId
+        document.getElementById('receipt-roomName').textContent      = roomName
+        document.getElementById('receipt-payMethod').textContent     = payMethod
+        document.getElementById('receipt-roomPrice').textContent     = roomPrice.toLocaleString() + '원'
+        document.getElementById('receipt-optionCharge').textContent  = optionCharge.toLocaleString() + '원'
+        document.getElementById('receipt-discount').textContent      = discountAmt
+        document.getElementById('receipt-total').textContent         = totalAmt
+
+        document.getElementById('receiptModal').classList.remove('hidden')
+    }
+
+    // 영수증 확인 → 홈으로
+    function goHomeFromReceipt() {
+        document.getElementById('receiptModal').classList.add('hidden')
+        window.location.href = '/JHotel/main'
     }
 </script>
 <script th:src="@{/js/customer/header.js}"></script>

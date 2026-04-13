@@ -16,7 +16,7 @@
                                           total_charge, sms_status, pay_status, toss_key)
         values ((select idx from hotel_kiosk.reservations where reservation_id = #{reservationId}),
                 #{payMethod}, #{approvalNo}, #{roomPrice}, #{pointAmount}, #{optionCharge}, #{totalCharge},
-                #{smsStatus}, #{payStatus}, #{tossKey})
+                #{smsStatus}, #{payStatus}, #{tossKey, jdbcType=VARCHAR})
     </insert>
 
     <!-- 토스 로그 저장 -->

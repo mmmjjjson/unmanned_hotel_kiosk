@@ -46,6 +46,7 @@ public class PayController {
         return ResponseEntity.ok(member);
     }
 
+    // 토스 결제(성공)
     // todo(JHL) PostMapping은 안되나?!
     @GetMapping("/toss/success")
     public String tossSuccess(@RequestParam String paymentKey, @RequestParam String orderId,
@@ -68,6 +69,7 @@ public class PayController {
         }
     }
 
+    // 토스 결제(실패)
     @GetMapping("/toss/fail")
     public String tossFail(@RequestParam(required = false) String code,
                            @RequestParam(required = false) String message,
@@ -76,5 +78,20 @@ public class PayController {
         model.addAttribute("code", code);
         model.addAttribute("message", message);
         return "customer/pay_fail";
+    }
+
+    // 카드 결제
+    @PostMapping("/card")
+    @ResponseBody
+    public ResponseEntity<String> cardPay(@RequestBody Map<String, Object> request) {
+        String reservationId = (String) request.get("reservationId");
+        int roomPrice    = ((Number) request.get("roomPrice")).intValue();
+        int optionCharge = ((Number) request.get("optionCharge")).intValue();
+        int pointAmount  = ((Number) request.get("pointAmount")).intValue();
+        int totalCharge  = ((Number) request.get("totalCharge")).intValue();
+        String memberPhone = (String) request.getOrDefault("memberPhone", "");
+
+        payService.cardPayment(reservationId, roomPrice, optionCharge, pointAmount, totalCharge, memberPhone);
+        return ResponseEntity.ok("success");
     }
 }
