@@ -15,6 +15,8 @@ window.statistic = function() {
         const endDate   = document.querySelector('#stats-end')?.value;
         const unit      = document.querySelector('#stats-unit')?.value;
 
+        updateChartTitle(unit);
+
         console.log(startDate, endDate, unit);
 
 /*        // 1. 유효성 체크
@@ -42,6 +44,18 @@ window.statistic = function() {
             // 3. 화면 갱신
             renderStatSummary(data);
         });
+    }
+
+    function updateChartTitle(unit) {
+        const paymentTitle = document.getElementById('revenueTitle');
+
+        if (unit === 'DAY') {
+            paymentTitle.innerText = '일별 매출 추이';
+        } else if (unit === 'WEEK') {
+            paymentTitle.innerText = '주별 매출 추이';
+        } else if (unit === 'MONTH') {
+            paymentTitle.innerText = '월별 매출 추이';
+        }
     }
 
     function renderStatSummary(data) {
