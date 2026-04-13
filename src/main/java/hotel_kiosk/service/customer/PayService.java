@@ -1,6 +1,7 @@
 package hotel_kiosk.service.customer;
 
 import hotel_kiosk.domain.customer.Members;
+import hotel_kiosk.dto.customer.MembersPointDTO;
 import hotel_kiosk.dto.customer.PaymentsDTO;
 import hotel_kiosk.dto.customer.TossLogDTO;
 import hotel_kiosk.mapper.customer.PayMapper;
@@ -110,6 +111,15 @@ public class PayService {
         if (pointAmount > 0 && memberPhone != null && !memberPhone.isBlank()) {
             payMapper.updateMemberPoint(memberPhone, pointAmount);
             log.info("포인트 차감 완료 - memberPhone={}, pointAmount={}", memberPhone, pointAmount);
+
+            Long memberNo =  payMapper.selectMemberNoByPhone(memberPhone);
+            MembersPointDTO membersPointDTO = MembersPointDTO.builder()
+                    .memberNo(memberNo)
+                    .idx(idx)
+                    .earning(0)
+                    .usingPoint(pointAmount)
+                    .build();
+            payMapper.insertMemberPoint(membersPointDTO);
         }
     }
 
@@ -139,6 +149,15 @@ public class PayService {
         // 3. 포인트 차감
         if (pointAmount > 0 && memberPhone != null && !memberPhone.isBlank()) {
             payMapper.updateMemberPoint(memberPhone, pointAmount);
+
+            Long memberNo =  payMapper.selectMemberNoByPhone(memberPhone);
+            MembersPointDTO membersPointDTO = MembersPointDTO.builder()
+                    .memberNo(memberNo)
+                    .idx(idx)
+                    .earning(0)
+                    .usingPoint(pointAmount)
+                    .build();
+            payMapper.insertMemberPoint(membersPointDTO);
         }
     }
 }

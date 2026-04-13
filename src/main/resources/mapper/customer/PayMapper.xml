@@ -42,4 +42,14 @@
     <update id="updateMemberPoint">
         update hotel_kiosk.members set member_point = member_point - #{pointAmount} where member_phone = #{memberPhone}
     </update>
+
+    <!-- 멤버 조회 -->
+    <select id="selectMemberNoByPhone" resultType="java.lang.Long">
+        select member_no from hotel_kiosk.members where member_phone = #{memberPhone} LIMIT 1
+    </select>
+
+    <!-- 포인트 내역 -->
+    <insert id="insertMemberPoint">
+        insert into hotel_kiosk.members_point (member_no, idx, earning, using_point, change_date) values (#{memberNo}, #{idx}, #{earning}, #{usingPoint}, NOW())
+    </insert>
 </mapper>
