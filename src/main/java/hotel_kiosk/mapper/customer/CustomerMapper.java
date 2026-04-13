@@ -20,4 +20,10 @@ public interface CustomerMapper {
     /* 체크인 처리 */
     void checkIn(@Param("reservationId") String reservationId,
                  @Param("parkingNum") String parkingNum);
+
+    /* 재결제 - 객실 요금 조회 */
+    int selectRoomPriceByReservationId(@Param("reservationId") String reservationId);
+
+    /* 재결제 - 옵션 요금 합계 조회 */
+    int selectOptionChargeByReservationId(@Param("reservationId") String reservationId);
 }

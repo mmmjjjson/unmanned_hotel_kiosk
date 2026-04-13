@@ -333,6 +333,7 @@
     // Thymeleaf에서 예약 데이터 전달
     const checkinDateStr  = [[${reservation != null ? reservation.checkinDate  : null}]];
     const reservationId   = [[${reservation != null ? reservation.reservationId : null}]];
+    const payStatus       = [[${reservation != null ? reservation.payStatus     : null}]];
 
     function setState(s) {
         ['A','B','C'].forEach(function(x) {
@@ -349,6 +350,12 @@
     }
 
     function initCheckinState() {
+        // Refund면 날짜 무관하게 재결제 상태
+        if (payStatus === 'Refund') {
+            setState('c');
+            return;
+        }
+
         const now = new Date();
 
         // 체크인 가능 시각: 예약일 14:00
@@ -416,7 +423,24 @@
             alert("서버와 통신 중 오류가 발생했습니다.");
         });
     }
-    function doRepay()   { alert('재결제 페이지로 이동'); }
+    function doRepay() {
+        fetch("/JHotel/checkin/repay-info?reservationId=" + reservationId)
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                sessionStorage.setItem('reservation',   JSON.stringify({ reservationId: reservationId }));
+                sessionStorage.setItem('selectedRooms', JSON.stringify(data.selectedRooms));
+                sessionStorage.setItem('roomPrice',     data.roomPrice);
+                sessionStorage.setItem('optionCharge',  data.optionCharge);
+                sessionStorage.setItem('checkinDate',   data.checkinDate);
+                sessionStorage.setItem('checkoutDate',  data.checkoutDate);
+                sessionStorage.setItem('guestInfo',     JSON.stringify(data.guestInfo));
+                sessionStorage.setItem('paySource',     'repay');
+                window.location.href = '/pay';
+            })
+            .catch(function() {
+                alert('재결제 정보를 불러오는 중 오류가 발생했습니다.');
+            });
+    }
     function goHome()    { alert('메인 화면으로 이동'); }
 
     // 페이지 로드 시 자동으로 체크인 상태 판별

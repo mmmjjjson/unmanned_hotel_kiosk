@@ -10,6 +10,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
+import java.util.Map;
 import java.util.Optional;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -53,6 +54,14 @@ public class CheckInController {
     public String reservationDetail(@RequestParam String reservationId, RedirectAttributes redirectAttributes) {
         redirectAttributes.addFlashAttribute("reservationId",  reservationId);
         return "redirect:/JHotel/checkin/reservation_detail";
+    }
+
+    // 재결제 정보 조회
+    @GetMapping("/checkin/repay-info")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getRepayInfo(@RequestParam String reservationId) {
+        Map<String, Object> data = reservationIdService.getRepayInfo(reservationId);
+        return ResponseEntity.ok(data);
     }
 
     // 체크인 처리 ("/checkin/do") 추가!
