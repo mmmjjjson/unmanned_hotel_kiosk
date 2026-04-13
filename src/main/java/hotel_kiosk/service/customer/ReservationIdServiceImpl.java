@@ -49,7 +49,7 @@ public class ReservationIdServiceImpl implements ReservationIdService {
     }
 
     @Override
-    public void checkIn(String reservationId) {
-        customerMapper.checkIn(reservationId);
+    public void checkIn(String reservationId, String parkingNum) {
+        customerMapper.checkIn(reservationId, parkingNum);
     }
 }

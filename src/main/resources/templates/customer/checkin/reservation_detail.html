@@ -303,6 +303,30 @@
         <button class="state-btn"    id="btnC" onclick="setState('c')">c</button>
     </div>
 
+    <!-- 주차 등록 여부 모달 -->
+    <div class="modal-overlay hidden" id="parkingModal">
+        <div class="modal-box">
+            <span class="modal-msg">주차 등록 하시겠습니까?</span>
+            <div class="modal-btns">
+                <button class="btn-modal-yes" onclick="openParkingInput()">예</button>
+                <button class="btn-modal-no"  onclick="skipParking()">아니오</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 차량 번호 입력 모달 -->
+    <div class="modal-overlay hidden" id="parkingInputModal">
+        <div class="modal-box">
+            <span class="modal-msg">차량 번호 4자리를 입력해 주세요.</span>
+            <input type="text" id="parkingNumInput" maxlength="4"
+                   style="font-size:3.5cqw; text-align:center; border:1px solid var(--border);
+                          border-radius:1.2cqw; padding:2cqw; width:100%;">
+            <div class="modal-btns" style="grid-template-columns:1fr;">
+                <button class="btn-modal-yes" onclick="submitCheckin()">확 인</button>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <script th:inline="javascript">
@@ -355,15 +379,34 @@
     }
 
     function doCheckin() {
+        document.getElementById('parkingModal').classList.remove('hidden');
+    }
+
+    function skipParking() {
+        document.getElementById('parkingModal').classList.add('hidden');
+        processCheckin(null);
+    }
+
+    function openParkingInput() {
+        document.getElementById('parkingModal').classList.add('hidden');
+        document.getElementById('parkingInputModal').classList.remove('hidden');
+    }
+
+    function submitCheckin() {
+        var parkingNum = document.getElementById('parkingNumInput').value.trim();
+        document.getElementById('parkingInputModal').classList.add('hidden');
+        processCheckin(parkingNum);
+    }
+
+    function processCheckin(parkingNum) {
         fetch("/JHotel/checkin/do", {
             method: "POST",
             headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: "reservationId=" + reservationId
+            body: "reservationId=" + reservationId + "&parkingNum=" + (parkingNum || "")
         })
         .then(function(res) { return res.text(); })
         .then(function(result) {
             if (result === "success") {
-                alert("체크인이 완료되었습니다.");
                 window.location.href = "/JHotel/main";
             } else {
                 alert("체크인 처리 중 오류가 발생했습니다.");

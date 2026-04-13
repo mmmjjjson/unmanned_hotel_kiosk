@@ -27,6 +27,10 @@
 
     <!-- 체크인 처리 -->
     <update id="checkIn">
-        update reservations set status = 'in', check_in_at = NOW() where reservation_id = #{reservationId}
+        UPDATE reservations
+        SET status = 'In',
+            check_in_at = NOW(),
+            parking_num = CASE WHEN #{parkingNum} != '' THEN #{parkingNum} ELSE parking_num END
+        WHERE reservation_id = #{reservationId}
     </update>
 </mapper>

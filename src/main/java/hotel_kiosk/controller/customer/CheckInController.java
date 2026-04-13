@@ -55,11 +55,13 @@ public class CheckInController {
         return "redirect:/JHotel/checkin/reservation_detail";
     }
 
-    // 체크인 처리
-    @PostMapping
+    // 체크인 처리 ("/checkin/do") 추가!
+    @PostMapping("/checkin/do")
     @ResponseBody
-    public ResponseEntity<String> doCheckIn(@RequestParam String reservationId) {
-        reservationIdService.checkIn(reservationId);
+    public ResponseEntity<String> doCheckIn(
+            @RequestParam String reservationId,
+            @RequestParam(required = false, defaultValue = "") String parkingNum) {
+        reservationIdService.checkIn(reservationId, parkingNum);
         return ResponseEntity.ok("success");
     }
 }

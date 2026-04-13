@@ -9,7 +9,6 @@
     <link rel="stylesheet" th:href="@{/css/customer/header_main.css}">
     <link rel="stylesheet" th:href="@{/css/customer/top_title.css}">
     <link rel="stylesheet" th:href="@{/css/customer/modal.css}">
-
     <style>
         .center-block {
             display: flex;
@@ -21,7 +20,6 @@
             animation: fadeUp 0.4s ease both 0.25s;
             opacity: 0;
         }
-
         .input-card {
             width: 100%;
             background: var(--surface);
@@ -33,182 +31,89 @@
             flex-direction: column;
             gap: 2.5cqw;
         }
-
-        .input-label {
-            font-size: 3.2cqw;
-            font-weight: 500;
-            color: var(--text);
-        }
-
-        .input-sub-label {
-            font-size: 2.2cqw;
-            color: #999;
-            margin-top: -1cqw;
-        }
-
-        .reservation-id-row {
-            display: flex;
-            align-items: center;
-            gap: 2cqw;
-        }
-
-        .reservation-id-sep {
-            font-size: 4cqw;
-            font-weight: 700;
-            color: var(--text);
-            flex-shrink: 0;
-        }
-
+        .input-label { font-size: 3.2cqw; font-weight: 500; color: var(--text); }
+        .input-sub-label { font-size: 2.2cqw; color: #999; margin-top: -1cqw; }
+        .reservation-id-row { display: flex; align-items: center; gap: 2cqw; }
+        .reservation-id-sep { font-size: 4cqw; font-weight: 700; color: var(--text); flex-shrink: 0; }
         .input-display {
             flex: 1;
             font-family: 'Montserrat', sans-serif;
-            font-size: 3.5cqw;
-            font-weight: 600;
-            color: var(--text);
-            background: var(--bg);
+            font-size: 3.5cqw; font-weight: 600;
+            color: var(--text); background: var(--bg);
             border: 1.5px solid var(--border);
             border-radius: 1.5cqw;
-            padding: 2.5cqw 2cqw;
-            min-height: 7cqw;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            letter-spacing: 0.2em;
-            cursor: pointer;
-            user-select: none;
+            padding: 2.5cqw 2cqw; min-height: 7cqw;
+            display: flex; align-items: center; justify-content: center;
+            letter-spacing: 0.2em; cursor: pointer; user-select: none;
             transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
-            /* 자식 span이 클릭 이벤트 가로채지 못하도록 */
-            pointer-events: auto;
         }
         .input-display * { pointer-events: none; }
-
         .input-display.active {
-            border-color: var(--green);
-            background: var(--surface);
+            border-color: var(--green); background: var(--surface);
             box-shadow: 0 0 0 0.5cqw rgba(30,77,58,0.12);
         }
-
-        .input-display .ph {
-            color: #ccc;
-            font-weight: 400;
-            font-size: 2.8cqw;
-            letter-spacing: 0.05em;
-        }
-
+        .input-display .ph { color: #ccc; font-weight: 400; font-size: 2.8cqw; letter-spacing: 0.05em; }
         .btn-search {
-            width: 100%;
-            font-size: 3.8cqw;
-            font-weight: 600;
-            color: #fff;
-            background: var(--green);
-            border: none;
-            border-radius: 1.8cqw;
-            padding: 3cqw;
-            cursor: pointer;
-            letter-spacing: 0.08em;
-            box-shadow: 0 1cqw 3cqw rgba(30,77,58,0.25);
-            transition: all 0.2s;
+            width: 100%; font-size: 3.8cqw; font-weight: 600;
+            color: #fff; background: var(--green);
+            border: none; border-radius: 1.8cqw; padding: 3cqw;
+            cursor: pointer; letter-spacing: 0.08em;
+            box-shadow: 0 1cqw 3cqw rgba(30,77,58,0.25); transition: all 0.2s;
         }
         .btn-search:hover  { background: var(--green-light); }
         .btn-search:active { transform: scale(0.99); }
 
-        /* ════════════════════════════
-           키패드 — kiosk 영역에 맞게 fixed
-        ════════════════════════════ */
+        /* 키패드 오버레이 */
         #keypadOverlay {
             position: fixed;
-            background: rgba(0,0,0,0.45);
             display: none;
             align-items: flex-end;
             justify-content: center;
             z-index: 9999;
-            /* JS로 kiosk 위치에 맞춰 동적으로 설정 */
+            background: rgba(0,0,0,0.45);
         }
-
+        #keypadOverlay.open { display: flex; }
         #keypadPanel {
-            width: 100%;
-            background: var(--surface);
+            width: 100%; background: var(--surface);
             border-radius: 12px 12px 0 0;
             padding: 10px 12px 14px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
+            display: flex; flex-direction: column; gap: 6px;
             box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
         }
-
         .kp-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding-bottom: 8px;
-            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+            padding-bottom: 8px; border-bottom: 1px solid var(--border);
         }
-
         .kp-step-wrap { display: flex; flex-direction: column; gap: 1px; }
-
-        .kp-step-label {
-            font-size: 9px;
-            font-weight: 500;
-            color: #aaa;
-            letter-spacing: 0.05em;
-        }
-
-        .kp-title {
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--text);
-        }
-
+        .kp-step-label { font-size: 9px; font-weight: 500; color: #aaa; letter-spacing: 0.05em; }
+        .kp-title { font-size: 12px; font-weight: 700; color: var(--text); }
         .kp-preview {
-            display: flex;
-            align-items: center;
-            gap: 4px;
+            display: flex; align-items: center; gap: 4px;
             font-family: 'Montserrat', sans-serif;
-            font-size: 13px;
-            font-weight: 700;
-            letter-spacing: 0.1em;
+            font-size: 13px; font-weight: 700; letter-spacing: 0.1em;
         }
-
         .kp-preview .part       { color: #ccc; transition: color 0.2s; }
         .kp-preview .part.done  { color: var(--text); }
         .kp-preview .part.on    { color: var(--green); }
         .kp-preview .sep        { color: #bbb; font-weight: 400; }
-
-        .kp-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 5px;
-        }
-
+        .kp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
         .kp-btn {
             font-family: 'Montserrat', sans-serif;
-            font-size: 16px;
-            font-weight: 600;
-            color: var(--text);
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: 7px;
-            padding: 9px 0;
-            cursor: pointer;
+            font-size: 16px; font-weight: 600;
+            color: var(--text); background: var(--bg);
+            border: 1px solid var(--border); border-radius: 7px;
+            padding: 9px 0; cursor: pointer;
             transition: background 0.1s, transform 0.08s;
-            text-align: center;
-            user-select: none;
+            text-align: center; user-select: none;
         }
         .kp-btn:active { background: #ddd; transform: scale(0.94); }
-
         .kp-btn.zero  { grid-column: 2; }
         .kp-btn.del   { background: #f4f4f4; font-size: 11px; color: #666; }
         .kp-btn.del:active { background: #e0e0e0; }
-
         .kp-btn.confirm {
-            grid-column: 1 / -1;
-            background: var(--green);
-            color: #fff;
-            font-size: 13px;
-            border: none;
-            border-radius: 7px;
-            padding: 10px 0;
-            letter-spacing: 0.06em;
+            grid-column: 1 / -1; background: var(--green); color: #fff;
+            font-size: 13px; border: none; border-radius: 7px;
+            padding: 10px 0; letter-spacing: 0.06em;
         }
         .kp-btn.confirm:active { background: var(--green-light); }
 
@@ -220,8 +125,8 @@
     </style>
 </head>
 <body>
-<div class="kiosk">
 
+<div class="kiosk">
     <div class="header">
         <div class="header-left">
             <button class="btn-home" onclick="goHome()">홈</button>
@@ -229,10 +134,9 @@
                 <button class="tab active" onclick="goInfo()">호텔 안내</button>
             </div>
         </div>
-
         <button class="btn-back" onclick="goBack()">
             <svg class="back-icon" viewBox="0 0 24 24">
-                <path d="M11.67 3.87L9.9 2.1 0 12l9.9 9.9 1.77-1.77L3.54 12z" />
+                <path d="M11.67 3.87L9.9 2.1 0 12l9.9 9.9 1.77-1.77L3.54 12z"/>
             </svg>
         </button>
     </div>
@@ -242,11 +146,9 @@
             <div class="page-title-ko">체크인</div>
             <div class="page-title-en">CHECK-IN</div>
         </div>
-
         <div class="input-card">
             <span class="input-label">예약 번호를 입력해 주세요</span>
             <p class="input-sub-label">아래 칸을 터치하면 번호를 입력할 수 있습니다.</p>
-
             <div class="reservation-id-row">
                 <div class="input-display" id="frontDisplay" onclick="openKeypad()">
                     <span class="ph" id="frontPH">● ● ● ● ● ●</span>
@@ -258,7 +160,6 @@
                     <span id="backVal" style="display:none;"></span>
                 </div>
             </div>
-
             <form method="post" id="reservationBtn" th:action="@{/JHotel/checkin/reservation_detail}">
                 <input type="hidden" id="hiddenReservationId" name="reservationId">
                 <button type="button" class="btn-search" onclick="searchReservation()">예약 조회</button>
@@ -274,10 +175,9 @@
             </div>
         </div>
     </div>
-
 </div>
 
-<!-- 키패드: kiosk 바깥, body 직속 → overflow 영향 없음 -->
+<!-- 키패드: body 직속, position:fixed로 kiosk 위에 오버레이 -->
 <div id="keypadOverlay" onclick="overlayClick(event)">
     <div id="keypadPanel">
         <div class="kp-header">
@@ -291,7 +191,6 @@
                 <span class="part" id="pvBack">——————</span>
             </div>
         </div>
-
         <div class="kp-grid">
             <button class="kp-btn" onclick="kpPress('1')">1</button>
             <button class="kp-btn" onclick="kpPress('2')">2</button>
@@ -321,33 +220,22 @@
         backInput  = '';
         syncBoxes();
 
-        var kiosk = document.querySelector('.kiosk');
-        var r = kiosk.getBoundingClientRect();
+        var r  = document.querySelector('.kiosk').getBoundingClientRect();
         var ov = document.getElementById('keypadOverlay');
-        ov.style.cssText = [
-            'position:fixed',
-            'display:flex',
-            'align-items:flex-end',
-            'justify-content:center',
-            'z-index:9999',
-            'left:'   + r.left   + 'px',
-            'top:'    + r.top    + 'px',
-            'width:'  + r.width  + 'px',
-            'height:' + r.height + 'px',
-            'background:rgba(0,0,0,0.45)'
-        ].join(';');
-
+        ov.style.left   = r.left   + 'px';
+        ov.style.top    = r.top    + 'px';
+        ov.style.width  = r.width  + 'px';
+        ov.style.height = r.height + 'px';
+        ov.classList.add('open');
         syncKpUI();
     }
 
     function overlayClick(e) {
-        if (e.target === document.getElementById('keypadOverlay')) {
-            closeKeypad();
-        }
+        if (e.target === document.getElementById('keypadOverlay')) closeKeypad();
     }
 
     function closeKeypad() {
-        document.getElementById('keypadOverlay').style.display = 'none';
+        document.getElementById('keypadOverlay').classList.remove('open');
         document.getElementById('frontDisplay').classList.remove('active');
         document.getElementById('backDisplay').classList.remove('active');
     }
@@ -355,9 +243,7 @@
     function kpPress(d) {
         if (step === 0) {
             if (frontInput.length < 6) frontInput += d;
-            if (frontInput.length === 6) {
-                setTimeout(function() { step = 1; syncKpUI(); }, 150);
-            }
+            if (frontInput.length === 6) setTimeout(function() { step = 1; syncKpUI(); }, 150);
         } else {
             if (backInput.length < 6) backInput += d;
         }
@@ -368,24 +254,21 @@
     function kpDel() {
         if (step === 0) frontInput = frontInput.slice(0, -1);
         else            backInput  = backInput.slice(0, -1);
-        syncKpUI();
-        syncBoxes();
+        syncKpUI(); syncBoxes();
     }
 
     function kpClear() {
         if (step === 0) frontInput = '';
         else            backInput  = '';
-        syncKpUI();
-        syncBoxes();
+        syncKpUI(); syncBoxes();
     }
 
     function kpConfirm() {
         if (step === 0) {
             if (frontInput.length !== 6) { alert('앞 6자리를 모두 입력해 주세요.'); return; }
-            step = 1;
-            syncKpUI();
+            step = 1; syncKpUI();
         } else {
-            if (backInput.length !== 6)  { alert('뒤 6자리를 모두 입력해 주세요.'); return; }
+            if (backInput.length !== 6) { alert('뒤 6자리를 모두 입력해 주세요.'); return; }
             closeKeypad();
         }
     }
@@ -398,10 +281,8 @@
 
         var pf = document.getElementById('pvFront');
         var pb = document.getElementById('pvBack');
-
         pf.textContent = pad6(frontInput);
         pf.className   = 'part' + (frontInput.length === 6 ? ' done' : (s0 ? ' on' : ''));
-
         pb.textContent = pad6(backInput);
         pb.className   = 'part' + (backInput.length  === 6 ? ' done' : (!s0 ? ' on' : ''));
 
@@ -434,10 +315,7 @@
     }
 
     function searchReservation() {
-        if (frontInput.length !== 6 || backInput.length !== 6) {
-            openKeypad();
-            return;
-        }
+        if (frontInput.length !== 6 || backInput.length !== 6) { openKeypad(); return; }
         var reservationId = frontInput + '-' + backInput;
         fetch('/JHotel/checkin/search?reservationId=' + reservationId)
             .then(function(r) { return r.json(); })
