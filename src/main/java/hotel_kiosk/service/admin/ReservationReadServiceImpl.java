@@ -1,9 +1,9 @@
 package hotel_kiosk.service.admin;
 
-import hotel_kiosk.domain.customer.Members;
 import hotel_kiosk.domain.customer.Reservations;
-import hotel_kiosk.dto.customer.MemberDTO;
 import hotel_kiosk.dto.customer.ReservationsDTO;
+import hotel_kiosk.mapper.admin.MemberReadMapper;
+import hotel_kiosk.mapper.admin.MembersPointMapper;
 import hotel_kiosk.mapper.admin.ReservationReadMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -18,6 +18,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ReservationReadServiceImpl implements ReservationReadService {
     private final ReservationReadMapper reservationReadMapper;
+    private final MembersPointMapper membersPointMapper;
+    private final MemberReadMapper membersMapper;
     private final ModelMapper modelMapper;
 
     @Override
@@ -96,6 +98,63 @@ public class ReservationReadServiceImpl implements ReservationReadService {
     @Override
     public void modifyStatus(String id, String status) {
         reservationReadMapper.updateReservationStatus(id, status);
+    }
+
+    /* 결제 상태 수정 */
+    @Override
+    public void modifyPayStatus(String reservationId, String payStatus) {
+        reservationReadMapper.updatePayStatus(reservationId, payStatus);
+    }
+
+    /* 예약 Index 조회 */
+    @Override
+    public Long getReservationIdx(String reservationId) {
+        Long idx = reservationReadMapper.findReservationIdx(reservationId);
+        if (idx != null) {
+            return idx;
+        }
+        return null;
+    }
+
+    /* 포인트 환불 */
+    @Override
+    public void processRefund(String reservationId) {
+
+        // 1. 예약 조회 (✔ 여기 수정됨)
+        ReservationsDTO reservationsDTO = readByNum(reservationId);
+
+        Long memberNo = reservationsDTO.getMemberNo();
+        Long idx = reservationReadMapper.findReservationIdx(reservationId);
+
+        // 2. 포인트 조회
+        int used = membersPointMapper.selectUsedPoint(idx);     // 음수
+        int earned = membersPointMapper.selectEarnedPoint(idx); // 양수
+
+        // 3. 사용 포인트 복구
+        if (used < 0) {
+            int restore = Math.abs(used);
+
+            membersMapper.addPoint(memberNo, restore);
+
+            membersPointMapper.insertPointHistory(
+                    memberNo, idx, restore, 0   // ✔ earning
+            );
+        }
+
+        // 4. 적립 포인트 회수
+        if (earned > 0) {
+            membersMapper.usePoint(memberNo, earned);
+
+            membersPointMapper.insertPointHistory(
+                    memberNo, idx, 0, -earned   // using_point
+            );
+        }
+
+        // 5. 예약 상태 변경
+        modifyStatus(reservationId, "Cancelled");
+
+        // 6. 결제 상태 변경
+        modifyPayStatus(reservationId, "Refund");
     }
 
     @Override

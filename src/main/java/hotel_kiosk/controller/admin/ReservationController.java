@@ -1,16 +1,15 @@
 package hotel_kiosk.controller.admin;
 
-import hotel_kiosk.dto.customer.MemberDTO;
 import hotel_kiosk.dto.customer.ReservationsDTO;
+import hotel_kiosk.service.admin.MemberReadService;
+import hotel_kiosk.service.admin.MembersPointService;
 import hotel_kiosk.service.admin.ReservationReadService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindException;
-import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
@@ -21,6 +20,8 @@ import java.util.*;
 @RequiredArgsConstructor
 public class ReservationController {
     private final ReservationReadService reservationReadService;
+    private final MembersPointService membersPointService;
+    private final MemberReadService memberReadService;
 
     @GetMapping
     public String reservation(Model model) {
@@ -136,5 +137,19 @@ public class ReservationController {
     @ResponseBody
     public List<ReservationsDTO> getReservationList() {
         return reservationReadService.read();
+    }
+
+
+
+    /* 결제 취소 및 환불 승인 */
+    @PutMapping("/{reservationId}/cancel")
+    @ResponseBody
+    public ResponseEntity<String> cancel(@PathVariable String reservationId) {
+
+        log.info("환불 처리 요청");
+
+        reservationReadService.processRefund(reservationId);
+
+        return ResponseEntity.ok("환불 완료");
     }
 }

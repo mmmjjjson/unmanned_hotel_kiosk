@@ -23,5 +23,11 @@ public interface ReservationReadMapper {
     /* 예약 상태 수정 */
     void updateReservationStatus(String reservationId, String status);
 
+    /* 결제 상태 수정 */
+    void updatePayStatus(String reservationId, String payStatus);
+
+    /* 예약 Index 조회 */
+    Long findReservationIdx(String reservationId);
+
     List<Integer> findAllRoomNos();
 }

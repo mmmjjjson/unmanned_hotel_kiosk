@@ -61,6 +61,20 @@
         WHERE reservation_id = #{reservationId}
     </update>
 
+    <!-- 결제 상태 수정 -->
+    <update id="updatePayStatus">
+        UPDATE reservations
+        SET pay_status = #{payStatus}
+        WHERE reservation_id = #{reservationId}
+    </update>
+
+    <!-- 예약 Index 조회 -->
+    <select id="findReservationIdx" resultType="java.lang.Long">
+        SELECT idx
+        FROM reservations
+        WHERE reservation_id = #{reservationId}
+    </select>
+
     <select id="findAllRoomNos" resultType="int">
         SELECT room_no FROM room_master ORDER BY room_no
     </select>

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{admin/layout/layout :: page(title='고객 정보', content=~{::main})}">
+      th:replace="~{admin/layout/layout :: page(title='고객 정보', content=~{::main}, pageScript=~{::script})}">
 <head></head>
 <meta name="_csrf" th:content="${_csrf.token}" />
 <meta name="_csrf_header" th:content="${_csrf.headerName}" />

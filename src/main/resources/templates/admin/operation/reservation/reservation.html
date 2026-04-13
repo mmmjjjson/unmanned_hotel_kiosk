@@ -1,9 +1,19 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{admin/layout/layout :: page(title='예약 관리', content=~{::main})}">
+      th:replace="~{admin/layout/layout :: page(title='예약 관리', content=~{::main}, pageScript=~{::script})}">
 <head></head>
 <body>
 <main>
+    <div class="tab-bar" style="display:flex;gap:8px;margin-bottom:12px;">
+        <button class="tab active"
+                onclick="reservation.changeTab('RESERVATION', event)">
+            예약
+        </button>
+        <button class="tab"
+                onclick="reservation.changeTab('REFUND', event)">
+            환불
+        </button>
+    </div>
 
     <!-- 검색 툴바 -->
     <div class="toolbar">
@@ -170,8 +180,7 @@
             </div>
             <div class="modal-foot">
                 <button class="btn btn-ghost" onclick="closeModal('modal-res-detail')">닫기</button>
-                <button class="btn btn-danger btn-sm"
-                        onclick="closeModal('modal-res-detail');openModal('modal-refund')">환불
+                <button class="btn btn-danger btn-sm" onclick="reservation.cancel(currentResId)">환불
                 </button>
                 <button class="btn btn-gold" onclick="reservation.save(currentResId)">저장</button>
             </div>

@@ -64,4 +64,16 @@ public class MemberReadServiceImpl implements MemberReadService{
         }
         return dtoList;
     }
+
+    /* 포인트 복구 */
+    @Override
+    public void addPoint(Long memberNo, int usedPoint) {
+        memberReadMapper.addPoint(memberNo, usedPoint);
+    }
+
+    /* 포인트 회수 */
+    @Override
+    public void usePoint(Long memberNo, int earnedPoint) {
+        memberReadMapper.usePoint(memberNo, earnedPoint);
+    }
 }

@@ -1,9 +1,7 @@
 package hotel_kiosk.service.admin;
 
-import hotel_kiosk.domain.customer.Members;
 import hotel_kiosk.dto.customer.MemberDTO;
 
-import java.lang.reflect.Member;
 import java.util.List;
 
 public interface MemberReadService {
@@ -17,4 +15,9 @@ public interface MemberReadService {
 
     List<MemberDTO> readByNum(Long id);
 
+    /* 포인트 복구 */
+    void addPoint(Long memberNo, int usedPoint);
+
+    /* 포인트 회수 */
+    void usePoint(Long memberNo, int earnedPoint);
 }

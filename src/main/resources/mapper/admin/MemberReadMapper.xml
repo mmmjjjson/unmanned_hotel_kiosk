@@ -42,4 +42,18 @@
         ON m.member_no = r.member_no
         WHERE r.reservation_id = #{reservationId}
     </select>
+
+    <!-- 포인트 복구 -->
+    <update id="addPoint">
+        UPDATE members
+        SET member_point = member_point + #{usedPoint}
+        WHERE member_no = #{memberNo}
+    </update>
+
+    <!-- 포인트 회수 -->
+    <update id="usePoint">
+        UPDATE members
+        SET member_point = member_point - #{earnedPoint}
+        WHERE member_no = #{memberNo}
+    </update>
 </mapper>

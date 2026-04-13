@@ -19,5 +19,14 @@ public interface ReservationReadService {
     void modify(ReservationsDTO reservationsDTO);
     void modifyStatus(String reservationId, String status);
 
+    /* 결제 상태 수정 */
+    void modifyPayStatus(String reservationId, String payStatus);
+
+    /* 예약 Index 조회 */
+    Long getReservationIdx(String reservationId);
+
+    /* 포인트 환불 */
+    void processRefund(String reservationId);
+
     List<Integer> getAllRoomNumbers();
 }
