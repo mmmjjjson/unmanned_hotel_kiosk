@@ -56,6 +56,11 @@ public class ReservationReadServiceImpl implements ReservationReadService {
     @Override
     public ReservationsDTO readByNum(String reservationId) {
         Reservations reservations = reservationReadMapper.findReservationByNum(reservationId);
+
+        if (reservations == null) {
+            throw new RuntimeException("예약이 존재하지 않습니다. reservationId=" + reservationId);
+        }
+
         ReservationsDTO reservationsDTO = modelMapper.map(reservations, ReservationsDTO.class);
         return reservationsDTO;
     }

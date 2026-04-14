@@ -36,13 +36,13 @@
         ON r.member_no = m.member_no
         WHERE r.reservation_id = #{reservationId}
     </select>
-    <select id="findReservationByName">
+    <select id="findReservationByName" resultType="hotel_kiosk.domain.customer.Reservations">
         SELECT *
         FROM hotel_kiosk.reservations r JOIN hotel_kiosk.members m
         ON r.member_no = m.member_no
         WHERE m.member_name = #{memberName}
     </select>
-    <select id="findAllReservationByName">
+    <select id="findAllReservationByName" resultType="hotel_kiosk.domain.customer.Reservations">
         SELECT *
         FROM hotel_kiosk.reservations r JOIN hotel_kiosk.members m
         ON r.member_no = m.member_no

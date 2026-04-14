@@ -204,7 +204,8 @@ const room = (() => {
     }
 
     function init() {
-        load();
+        const floor = getCurrentFloor();
+        load(floor);
     }
 
     return {

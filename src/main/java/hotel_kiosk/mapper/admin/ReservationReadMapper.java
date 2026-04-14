@@ -15,8 +15,8 @@ public interface ReservationReadMapper {
     List<Reservations> findReservationByStatus(String payStatus);     // 상태
     Reservations findReservationByNum(String reservationId);        // 예약번호
     List<Reservations> findAllReservationByNum(String reservationId);        // 예약번호
-    Reservations findReservationByName(String name);       // 고객명
-    List<Reservations> findAllReservationByName(String name);       // 고객명
+    Reservations findReservationByName(String memberName);       // 고객명
+    List<Reservations> findAllReservationByName(String memberName);       // 고객명
 
     /* 예약 수정 */
     void updateReservation(Reservations reservations);

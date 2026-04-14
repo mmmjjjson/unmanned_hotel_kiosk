@@ -53,6 +53,10 @@ const reservation = (() => {
 
         if (keyword) params.keyword = keyword;
         if (date) params.date = date;
+        if (status) {
+            params.payStatus = status;
+            console.log(status)
+        }
 
         try {
             const res = await axios.get('/admin/reservation/search', { params });
@@ -62,10 +66,6 @@ const reservation = (() => {
             if (currentTab === 'REFUND') {
                 list = list.filter(r => r.payStatus === 'Refund');
             }
-        if (status) {
-            params.append("payStatus", status);
-            console.log(status)
-        }
 
             renderTable(list);
 
@@ -234,7 +234,6 @@ const reservation = (() => {
 
     function init() {
         search();
-        loadDetail();
     }
 
     return {
