@@ -23,4 +23,6 @@ public class RoomMaster {
     private String imageUrl; // '객실 이미지 경로'
     private LocalDateTime updatedAt; // '객실 정보 마지막 수정 일시'
     private String roomStatus; // '객실 활성화/비활성화 여부'   ------------------***
+
+    private String currentStatus; // '객실 상태'
 }

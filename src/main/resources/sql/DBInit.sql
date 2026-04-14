@@ -227,3 +227,20 @@ CREATE TABLE toss_log
     created_at     DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '생성일시',
     FOREIGN KEY (payment_id) REFERENCES payments (payment_id)
 );
+
+ALTER TABLE options_record DROP FOREIGN KEY options_record_ibfk_1;
+ALTER TABLE payments DROP FOREIGN KEY payments_ibfk_1;
+
+ALTER TABLE options_record
+    MODIFY idx VARCHAR(13);
+
+ALTER TABLE payments
+    MODIFY idx VARCHAR(13);
+
+ALTER TABLE options_record
+    ADD CONSTRAINT fk_option_reservation
+        FOREIGN KEY (idx) REFERENCES reservations(reservation_id);
+
+ALTER TABLE payments
+    ADD CONSTRAINT fk_payment_reservation
+        FOREIGN KEY (idx) REFERENCES reservations(reservation_id);

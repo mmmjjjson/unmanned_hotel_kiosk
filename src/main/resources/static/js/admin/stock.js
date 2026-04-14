@@ -8,7 +8,6 @@ const stock = (() => {
             renderList(data);
         });
     }
-
     function search() {
         const keyword = document.querySelector('#search-keyword')?.value.trim();
         const status = document.querySelector('#search-status')?.value;
@@ -54,10 +53,7 @@ const stock = (() => {
         };
         console.log(payload);
         _ajax('POST', '/admin/stock', payload, (err) => {
-            if (err) {
-                alert('등록 실패');
-                return;
-            }
+            if (err) { alert('등록 실패'); return; }
             document.querySelector('#inv-name').value = '';
             document.querySelector('#inv-qty').value = '';
             document.querySelector('#inv-min').value = '';
@@ -80,10 +76,7 @@ const stock = (() => {
         };
         console.log(payload);
         _ajax('PUT', `/admin/stock/${id}`, payload, (err) => {
-            if (err) {
-                alert('수정 실패');
-                return;
-            }
+            if (err) { alert('수정 실패'); return; }
             closeModal('modal-inv-edit');
             load();
         });
@@ -94,14 +87,10 @@ const stock = (() => {
         if (!container) return;
         container.innerHTML = list.map(item => {
             const pct = Math.min(100, Math.round(item.stockCount / item.minStock * 100));
-            const {color, badge, badgeCls} =
-                item.stockCount < item.minStock * 0.5 ? {color: 'var(--c-red)', badge: '부족', badgeCls: 'badge-red'} :
-                    item.stockCount < item.minStock ? {
-                            color: 'var(--c-yellow)',
-                            badge: '경고',
-                            badgeCls: 'badge-yellow'
-                        } :
-                        {color: 'var(--c-green)', badge: '정상', badgeCls: 'badge-green'};
+            const { color, badge, badgeCls } =
+                item.stockCount < item.minStock * 0.5  ? { color: 'var(--c-red)',    badge: '부족', badgeCls: 'badge-red' } :
+                    item.stockCount < item.minStock        ? { color: 'var(--c-yellow)', badge: '경고', badgeCls: 'badge-yellow' } :
+                        { color: 'var(--c-green)',  badge: '정상', badgeCls: 'badge-green' };
             return `
         <div class="inv-item">
           <div class="inv-ico">📦</div>

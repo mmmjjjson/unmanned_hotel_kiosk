@@ -4,10 +4,10 @@
 const reservation = (() => {
 
     const STATUS_MAP = {
-        Waiting: {label: '대기', class: 'badge-yellow'},
-        Success: {label: '결제 확정', class: 'badge-blue'},
-        Refund: {label: '환불', class: 'badge-orange'},
-        Failed: {label: '취소', class: 'badge-red'}
+        Waiting: { label: '대기', class: 'badge-yellow' },
+        Success: { label: '결제 확정', class: 'badge-blue' },
+        Refund:  { label: '환불', class: 'badge-orange' },
+        Failed:  { label: '취소', class: 'badge-red' }
     };
 
     let currentTab = 'RESERVATION';
@@ -45,7 +45,9 @@ const reservation = (() => {
     /** 예약 목록 조회 */
     async function search() {
         const keyword = document.querySelector('#res-keyword')?.value.trim();
-        const date = document.querySelector('#res-date')?.value;
+        const date    = document.querySelector('#res-date')?.value;
+        const status  = document.querySelector('#res-status')?.value;
+        console.log(keyword, date, status)
 
         const params = {};
 
@@ -60,6 +62,10 @@ const reservation = (() => {
             if (currentTab === 'REFUND') {
                 list = list.filter(r => r.payStatus === 'Refund');
             }
+        if (status) {
+            params.append("payStatus", status);
+            console.log(status)
+        }
 
             renderTable(list);
 
@@ -108,16 +114,13 @@ const reservation = (() => {
     /** 저장 */
     function save(id) {
         const payload = {
-            checkinDate: document.querySelector('#res-edit-checkin')?.value,
-            checkoutDate: document.querySelector('#res-edit-checkout')?.value,
-            roomNo: Number(document.querySelector('#res-edit-room')?.value),
-            payStatus: selectedStatus
+            checkinDate  : document.querySelector('#res-edit-checkin')?.value,
+            checkoutDate : document.querySelector('#res-edit-checkout')?.value,
+            roomNo   : Number(document.querySelector('#res-edit-room')?.value),
+            payStatus   : selectedStatus
         };
         _ajax('PUT', `/admin/reservation/${id}`, payload, (err) => {
-            if (err) {
-                alert('저장 실패');
-                return;
-            }
+            if (err) { alert('저장 실패'); return; }
             closeModal('modal-res-detail');
             loadReservations();
         });

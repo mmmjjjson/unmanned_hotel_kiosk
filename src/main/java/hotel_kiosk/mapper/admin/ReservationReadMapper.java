@@ -12,7 +12,7 @@ public interface ReservationReadMapper {
 
     /* 예약 조회 */
     List<Reservations> findReservationByCheckin(String checkIn);    // 체크인 날짜
-    List<Reservations> findReservationByStatus(String status);     // 상태
+    List<Reservations> findReservationByStatus(String payStatus);     // 상태
     Reservations findReservationByNum(String reservationId);        // 예약번호
     List<Reservations> findAllReservationByNum(String reservationId);        // 예약번호
     Reservations findReservationByName(String name);       // 고객명
@@ -21,7 +21,7 @@ public interface ReservationReadMapper {
     /* 예약 수정 */
     void updateReservation(Reservations reservations);
     /* 예약 상태 수정 */
-    void updateReservationStatus(String reservationId, String status);
+    void updateReservationStatus(String reservationId, String payStatus);
 
     /* 결제 상태 수정 */
     void updatePayStatus(String reservationId, String payStatus);

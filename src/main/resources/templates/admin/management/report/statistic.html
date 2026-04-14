@@ -18,7 +18,7 @@
       <option value="WEEK"  th:selected="${param.unit == 'WEEK'}">주별</option>
       <option value="MONTH" th:selected="${param.unit == 'MONTH'}">월별</option>
     </select>
-    <button class="btn btn-primary" onclick="statistic.load()">조회</button>
+    <button class="btn btn-primary" onclick="statistic.search()">조회</button>
     <button class="btn btn-ghost ml-auto" onclick="statistic.downloadExcel()">📥 엑셀 다운로드</button>
   </div>
 
@@ -33,11 +33,11 @@
   <div class="stat-summary-grid">
     <div class="stat-card">
       <div class="sc-label">기간 총 매출</div>
-      <div class="sc-val"
+      <div id="totalRevenue" class="sc-val"
            th:text="${statSummary != null && statSummary.totalRevenue != null
              ? '₩' + #numbers.formatInteger(statSummary.totalRevenue / 10000, 1, 'COMMA') + '만'
              : '₩0'}">₩0</div>
-      <div class="sc-sub"
+      <div id="revenueGrowth" class="sc-sub"
            th:text="${statSummary != null && statSummary.revenueGrowth != null
              ? '↑ 전월 대비 +' + statSummary.revenueGrowth + '%'
              : ''}"></div>
@@ -45,11 +45,11 @@
 
     <div class="stat-card">
       <div class="sc-label">평균 객실 이용률</div>
-      <div class="sc-val"
+      <div id="avgOccupancy" class="sc-val"
            th:text="${statSummary != null && statSummary.avgOccupancy != null
              ? statSummary.avgOccupancy + '%'
              : '0%'}">0%</div>
-      <div class="sc-sub"
+      <div id="occupancyGoal" class="sc-sub"
            style="color:var(--c-txt-3)"
            th:text="${statSummary != null && statSummary.occupancyGoal != null
              ? '목표 ' + statSummary.occupancyGoal + '%'
@@ -58,11 +58,11 @@
 
     <div class="stat-card">
       <div class="sc-label">총 체크인 건수</div>
-      <div class="sc-val"
+      <div id="totalCheckIn" class="sc-val"
            th:text="${statSummary != null && statSummary.totalCheckIn != null
              ? statSummary.totalCheckIn + '건'
              : '0건'}">0건</div>
-      <div class="sc-sub"
+      <div id="checkInGrowth" class="sc-sub"
            th:text="${statSummary != null && statSummary.checkInGrowth != null
              ? '↑ 전월 대비 +' + statSummary.checkInGrowth + '%'
              : ''}"></div>
@@ -72,9 +72,9 @@
   <!-- 매출 차트 -->
   <div id="stats-revenue">
     <div class="card">
-      <div class="card-head"><span class="card-title">날짜별 매출 추이</span></div>
+      <div class="card-head"><span class="card-title" id="revenueTitle">날짜별 매출 추이</span></div>
       <div class="card-body">
-        <div class="chart-bars">
+        <div class="chart-bars" id="paymentChart">
 
           <div th:each="bar : ${revenueChart}" class="bar-col">
             <div class="bar-fill"

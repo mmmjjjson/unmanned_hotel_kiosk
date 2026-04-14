@@ -1,15 +1,10 @@
 package hotel_kiosk.controller.admin;
 
-import hotel_kiosk.domain.admin.RoomMaster;
 import hotel_kiosk.dto.admin.RoomDTO;
-import hotel_kiosk.dto.admin.StocksDTO;
-import hotel_kiosk.dto.customer.ReservationDTO;
 import hotel_kiosk.service.admin.RoomService;
-import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.data.relational.core.sql.In;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;

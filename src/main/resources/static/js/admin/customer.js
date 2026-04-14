@@ -9,7 +9,7 @@ const customer = (() => {
             alert("검색어를 입력하세요");
             return;
         }
-        _ajax('GET', `/admin/customer/search?keyword=${encodeURIComponent(keyword)}`, {keyword}, (err, data) => {
+        _ajax('GET', `/admin/customer/search?keyword=${encodeURIComponent(keyword)}`, { keyword }, (err, data) => {
             if (err) {
                 console.log(err)
                 return;
@@ -26,18 +26,18 @@ const customer = (() => {
                 const el = document.querySelector(sel);
                 if (el) el.textContent = val ?? '-';
             };
-            set('#cust-name', data.memberName);
+            set('#cust-name',    data.memberName);
             console.log(data.memberName)
-            set('#cust-phone', data.memberPhone);
+            set('#cust-phone',   data.memberPhone);
             console.log(data.memberPhone)
-            set('#cust-birth', data.memberBirth);
+            set('#cust-birth',   data.memberBirth);
             console.log(data.memberBirth)
-            set('#cust-cnt', data.reservationCount + '회');
+            set('#cust-cnt',     data.reservationCount + '회');
             console.log(data.reservationCount)
-            set('#cust-pay', '₩' + Number(data.totalPayment).toLocaleString());
-            set('#cust-point', data.memberPoint + ' pt');
+            set('#cust-pay',     '₩' + Number(data.totalPayment).toLocaleString());
+            set('#cust-point',   data.memberPoint + ' pt');
             console.log(data.memberPoint)
-            set('#cust-visit', data.lastVisit);
+            set('#cust-visit',   data.lastVisit);
         });
     }
 

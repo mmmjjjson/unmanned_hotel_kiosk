@@ -14,13 +14,13 @@ import java.util.List;
 import java.util.Objects;
 
 @Controller
-@RequestMapping("/admin")
+@RequestMapping("/admin/customer")
 @Log4j2
 @RequiredArgsConstructor
 public class CustomerController {
     private final MemberReadService memberReadService;
 
-    @GetMapping("/customer")
+    @GetMapping
     public String member(Model model) {
         log.info("member...");
         List<MemberDTO> memberDTOList = memberReadService.read();
@@ -29,14 +29,15 @@ public class CustomerController {
         return "admin/operation/customer/customer";
     }
 
-    @GetMapping("/customer/{memberNo}")
+    @GetMapping("/{memberNo}")
     @ResponseBody
     public ResponseEntity<MemberDTO> getMember(@PathVariable int memberNo) {
+        log.info("memberGet......");
         log.info(memberNo);
         return ResponseEntity.ok(memberReadService.find(memberNo));
     }
 
-    @GetMapping("/customer/search")
+    @GetMapping("/search")
     @ResponseBody
     public ResponseEntity<List<MemberDTO>> searchCustomer(@RequestParam String keyword) {
 

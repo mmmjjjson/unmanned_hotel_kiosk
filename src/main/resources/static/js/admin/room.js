@@ -8,7 +8,6 @@ const room = (() => {
             renderGrid(data)
         });
     }
-
     const CHIP = {
         CHECKIN: {
             class: 'chip-checkin',
@@ -48,7 +47,7 @@ const room = (() => {
         document.querySelectorAll('.floor-tab').forEach(t => t.classList.remove('active'));
         btn.classList.add('active');
         const floor = btn.dataset.floor;
-        _ajax('GET', `/admin/room/${floor}`, {floor}, (err, data) => {
+        _ajax('GET', `/admin/room/${floor}`, { floor }, (err, data) => {
             if (err) return;
             console.log(floor);
             renderGrid(data);
@@ -147,10 +146,7 @@ const room = (() => {
             currentStatus: document.querySelector('#reg-room-status')?.value,
         };
         _ajax('POST', '/admin/room', payload, (err) => {
-            if (err) {
-                alert('등록 실패');
-                return;
-            }
+            if (err) { alert('등록 실패'); return; }
             closeModal('modal-room-reg');
             openModal('modal-room-reg-done');
             alert("등록 성공");
@@ -178,10 +174,7 @@ const room = (() => {
         console.log("수정 payload:", payload);
         console.log(floor, currentRoomId)
         _ajax('PUT', `/admin/room/${floor}/${currentRoomId}`, payload, (err) => {
-            if (err) {
-                alert('수정 실패');
-                return;
-            }
+            if (err) {alert('수정 실패');return;}
 
             alert('수정 성공');
 
@@ -199,14 +192,8 @@ const room = (() => {
         }
         console.log(id);
         _ajax('DELETE', `/admin/room/${id}`, {}, (err, data) => {
-            if (err?.status === 409) {
-                openModal('modal-room-delete-check');
-                return;
-            }
-            if (err) {
-                alert('삭제 실패');
-                return;
-            }
+            if (err?.status === 409) { openModal('modal-room-delete-check'); return; }
+            if (err) { alert('삭제 실패'); return; }
             console.log(id);
             console.log(data);
             alert("삭제 성공")

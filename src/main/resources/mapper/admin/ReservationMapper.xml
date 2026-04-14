@@ -22,7 +22,7 @@
         SELECT *
         FROM hotel_kiosk.reservations r JOIN hotel_kiosk.members m
         ON r.member_no = m.member_no
-        WHERE r.status = #{status}
+        WHERE r.pay_status = #{payStatus}
     </select>
     <select id="findReservationByNum" resultType="hotel_kiosk.domain.customer.Reservations">
         SELECT *
@@ -57,7 +57,7 @@
     </update>
     <update id="updateReservationStatus">
         UPDATE hotel_kiosk.reservations
-        SET status = #{status}
+        SET pay_status = #{payStatus}
         WHERE reservation_id = #{reservationId}
     </update>
 
@@ -76,6 +76,6 @@
     </select>
 
     <select id="findAllRoomNos" resultType="int">
-        SELECT room_no FROM room_master ORDER BY room_no
+        SELECT room_no FROM hotel_kiosk.room_master ORDER BY room_no
     </select>
 </mapper>

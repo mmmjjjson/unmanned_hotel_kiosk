@@ -52,37 +52,55 @@
       </div>
 
       <div class="card-body">
-        <div class="donut-wrap">
-          <svg width="110" height="110" viewBox="0 0 36 36">
-            <circle cx="18" cy="18" r="15.9" fill="none" stroke="#E8E6E0" stroke-width="3.2"/>
+        <div class="donut-wrap"
+             th:with="
+       s=${resSummary != null ? resSummary.succeedRate : 0},
+       w=${resSummary != null ? resSummary.waitedRate : 0},
+       c=${resSummary != null ? resSummary.cancelledRate : 0}
+     ">
 
-            <circle cx="18" cy="18" r="15.9" fill="none" stroke="#1A1F2E" stroke-width="3.2"
-                    th:attr="stroke-dasharray=${(resSummary?.confirmedRate ?: 0) + ' ' + (100 - (resSummary?.confirmedRate ?: 0))}"
+          <svg width="110" height="110" viewBox="0 0 36 36">
+
+            <!-- 배경 -->
+            <circle cx="18" cy="18" r="15.9"
+                    fill="none" stroke="#E8E6E0" stroke-width="3.2"/>
+
+            <!-- 확정 -->
+            <circle cx="18" cy="18" r="15.9"
+                    fill="none" stroke="#1A1F2E" stroke-width="3.2"
+                    th:attr="stroke-dasharray=${s + ' ' + (100 - s)}"
                     stroke-dashoffset="25"/>
 
-            <circle cx="18" cy="18" r="15.9" fill="none" stroke="#C8A96E" stroke-width="3.2"
-                    th:attr="stroke-dasharray=${(resSummary?.pendingRate ?: 0) + ' ' + (100 - (resSummary?.pendingRate ?: 0))},
-                       stroke-dashoffset=${-(resSummary?.confirmedRate ?: 0)}"/>
+            <!-- 대기 -->
+            <circle cx="18" cy="18" r="15.9"
+                    fill="none" stroke="#C8A96E" stroke-width="3.2"
+                    th:attr="stroke-dasharray=${w + ' ' + (100 - w)},
+                     stroke-dashoffset=${25 - s}"/>
 
-            <circle cx="18" cy="18" r="15.9" fill="none" stroke="#B52B2B" stroke-width="3.2"
-                    th:attr="stroke-dasharray=${(resSummary?.cancelledRate ?: 0) + ' ' + (100 - (resSummary?.cancelledRate ?: 0))},
-                       stroke-dashoffset=${-((resSummary?.confirmedRate ?: 0) + (resSummary?.pendingRate ?: 0))}"/>
+            <!-- 취소 -->
+            <circle cx="18" cy="18" r="15.9"
+                    fill="none" stroke="#B52B2B" stroke-width="3.2"
+                    th:attr="stroke-dasharray=${c + ' ' + (100 - c)},
+                     stroke-dashoffset=${25 - s - w}"/>
 
-            <text x="18" y="20" text-anchor="middle" font-size="5.5"
-                  fill="#1A1F2E" font-weight="700">예약</text>
+            <text x="18" y="20" text-anchor="middle"
+                  font-size="5.5" fill="#1A1F2E" font-weight="700">
+              예약
+            </text>
+
           </svg>
 
           <div class="donut-legend">
             <div class="legend-row">
               <span class="legend-dot" style="background:#1A1F2E"></span>
               확정 <span class="legend-val"
-                       th:text="${(resSummary?.confirmed ?: 0) + '건'}">54건</span>
+                       th:text="${(resSummary?.success ?: 0) + '건'}">54건</span>
             </div>
 
             <div class="legend-row">
               <span class="legend-dot" style="background:#C8A96E"></span>
               대기 <span class="legend-val"
-                       th:text="${(resSummary?.pending ?: 0) + '건'}">28건</span>
+                       th:text="${(resSummary?.waiting ?: 0) + '건'}">28건</span>
             </div>
 
             <div class="legend-row">
@@ -106,17 +124,17 @@
         <div class="alert-list">
 
           <div th:each="item : ${stockAlerts ?: {}}"
-               th:classappend="${item.level == 'DANGER'} ? 'danger' : 'warn'"
+               th:classappend="${item.stockStatus == 'Shortage'} ? 'warn' : 'danger'"
                class="alert-row">
             <div class="alert-left">
-              <span class="alert-name" th:text="${item.name}">수건</span>
+              <span class="alert-name" th:text="${item.stockName}">수건</span>
               <span class="alert-detail"
-                    th:text="'잔량 ' + ${item.qty} + '개 / 최소 ' + ${item.minQty} + '개'">
+                    th:text="'잔량 ' + ${item.stockCount} + '개 / 최소 ' + ${item.minStock} + '개'">
               </span>
             </div>
             <span class="badge"
-                  th:classappend="${item.level == 'DANGER'} ? 'badge-red' : 'badge-yellow'"
-                  th:text="${item.level == 'DANGER'} ? '부족' : '경고'">
+                  th:classappend="${item.stockStatus == 'Shortage'} ? 'badge-yellow' : 'badge-red'"
+                  th:text="${item.stockStatus == 'Shortage'} ? '경고' : '부족'">
             </span>
           </div>
 
@@ -138,41 +156,41 @@
 
           <div class="bar-col">
             <div class="bar-fill"
-                 th:style="'height:' + (${roomStatus?.checkinPct ?: 0}) + '%'"></div>
+                 th:style="'height:' + (${roomSummary.occupiedRate ?: 0}) + '%'"></div>
             <div class="bar-lbl">체크인
-              <span th:text="${roomStatus?.checkin ?: 0}">0</span>실
+              <span th:text="${roomSummary?.occupied ?: 0}">0</span>실
             </div>
           </div>
 
           <div class="bar-col">
             <div class="bar-fill gold"
-                 th:style="'height:' + (${roomStatus?.checkoutPct ?: 0}) + '%'"></div>
+                 th:style="'height:' + (${roomSummary.cleaningRequiredRate ?: 0}) + '%'"></div>
             <div class="bar-lbl">체크아웃대기
-              <span th:text="${roomStatus?.checkout ?: 0}">0</span>실
+              <span th:text="${roomSummary?.cleaningRequired ?: 0}">0</span>실
             </div>
           </div>
 
           <div class="bar-col">
             <div class="bar-fill"
-                 th:style="'height:' + (${roomStatus?.cleaningPct ?: 0}) + '%;opacity:.45'"></div>
+                 th:style="'height:' + (${roomSummary.cleaningRate ?: 0}) + '%;opacity:.45'"></div>
             <div class="bar-lbl">청소중
-              <span th:text="${roomStatus?.cleaning ?: 0}">0</span>실
+              <span th:text="${roomSummary?.cleaning ?: 0}">0</span>실
             </div>
           </div>
 
           <div class="bar-col">
             <div class="bar-fill"
-                 th:style="'height:' + (${roomStatus?.inspectPct ?: 0}) + '%;background:linear-gradient(to top,#B52B2B,#E57373)'"></div>
+                 th:style="'height:' + (${roomSummary?.maintenanceRate ?: 0}) + '%;background:linear-gradient(to top,#B52B2B,#E57373)'"></div>
             <div class="bar-lbl">점검중
-              <span th:text="${roomStatus?.inspect ?: 0}">0</span>실
+              <span th:text="${roomSummary?.maintenance ?: 0}">0</span>실
             </div>
           </div>
 
           <div class="bar-col">
             <div class="bar-fill"
-                 th:style="'height:' + (${roomStatus?.emptyPct ?: 0}) + '%;opacity:.3'"></div>
+                 th:style="'height:' + (${roomSummary?.availableRate ?: 0}) + '%;opacity:.3'"></div>
             <div class="bar-lbl">공실
-              <span th:text="${roomStatus?.empty ?: 0}">0</span>실
+              <span th:text="${roomSummary?.available ?: 0}">0</span>실
             </div>
           </div>
 
