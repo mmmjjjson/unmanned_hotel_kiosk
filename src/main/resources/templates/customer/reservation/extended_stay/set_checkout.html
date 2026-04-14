@@ -217,11 +217,20 @@
         </div>
     </div>
 
+    <!-- 타임아웃 모달 -->
+    <div class="modal-overlay hidden" id="timeoutModal">
+        <div class="modal-box">
+            <p><span id="timeoutSec">10</span>초 후<br>메인 화면으로 돌아갑니다.</p>
+            <div class="modal-sub-msg">
+                계속 진행하시려면 화면을 클릭해 주세요.
+            </div>
+        </div>
+    </div>
 </div>
 
 <script th:src="@{/js/customer/header.js}"></script>
 <script th:src="@{/js/customer/modal.js}"></script>
-
+<script th:src="@{/js/customer/timeout.js}"></script>
 <script>
     /* 뒤로가기로 접근(BFCache 복원)시, 애니메이션 효과 재실행 */
     window.addEventListener('pageshow', function (event) {
@@ -359,12 +368,18 @@
     function closeModal(modalId) {
         // 인자가 없으면 열려있는 모든 모달을 닫도록 처리 (방어 코드)
         if (!modalId) {
+            const timeoutModal = document.getElementById('timeoutModal');
+            const isTimeoutVisible = timeoutModal && !timeoutModal.classList.contains('hidden');
             document.querySelectorAll('.modal-overlay').forEach(m => m.classList.add('hidden'));
+
+            if (isTimeoutVisible) return;
+
             window.location.href = "/JHotel/extended/check_info"
             return;
         }
         const modal = document.getElementById(modalId);
-        if (modal) modal.classList.add('hidden');
+        if (modal) modal.classList.add('hidden')
+        if (modalId === 'timeoutModal') return
         window.location.href = "/JHotel/extended/check_info"
     }
 

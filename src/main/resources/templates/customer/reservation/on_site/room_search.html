@@ -52,7 +52,7 @@
             box-shadow: 0 0.5cqw 2.5cqw var(--shadow);
             padding: 5cqw 3.5cqw;
             flex-shrink: 0;
-            margin-top: 4cqw
+            margin-top: 2cqw
         }
 
         .card-title {
@@ -216,12 +216,22 @@
         </div>
     </div>
 
+    <!-- 타임아웃 모달 -->
+    <div class="modal-overlay hidden" id="timeoutModal">
+        <div class="modal-box">
+            <p><span id="timeoutSec">10</span>초 후<br>메인 화면으로 돌아갑니다.</p>
+            <div class="modal-sub-msg">
+                계속 진행하시려면 화면을 클릭해 주세요.
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <script th:src="@{/js/customer/header.js}"></script>
 <script th:src="@{/js/customer/flatpickrCalendar.js}"></script>
 <script th:src="@{/js/customer/modal.js}"></script>
-
+<script th:src="@{/js/customer/timeout.js}"></script>
 <script>
     /* 뒤로가기로 접근(BFCache 복원)시, 애니메이션 효과 재실행 */
     window.addEventListener('pageshow', function (event) {
@@ -301,6 +311,7 @@
     function goBack() {
         window.location.href = "/JHotel/reservation"
     }
+
 </script>
 </body>
 </html>

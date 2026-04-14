@@ -9,6 +9,8 @@
     <link rel="stylesheet" th:href="@{/css/customer/2action_btns.css}"> <!-- 메인 버튼 2개 css -->
     <link rel="stylesheet" th:href="@{/css/customer/header_main.css}">
     <link rel="stylesheet" th:href="@{/css/customer/top_title.css}">
+    <link rel="stylesheet" th:href="@{/css/customer/modal.css}">
+
     <style>
         /* ── CENTER: 호텔명 + 버튼 + 설명 바 ── */
         .center-block {
@@ -150,8 +152,22 @@
     </div>
 
     <div class="bottom-spacer"></div>
+
+    <!-- 타임아웃 모달 -->
+    <div class="modal-overlay hidden" id="timeoutModal">
+        <div class="modal-box">
+            <p><span id="timeoutSec">10</span>초 후<br>메인 화면으로 돌아갑니다.</p>
+            <div class="modal-sub-msg">
+                계속 진행하시려면 화면을 클릭해 주세요.
+            </div>
+        </div>
+    </div>
 </div>
 
+<script th:src="@{/js/customer/header.js}"></script>
+<script th:src="@{/js/customer/2actionBtns.js}"></script>
+<script th:src="@{/js/customer/modal.js}"></script>
+<script th:src="@{/js/customer/timeout.js}"></script>
 <script>
     /* 뒤로가기로 접근(BFCache 복원)시, 애니메이션 효과 재실행 */
     window.addEventListener('pageshow', function (event) {
@@ -179,7 +195,7 @@
     const btnExtended = document.querySelector('.btn-right')
 
     if (btnOnSite) {
-        btnOnSite.addEventListener('click', function () {
+        btnOnSite.addEventListener('click', function (e) {
             setTimeout(() => {
                 window.location.href = '/JHotel/onsite/search'
             }, 300)
@@ -193,19 +209,10 @@
             }, 300)
         })
     }
-    // if (btnExtended) {
-    //     btnExtended.addEventListener('click', function () {
-    //         setTimeout(() => {
-    //             window.location.href = '/onsite/extended'
-    //         }, 300)
-    //     })
-    // }
 
     function goBack() {
         window.location.href = '/JHotel/main'
     }
 </script>
-<script th:src="@{/js/customer/header.js}"></script>
-<script th:src="@{/js/customer/2actionBtns.js}"></script>
 </body>
 </html>

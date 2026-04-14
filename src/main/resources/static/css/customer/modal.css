@@ -65,3 +65,49 @@
     from { opacity: 0; }
     to   { opacity: 1; }
 }
+
+
+/* 타임아웃 모달 css */
+#timeoutModal.modal-overlay {
+    z-index: 999;
+}
+
+#timeoutModal .modal-box {
+    width: 70%;
+    min-width: 70%;
+    max-width: 70%;
+    padding: 6cqw 8cqw;
+    border-radius: 2.5cqw;
+    gap: 2cqw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+#timeoutModal p {
+    text-align: center;
+    margin: 0;
+}
+
+#timeoutModal .modal-msg {
+    display: block;
+    width: 100%;
+    white-space: nowrap;
+    text-align: center;
+    font-size: 3.2cqw;
+    font-weight: 700;
+    margin: 0;
+}
+
+#timeoutModal .modal-sub-msg {
+    font-size: 3cqw;
+    color: #666;
+    text-align: center;
+    margin-top: 1cqw;
+}
+
+#timeoutModal #timeoutSec {
+    font-weight: 800;
+    margin-right: 0.5cqw;
+}

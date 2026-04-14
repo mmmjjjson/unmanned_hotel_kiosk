@@ -160,14 +160,14 @@
         <!-- 체크인 / 예약하기 버튼 -->
         <div class="actions-row">
 
-            <button class="action-btn btn-left" onclick="rippleCheckIn(event)">
+            <button class="action-btn btn-left" onclick="ripple(event)">
                 <span class="btn-icon">🗝️</span>
                 <span class="btn-title" id="btn-checkin-title">체크인</span>
                 <span class="btn-sub"></span>
 
             </button>
 
-            <button class="action-btn btn-right" onclick="rippleReservation(event)">
+            <button class="action-btn btn-right" onclick="ripple(event)">
                 <span class="btn-icon">📋</span>
                 <span class="btn-title" id="btn-reserve-title">예약하기</span>
                 <span class="btn-sub" id="btn-reserve-sub">현장 예약 / 숙박 연장</span>
@@ -208,6 +208,25 @@
             })
         }
     })
+
+    const btnCheckin = document.querySelector('.btn-left')
+    const btnReservation = document.querySelector('.btn-right')
+
+    if (btnCheckin) {
+        btnCheckin.addEventListener('click', function (e) {
+            setTimeout(() => {
+                window.location.href = '/JHotel/checkin'; // 체크인으로 이동
+            }, 300)
+        })
+    }
+
+    if (btnReservation) {
+        btnReservation.addEventListener('click', function () {
+            setTimeout(() => {
+                window.location.href = '/JHotel/reservation'; // 예약하기로 이동
+            }, 300)
+        })
+    }
 
     /* 다국어 데이터 정의 (선택) */
     const strings = {

@@ -10,6 +10,7 @@
   <link rel="stylesheet" th:href="@{/css/customer/kiosk.css}"> <!-- 공통 css -->
   <link rel="stylesheet" th:href="@{/css/customer/header_main.css}"> <!-- 메인 헤더 css -->
   <link rel="stylesheet" th:href="@{/css/customer/top_title.css}"> <!-- 최상단 타이틀 css -->
+  <link rel="stylesheet" th:href="@{/css/customer/modal.css}">
 
   <style>
     .kiosk { display: grid; grid-template-rows: auto auto 1fr auto; }
@@ -269,8 +270,20 @@
     <button class="btn-prev" onclick="goBack()">이전으로</button>
   </div>
 
+  <!-- 타임아웃 모달 -->
+  <div class="modal-overlay hidden" id="timeoutModal">
+    <div class="modal-box">
+      <p><span id="timeoutSec">10</span>초 후<br>메인 화면으로 돌아갑니다.</p>
+      <div class="modal-sub-msg">
+        계속 진행하시려면 화면을 클릭해 주세요.
+      </div>
+    </div>
+  </div>
+
 </div>
 
+<script th:src="@{/js/customer/modal.js}"></script>
+<script th:src="@{/js/customer/timeout.js}"></script>
 <script th:inline="javascript">
   /* ── 서버 데이터 바인딩 ── */
   const posts = JSON.parse(/*[[${informBoardsJson}]]*/ '[]');
