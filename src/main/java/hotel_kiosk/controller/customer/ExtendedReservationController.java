@@ -127,6 +127,8 @@ public class ExtendedReservationController {
     @PostMapping("/rooms")
     @ResponseBody
     public List<RoomMaster> getAvailableRooms(@RequestBody Map<String, Object> params) {
+        // onSiteReservationService랑 다른 데이터타입의 매개변수를 받는 이유는 숙박 연장에서 넘어갈 때 같이 넘어가는 데이터들이 달라서 입니당
+        // onSite~에서는 ReservationDTO (고정적), extended~에서는 기존 체크아웃 ~ 신규 체크아웃 날짜, 기존 예약 번호
         LocalDate checkinDate = LocalDate.parse(params.get("checkinDate").toString());
         LocalDate checkoutDate = LocalDate.parse(params.get("checkoutDate").toString());
         int regPeople = Integer.parseInt(params.get("regPeople").toString());
