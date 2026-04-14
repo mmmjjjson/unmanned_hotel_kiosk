@@ -120,7 +120,8 @@ const reservation = (() => {
             payStatus   : selectedStatus
         };
         _ajax('PUT', `/admin/reservation/${id}`, payload, (err) => {
-            if (err) { alert('저장 실패'); return; }
+            if (err) { showAlertModal('저장이 실패되었습니다'); return; }
+            showAlertModal('변경 사항이 저장되었습니다.');
             closeModal('modal-res-detail');
             loadReservations();
         });

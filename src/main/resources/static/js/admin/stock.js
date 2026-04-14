@@ -53,17 +53,18 @@ const stock = (() => {
         };
         console.log(payload);
         _ajax('POST', '/admin/stock', payload, (err) => {
-            if (err) { alert('등록 실패'); return; }
+            if (err) { showAlertModal('등록이 실패되었습니다. 다시 시도해주세요.'); return; }
             document.querySelector('#inv-name').value = '';
             document.querySelector('#inv-qty').value = '';
             document.querySelector('#inv-min').value = '';
-            alert("등록 성공");
+            showAlertModal("새로운 재고가 등록되었습니다.");
             load();
         });
     }
 
     function update() {
         const id = document.querySelector('#inv-edit-id')?.value;
+        console.log(id)
 
         if (!id) {
             alert("잘못된 접근입니다. (ID 없음)");
@@ -76,7 +77,12 @@ const stock = (() => {
         };
         console.log(payload);
         _ajax('PUT', `/admin/stock/${id}`, payload, (err) => {
-            if (err) { alert('수정 실패'); return; }
+            if (err) {
+                console.log(err);
+                showAlertModal('수정이 실패되었습니다.');
+                return;
+            }
+            showAlertModal('수정이 완료되었습니다.')
             closeModal('modal-inv-edit');
             load();
         });
@@ -85,30 +91,49 @@ const stock = (() => {
     function renderList(list) {
         const container = document.getElementById('inv-list');
         if (!container) return;
+
         container.innerHTML = list.map(item => {
             const pct = Math.min(100, Math.round(item.stockCount / item.minStock * 100));
+
             const { color, badge, badgeCls } =
-                item.stockCount < item.minStock * 0.5  ? { color: 'var(--c-red)',    badge: '부족', badgeCls: 'badge-red' } :
-                    item.stockCount < item.minStock        ? { color: 'var(--c-yellow)', badge: '경고', badgeCls: 'badge-yellow' } :
-                        { color: 'var(--c-green)',  badge: '정상', badgeCls: 'badge-green' };
+                item.stockCount < item.minStock * 0.5
+                    ? { color: 'var(--c-red)', badge: '부족', badgeCls: 'badge-red' }
+                    : item.stockCount < item.minStock
+                        ? { color: 'var(--c-yellow)', badge: '경고', badgeCls: 'badge-yellow' }
+                        : { color: 'var(--c-green)', badge: '정상', badgeCls: 'badge-green' };
+
             return `
         <div class="inv-item">
           <div class="inv-ico">📦</div>
+
           <div class="inv-info">
             <div class="inv-name">${item.stockName}</div>
           </div>
+
           <div class="inv-bar-col">
-            <div class="inv-bar-labels"><span>${item.stockCount}개</span><span>최소 ${item.minStock}개</span></div>
+            <div class="inv-bar-labels">
+              <span>${item.stockCount}개</span>
+              <span>최소 ${item.minStock}개</span>
+            </div>
             <div class="inv-bar-bg">
               <div class="inv-bar-fill" style="width:${pct}%;background:${color}"></div>
             </div>
           </div>
+
           <div class="inv-qty" style="color:${color}">
             ${item.stockCount} / ${item.minStock}<br>
             <span class="badge ${badgeCls}">${badge}</span>
           </div>
+
           <div class="inv-actions">
-            <button class="btn btn-ghost btn-sm" onclick="openModal('modal-inv-edit');/* TODO: fill id=${item.id} */">수정</button>
+            <button class="btn btn-ghost btn-sm"
+                data-id="${item.stockId}"
+                data-name="${item.stockName}"
+                data-qty="${item.stockCount}"
+                data-min="${item.minStock}"
+                onclick="stock.openEditFromBtn(this)">
+              수정
+            </button>
           </div>
         </div>`;
         }).join('');

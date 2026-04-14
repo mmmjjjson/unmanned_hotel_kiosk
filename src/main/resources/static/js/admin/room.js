@@ -146,10 +146,10 @@ const room = (() => {
             currentStatus: document.querySelector('#reg-room-status')?.value,
         };
         _ajax('POST', '/admin/room', payload, (err) => {
-            if (err) { alert('등록 실패'); return; }
+            if (err) { showAlertModal('등록이 실패되었습니다.'); return; }
             closeModal('modal-room-reg');
             openModal('modal-room-reg-done');
-            alert("등록 성공");
+            showAlertModal("객실 등록이 완료되었습니다.");
             const floor = getCurrentFloor();
             load(floor);
         });
@@ -174,9 +174,9 @@ const room = (() => {
         console.log("수정 payload:", payload);
         console.log(floor, currentRoomId)
         _ajax('PUT', `/admin/room/${floor}/${currentRoomId}`, payload, (err) => {
-            if (err) {alert('수정 실패');return;}
+            if (err) {showAlertModal('수정이 실패하였습니다. 다시 시도해주세요.');return;}
 
-            alert('수정 성공');
+            showAlertModal('수정이 성공되었습니다.');
 
             closeModal('modal-room-detail');
 
@@ -193,10 +193,10 @@ const room = (() => {
         console.log(id);
         _ajax('DELETE', `/admin/room/${id}`, {}, (err, data) => {
             if (err?.status === 409) { openModal('modal-room-delete-check'); return; }
-            if (err) { alert('삭제 실패'); return; }
+            if (err) { showAlertModal('삭제가 실패되었습니다. 다시 시도해주세요.'); return; }
             console.log(id);
             console.log(data);
-            alert("삭제 성공")
+            showAlertModal("객실 삭제가 완료되었습니다.")
             closeModal('modal-room-detail');
             const floor = getCurrentFloor();
             load(floor);
