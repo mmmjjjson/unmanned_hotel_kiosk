@@ -77,18 +77,6 @@
 
   </div>
 
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      // 첫 번째 고객 자동 선택
-      const first = document.querySelector('#tbody-customers tr[data-id]');
-      console.log(first)
-      if (first) {
-        selectRow(first);
-        customer.loadDetail(first.dataset.id);
-      }
-    });
-  </script>
-
 </main>
 </body>
 </html>

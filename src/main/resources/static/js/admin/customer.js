@@ -53,7 +53,14 @@ const customer = (() => {
     }
 
     function init() {
-        load();
+        const firstRow = document.querySelector('#tbody-customers tr[data-id]');
+
+        if (firstRow) {
+            const id = firstRow.dataset.id;
+
+            // 상세 조회
+            loadDetail(id);
+        }
     }
 
     return {

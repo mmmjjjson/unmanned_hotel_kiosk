@@ -61,14 +61,6 @@
                sec:authorize="hasAnyRole('SUPER', 'GENERAL')">
                 <span class="nav-icon">👤</span> 고객 정보
             </a>
-            <a class="nav-item" th:href="@{/admin/refund}"
-               th:classappend="${currentMenu == 'refund'} ? 'active'"
-               sec:authorize="hasAnyRole('SUPER', 'GENERAL')">
-                <span class="nav-icon">↩</span> 환불 처리
-                <!-- 대기 건수가 있으면 뱃지 표시 -->
-                <span class="nav-badge" th:if="${pendingRefundCount != null and pendingRefundCount > 0}"
-                      th:text="${pendingRefundCount}"></span>
-            </a>
             <a class="nav-item" th:href="@{/admin/stock}"
                th:classappend="${currentMenu == 'stock'} ? 'active'"
                sec:authorize="hasAnyRole('SUPER', 'GENERAL')">
