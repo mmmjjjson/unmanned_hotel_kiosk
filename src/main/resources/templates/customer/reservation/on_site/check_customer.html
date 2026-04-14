@@ -342,7 +342,7 @@
 
     function directReserve() {
         const guestName = document.getElementById('guestName').value.trim();
-        const phoneMiddle = document.getElementById('phoneMiddle').dataset.raw || '';
+        const phoneMiddle = document.getElementById('phoneMiddle').value || '';
         const phoneLast = document.getElementById('phoneLast').value;
         const birth = document.getElementById('guestBirth').value;
         const privacyAgree = document.getElementById('privacyAgree').checked;

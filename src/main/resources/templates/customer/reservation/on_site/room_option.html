@@ -385,7 +385,7 @@
 
         <button class="btn-back" onclick="goBack()">
             <svg class="back-icon" viewBox="0 0 24 24">
-                <path d="M11.67 3.87L9.9 2.1 0 12l9.9 9.9 1.77-1.77L3.54 12z" />
+                <path d="M11.67 3.87L9.9 2.1 0 12l9.9 9.9 1.77-1.77L3.54 12z"/>
             </svg>
         </button>
     </div>
@@ -482,6 +482,9 @@
     document.querySelector('.room-name').textContent = selectedRoom.roomName
     document.querySelector('.room-rating').textContent = selectedRoom.rating
 
+    const generalPeriod = JSON.parse(sessionStorage.getItem('generalPeriod'))
+    console.log(generalPeriod)
+
     const preReservation = JSON.parse(sessionStorage.getItem('reservation'))
     console.log('기존 예약 정보: ', preReservation)
     let period = 1
@@ -496,7 +499,7 @@
     document.querySelector('.room-summary').textContent = description
     document.querySelector('.room-size').textContent = selectedRoom.area + '㎡ / ' + selectedRoom.bedType + ' / 최대 ' + selectedRoom.maxPeople + '명'
     document.getElementById('room-price-row').textContent = '₩ ' + selectedRoom.basePrice.toLocaleString()
-    const prePrice = selectedRoom.basePrice * period
+    const prePrice = selectedRoom.basePrice * Number(sessionStorage.getItem('generalPeriod'))
     document.getElementById('totalAmt').textContent = prePrice.toLocaleString() + '원'
 
     const guestInfo = sessionStorage.getItem('guestInfo')
@@ -558,15 +561,24 @@
         if (currentQty < 0) currentQty = 0
         qtyVal.textContent = currentQty
 
-        // 옵션 내용 저장
-        optionsQty[optionId] = {optionName: optionName, qty : currentQty, optionPrice : optionPrice}
-        // console.log('optionsQty: ', optionsQty)
+        if (currentQty === 0) {
+            delete optionsQty[optionId] // 옵션 수량이 0이면 해당 정보 삭제
+        } else {
+            // 옵션 내용 저장
+            optionsQty[optionId] = {optionName: optionName, qty: currentQty, optionPrice: optionPrice}
+            // console.log('optionsQty: ', optionsQty)
+        }
 
         updateSummary()
     }
 
     /* 옵션가 포함 총 금액 계산 */
     function updateSummary() {
+        // const checkinDate = sessionStorage.getItem('checkinDate')
+        // const checkoutDate = sessionStorage.getItem('checkoutDate')
+        // const diffTime = new Date(checkoutDate) - new Date(checkinDate);
+        const period = Number(sessionStorage.getItem('generalPeriod'))
+
         let optionTotal = 0
         for (const id in optionsQty) {
             optionTotal += optionsQty[id].qty * optionsQty[id].optionPrice

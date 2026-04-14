@@ -398,6 +398,7 @@
     const checkoutDate = sessionStorage.getItem('checkoutDate')
     const regPeople = sessionStorage.getItem('regPeople')
     const generalPeriod = (new Date(checkoutDate) - new Date(checkinDate)) / (1000 * 60 * 60 * 24)
+    sessionStorage.setItem('generalPeriod', generalPeriod)
     console.log(generalPeriod)
     // console.log(regPeople)
 
@@ -586,38 +587,6 @@
 
         window.location.href = '/JHotel/onsite/checking'
     }
-
-    /************* ai 생성 코드임! 객실 클릭했을 때 상세 페이지로 가야하는데 선택됨으로 뜸 수정 */
-    //
-    // let selected = new Set();
-    // let currentFilter = '전체';
-    // let currentSort   = 'default';
-    //
-    // function getFiltered() {
-    //   let list = currentFilter === '전체'
-    //           ? [...allRooms]
-    //           : allRooms.filter(r => r.view === currentFilter);
-    //
-    //   if (currentSort === 'price_asc')  list.sort((a,b) => a.price - b.price);
-    //   if (currentSort === 'price_desc') list.sort((a,b) => b.price - a.price);
-    //   return list;
-    // }
-    //
-
-
-    //
-    // function filterRooms(el, view) {
-    //   document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-    //   el.classList.add('active');
-    //   currentFilter = view;
-    //   renderRooms();
-    // }
-    //
-    // function sortRooms(val) {
-    //   currentSort = val;
-    //   renderRooms();
-    // }
-    /************* ai 생성 코드임! 객실 클릭했을 때 상세 페이지로 가야하는데 선택됨으로 뜸 수정 */
 </script>
 
 </body>

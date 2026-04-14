@@ -56,6 +56,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 sessionStorage.setItem('rooms', JSON.stringify(newRooms));
                 sessionStorage.setItem('checkinDate', checkinDate);
                 sessionStorage.setItem('checkoutDate', checkoutDate);
+
+                const generalPeriod = (new Date(checkoutDate) - new Date(checkinDate)) / (1000 * 60 * 60 * 24);
+                sessionStorage.setItem('generalPeriod', generalPeriod);
+
                 rooms = newRooms
                 renderRooms()
             })

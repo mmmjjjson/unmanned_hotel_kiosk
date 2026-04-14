@@ -356,6 +356,18 @@
                 .catch(err => console.error("서버에서 보낸 에러 내용:", err));
     }
 
+    function closeModal(modalId) {
+        // 인자가 없으면 열려있는 모든 모달을 닫도록 처리 (방어 코드)
+        if (!modalId) {
+            document.querySelectorAll('.modal-overlay').forEach(m => m.classList.add('hidden'));
+            window.location.href = "/JHotel/extended/check_info"
+            return;
+        }
+        const modal = document.getElementById(modalId);
+        if (modal) modal.classList.add('hidden');
+        window.location.href = "/JHotel/extended/check_info"
+    }
+
 
 </script>
 </body>
