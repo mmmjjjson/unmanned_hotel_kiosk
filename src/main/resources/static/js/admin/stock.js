@@ -2,7 +2,7 @@
    stock.js
 ══════════════════════════════════════════════════════ */
 const stock = (() => {
-    function load(filter) {
+    function load() {
         _ajax('GET', `/admin/stock/list`, {}, (err, data) => {
             if (err) return;
             renderList(data);
