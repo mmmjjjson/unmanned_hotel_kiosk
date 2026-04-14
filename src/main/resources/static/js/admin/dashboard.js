@@ -3,15 +3,15 @@
 ══════════════════════════════════════════════════════ */
 const dashboard = (() => {
     function load() {
-        _ajax('GET', '/api/admin/dashboard/kpi', {}, (err, data) => {
-            if (!err || data) {
-                document.querySelector('.kpi-total-rooms').textContent   = data.totalRooms;
-                document.querySelector('.kpi-current-guests').textContent = data.currentGuests;
-                document.querySelector('.kpi-today-checkin').textContent  = data.todayCheckIn;
-                document.querySelector('.kpi-stock-alert').textContent    = data.stockAlert;
-            }
-        });
-        _ajax('GET', '/api/admin/dashboard/stock/alerts', {}, (err, data) => {
+        // _ajax('GET', '/admin/dashboard/kpi', {}, (err, data) => {
+        //     if (!err || data) {
+        //         document.querySelector('.kpi-total-rooms').textContent   = data.totalRooms;
+        //         document.querySelector('.kpi-current-guests').textContent = data.currentGuests;
+        //         document.querySelector('.kpi-today-checkin').textContent  = data.todayCheckIn;
+        //         document.querySelector('.kpi-stock-alert').textContent    = data.stockAlert;
+        //     }
+        // });
+        _ajax('GET', '/admin/dashboard/stock/alerts', {}, (err, data) => {
             if (!err || data) {
                 renderAlertList(data.list);
             }
