@@ -1,10 +1,8 @@
 package hotel_kiosk.mapper.customer;
 
 import hotel_kiosk.domain.customer.Members;
-import hotel_kiosk.dto.customer.MembersDTO;
-import hotel_kiosk.dto.customer.MembersPointDTO;
-import hotel_kiosk.dto.customer.PaymentsDTO;
-import hotel_kiosk.dto.customer.TossLogDTO;
+import hotel_kiosk.dto.admin.RoomMasterDTO;
+import hotel_kiosk.dto.customer.*;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -35,4 +33,7 @@ public interface PayMapper {
 
     /* 포인트 내역 */
     void insertMemberPoint(MembersPointDTO membersPointDTO);
+
+    /* 객실호실, 객실명 조회 */
+    RoomMasterDTO selectRoomNameByReservationId(@Param("reservationId") String reservationId);
 }

@@ -1,6 +1,7 @@
 package hotel_kiosk.service.customer;
 
 import hotel_kiosk.domain.customer.Members;
+import hotel_kiosk.dto.admin.RoomMasterDTO;
 import hotel_kiosk.dto.customer.MembersPointDTO;
 import hotel_kiosk.dto.customer.PaymentsDTO;
 import hotel_kiosk.dto.customer.TossLogDTO;
@@ -37,6 +38,9 @@ public class PayService {
     /* 토스 결제 */
     public void confirmTossPayment(String paymentKey, String orderId, Long amount, String reservationId, int roomPrice,
                                    int optionCharge, int pointAmount, String memberPhone) {
+        RoomMasterDTO roomMasterDTO = payMapper.selectRoomNameByReservationId(reservationId);
+        Integer roomNo = roomMasterDTO.getRoomNo();
+        String roomName = roomMasterDTO.getRoomName();
 
         String encoded = Base64.getEncoder().encodeToString((tossSecretKey + ":").getBytes());
 
@@ -71,7 +75,8 @@ public class PayService {
         }
 
         // SMS 발송
-        String smsStatus = sendPaymentSms(memberPhone, amount.intValue(), reservationId);
+        String smsStatus = sendPaymentSms(memberPhone, reservationId, roomName, "페이",
+                roomPrice, optionCharge, pointAmount, amount.intValue(), roomNo);
 
         PaymentsDTO paymentsDTO = PaymentsDTO.builder()
                 .reservationId(reservationId)
@@ -121,9 +126,13 @@ public class PayService {
     /* 카드 결제 */
     public void cardPayment(String reservationId, int roomPrice, int optionCharge,
                             int pointAmount, int totalCharge, String memberPhone) {
+        RoomMasterDTO roomMasterDTO = payMapper.selectRoomNameByReservationId(reservationId);
+        Integer roomNo = roomMasterDTO.getRoomNo();
+        String roomName = roomMasterDTO.getRoomName();
 
         // SMS 발송
-        String smsStatus = sendPaymentSms(memberPhone, totalCharge, reservationId);
+        String smsStatus = sendPaymentSms(memberPhone, reservationId, roomName, "카드",
+                roomPrice, optionCharge, pointAmount, totalCharge, roomNo);
 
         PaymentsDTO paymentsDTO = PaymentsDTO.builder()
                 .reservationId(reservationId)
@@ -157,15 +166,24 @@ public class PayService {
         }
     }
 
-    /* SMS 발송 공통 메서드 */
-    private String sendPaymentSms(String memberPhone, int totalCharge, String reservationId) {
+    /* SMS 발송 메서드 */
+    private String sendPaymentSms(String memberPhone, String reservationId, String roomName, String payMethod, int roomPrice, int optionCharge,
+                                   int pointAmount, int totalCharge, int roomNo) {
         if (memberPhone == null || memberPhone.isBlank()) {
             log.info("SMS 발송 스킵 - 전화번호 없음 (비회원)");
             return "Failed";
         }
         String content = String.format(
-                "[호텔 결제 완료]\n예약번호: %s\n결제 금액: %,d원\n감사합니다.",
-                reservationId, totalCharge
+                "[J호텔 예약 완료]\n" +
+                        "예약번호: %s\n" +
+                        "객실: %S호 %s\n" +
+                        "결제 수단: %s\n" +
+//                        "객실 요금: %s\n" +
+//                        "옵션 요금: %s\n" +
+//                        "할인 금액: %s\n" +
+                        "결제 금액: %,d원\n" +
+                        "J호텔을 이용해 주셔서 감사합니다.",
+                reservationId, roomNo, roomName, payMethod, totalCharge
         );
         boolean success = smsService.sendSms(memberPhone, content);
         log.info("SMS 발송 결과 - to: {}, success: {}", memberPhone, success);
