@@ -178,14 +178,14 @@ public class PayService {
         String content = String.format(
                 "[J호텔 예약 완료]\n" +
                         "예약번호: %s\n" +
-                        "객실: %S호 %s\n" +
+//                        "객실: %S호 %s\n" +
 //                        "결제 수단: %s\n" +
 //                        "객실 요금: %s\n" +
 //                        "옵션 요금: %s\n" +
 //                        "할인 금액: %s\n" +
                         "결제금액: %,d원\n" +
                         "감사합니다.",
-                reservationId, roomNo, roomName, totalCharge
+                reservationId, /* roomNo, roomName, payMethod, roomPrice, optionCharge, pointAmount, */ totalCharge
         );
         boolean success = smsService.sendSms(memberPhone, content);
         log.info("SMS 발송 결과 - to: {}, success: {}", memberPhone, success);
