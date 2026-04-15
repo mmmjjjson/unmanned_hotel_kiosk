@@ -6,6 +6,7 @@ import hotel_kiosk.domain.customer.Members;
 import hotel_kiosk.domain.customer.Payments;
 import hotel_kiosk.domain.customer.Reservations;
 import hotel_kiosk.dto.customer.RoomSearchRequestDTO;
+import hotel_kiosk.dto.customer.PreReserveRequestDTO;
 import hotel_kiosk.mapper.customer.ExtendedReservationMapper;
 import hotel_kiosk.service.customer.ExtendedReservationService;
 import hotel_kiosk.service.customer.OnSiteReservationService;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 @Log4j2
 @Controller
@@ -107,5 +109,27 @@ public class OnSiteReservationController {
     @PostMapping("/process")
     public void processOnSiteReservation(Members members, Reservations reservations, Payments payments) {
         onSiteReservationService.processOnSiteReservation(members, reservations, payments);
+    }
+
+    /* 결제 전 예약 임시 등록 → reservationId 반환 */
+    @PostMapping("/pre-reserve")
+    @ResponseBody
+    public Map<String, String> preReserve(@RequestBody PreReserveRequestDTO dto) {
+        log.info("pre-reserve 요청: {}", dto);
+        Members members = Members.builder()
+                .memberName(dto.getMemberName())
+                .memberPhone(dto.getMemberPhone())
+                .memberBirth(java.time.LocalDate.parse(dto.getMemberBirth()))
+                .build();
+
+        Reservations reservations = new Reservations();
+        reservations.setRoomNo(dto.getRoomNo());
+        reservations.setCheckinDate(java.time.LocalDate.parse(dto.getCheckinDate()));
+        reservations.setCheckoutDate(java.time.LocalDate.parse(dto.getCheckoutDate()));
+        reservations.setRegPeople(dto.getRegPeople());
+        reservations.setAddOption(dto.getAddOption());
+
+        String reservationId = onSiteReservationService.preRegisterReservation(members, reservations);
+        return Map.of("reservationId", reservationId);
     }
 }

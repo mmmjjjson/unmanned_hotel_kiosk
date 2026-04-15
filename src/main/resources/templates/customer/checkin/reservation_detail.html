@@ -205,10 +205,18 @@
 
     <!-- 상단 네비 -->
     <div class="header">
-        <button class="btn-home" onclick="goHome()">홈</button>
-        <div class="tab-bar">
-            <button class="tab active" onclick="goInfo()">호텔 안내</button>
+        <div class="header-left">
+            <button class="btn-home" onclick="goHome()">홈</button>
+            <div class="tab-bar">
+                <button class="tab active" onclick="goInfo()">호텔 안내</button>
+            </div>
         </div>
+
+        <button class="btn-back" onclick="goBack()">
+            <svg class="back-icon" viewBox="0 0 24 24">
+                <path d="M11.67 3.87L9.9 2.1 0 12l9.9 9.9 1.77-1.77L3.54 12z" />
+            </svg>
+        </button>
     </div>
 
     <div class="center-block">
@@ -254,7 +262,7 @@
                     <div class="info-avatar"></div>
                     <div class="info-box">
                         <span class="info-label">예약 객실</span>
-                        <span class="info-value" th:text="${reservation.roomNo} + '호'"></span>
+                        <span class="info-value" th:text="${reservation.roomNo} + '호 ' + ${reservation.roomName}"></span>
                     </div>
                 </div>
 
@@ -295,11 +303,37 @@
         <button class="state-btn"    id="btnC" onclick="setState('c')">c</button>
     </div>
 
+    <!-- 주차 등록 여부 모달 -->
+    <div class="modal-overlay hidden" id="parkingModal">
+        <div class="modal-box">
+            <span class="modal-msg">주차 등록 하시겠습니까?</span>
+            <div class="modal-btns">
+                <button class="btn-modal-yes" onclick="openParkingInput()">예</button>
+                <button class="btn-modal-no"  onclick="skipParking()">아니오</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 차량 번호 입력 모달 -->
+    <div class="modal-overlay hidden" id="parkingInputModal">
+        <div class="modal-box">
+            <span class="modal-msg">차량 번호 4자리를 입력해 주세요.</span>
+            <input type="text" id="parkingNumInput" maxlength="4"
+                   style="font-size:3.5cqw; text-align:center; border:1px solid var(--border);
+                          border-radius:1.2cqw; padding:2cqw; width:100%;">
+            <div class="modal-btns" style="grid-template-columns:1fr;">
+                <button class="btn-modal-yes" onclick="submitCheckin()">확 인</button>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <script th:inline="javascript">
-    // Thymeleaf에서 예약 체크인 날짜 전달 (예: "2025-04-05")
-    const checkinDateStr = [[${reservation != null ? reservation.checkinDate : null}]];
+    // Thymeleaf에서 예약 데이터 전달
+    const checkinDateStr  = [[${reservation != null ? reservation.checkinDate  : null}]];
+    const reservationId   = [[${reservation != null ? reservation.reservationId : null}]];
+    const payStatus       = [[${reservation != null ? reservation.payStatus     : null}]];
 
     function setState(s) {
         ['A','B','C'].forEach(function(x) {
@@ -316,6 +350,12 @@
     }
 
     function initCheckinState() {
+        // Refund면 날짜 무관하게 재결제 상태
+        if (payStatus === 'Refund') {
+            setState('c');
+            return;
+        }
+
         const now = new Date();
 
         // 체크인 가능 시각: 예약일 14:00
@@ -345,8 +385,62 @@
         }
     }
 
-    function doCheckin() { alert('체크인 처리'); }
-    function doRepay()   { alert('재결제 페이지로 이동'); }
+    function doCheckin() {
+        document.getElementById('parkingModal').classList.remove('hidden');
+    }
+
+    function skipParking() {
+        document.getElementById('parkingModal').classList.add('hidden');
+        processCheckin(null);
+    }
+
+    function openParkingInput() {
+        document.getElementById('parkingModal').classList.add('hidden');
+        document.getElementById('parkingInputModal').classList.remove('hidden');
+    }
+
+    function submitCheckin() {
+        var parkingNum = document.getElementById('parkingNumInput').value.trim();
+        document.getElementById('parkingInputModal').classList.add('hidden');
+        processCheckin(parkingNum);
+    }
+
+    function processCheckin(parkingNum) {
+        fetch("/JHotel/checkin/do", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: "reservationId=" + reservationId + "&parkingNum=" + (parkingNum || "")
+        })
+        .then(function(res) { return res.text(); })
+        .then(function(result) {
+            if (result === "success") {
+                window.location.href = "/JHotel/main";
+            } else {
+                alert("체크인 처리 중 오류가 발생했습니다.");
+            }
+        })
+        .catch(function() {
+            alert("서버와 통신 중 오류가 발생했습니다.");
+        });
+    }
+    function doRepay() {
+        fetch("/JHotel/checkin/repay-info?reservationId=" + reservationId)
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                sessionStorage.setItem('reservation',   JSON.stringify({ reservationId: reservationId }));
+                sessionStorage.setItem('selectedRooms', JSON.stringify(data.selectedRooms));
+                sessionStorage.setItem('roomPrice',     data.roomPrice);
+                sessionStorage.setItem('optionCharge',  data.optionCharge);
+                sessionStorage.setItem('checkinDate',   data.checkinDate);
+                sessionStorage.setItem('checkoutDate',  data.checkoutDate);
+                sessionStorage.setItem('guestInfo',     JSON.stringify(data.guestInfo));
+                sessionStorage.setItem('paySource',     'repay');
+                window.location.href = '/pay';
+            })
+            .catch(function() {
+                alert('재결제 정보를 불러오는 중 오류가 발생했습니다.');
+            });
+    }
     function goHome()    { alert('메인 화면으로 이동'); }
 
     // 페이지 로드 시 자동으로 체크인 상태 판별

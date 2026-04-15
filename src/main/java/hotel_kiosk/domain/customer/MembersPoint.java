@@ -12,8 +12,8 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @NoArgsConstructor
 public class MembersPoint {
-    private long pointId; // 포인트 ID
-    private long memberNo; // 고객 번호
+    private Long pointId; // 포인트 ID
+    private Long memberNo; // 고객 번호
     private String reservationId; // 예약 번호
     private LocalDate changeDate; // 포인트 변동 일시
     private int earning; // 적립 포인트 (+)

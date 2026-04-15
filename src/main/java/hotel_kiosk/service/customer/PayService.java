@@ -1,22 +1,194 @@
 package hotel_kiosk.service.customer;
 
 import hotel_kiosk.domain.customer.Members;
-import hotel_kiosk.mapper.customer.OnSiteReservationMapper;
+import hotel_kiosk.dto.admin.RoomMasterDTO;
+import hotel_kiosk.dto.customer.MembersPointDTO;
+import hotel_kiosk.dto.customer.PaymentsDTO;
+import hotel_kiosk.dto.customer.TossLogDTO;
 import hotel_kiosk.mapper.customer.PayMapper;
 import lombok.RequiredArgsConstructor;
-import org.apache.ibatis.annotations.Param;
+import lombok.extern.log4j.Log4j2;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
 import java.time.LocalDate;
+import java.util.Base64;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
+@Log4j2
 public class PayService {
     private final PayMapper payMapper;
+    private final SmsService smsService;
+
+    @Value("${my.toss.widgetSecretKey}")
+    private String tossSecretKey;
 
     /* 회원 조회 */
     public Members getMemberByPhoneAndBirth(String memberPhone, LocalDate memberBirth) {
         return payMapper.selectMemberByPhoneAndBirth(memberPhone, memberBirth);
     }
 
+    /* 토스 결제 */
+    public void confirmTossPayment(String paymentKey, String orderId, Long amount, String reservationId, int roomPrice,
+                                   int optionCharge, int pointAmount, String memberPhone) {
+        RoomMasterDTO roomMasterDTO = payMapper.selectRoomNameByReservationId(reservationId);
+        Integer roomNo = roomMasterDTO.getRoomNo();
+        String roomName = roomMasterDTO.getRoomName();
+
+        String encoded = Base64.getEncoder().encodeToString((tossSecretKey + ":").getBytes());
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Basic " + encoded);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        Map<String, Object> body = Map.of(
+                "paymentKey", paymentKey,
+                "orderId", orderId,
+                "amount", amount
+        );
+
+        RestTemplate restTemplate = new RestTemplate();
+        ResponseEntity<Map> response;
+        try {
+            response = restTemplate.postForEntity(
+                    "https://api.tosspayments.com/v1/payments/confirm", new HttpEntity<>(body, headers), Map.class
+            );
+        } catch (Exception e) {
+            log.error("토스 승인 실패: {}", e.getMessage());
+            throw new RuntimeException("토스 결제 승인 실패: " + e.getMessage());
+        }
+
+        Map<String, Object> tossResult = response.getBody();
+        log.info("토스 승인 응답: {}", tossResult);
+
+        String approvalNo = "";
+        if (tossResult != null && tossResult.containsKey("card") && tossResult.get("card") != null) {
+            Object approveNoObj = ((Map<?,?>) tossResult.get("card")).get("approveNo");
+            approvalNo = approveNoObj != null ? String.valueOf(approveNoObj) : "";
+        }
+
+        // SMS 발송
+        String smsStatus = sendPaymentSms(memberPhone, reservationId, roomName, "페이",
+                roomPrice, optionCharge, pointAmount, amount.intValue(), roomNo);
+
+        PaymentsDTO paymentsDTO = PaymentsDTO.builder()
+                .reservationId(reservationId)
+                .payMethod("pay")
+                .approvalNo(approvalNo)
+                .roomPrice(roomPrice)
+                .pointAmount(pointAmount)
+                .optionCharge(optionCharge)
+                .totalCharge(amount.intValue())
+                .smsStatus(smsStatus)
+                .payStatus("Success")
+                .tossKey(paymentKey)
+                .build();
+
+        payMapper.insertPayment(paymentsDTO);
+        log.info("payments INSERT 완료, paymentId={}", paymentsDTO.getPaymentId());
+
+        TossLogDTO tossLogDTO = TossLogDTO.builder()
+                .paymentId(paymentsDTO.getPaymentId())
+                .paymentKey(paymentKey)
+                .resultCode("Success")
+                .resultMessage("Success")
+                .logContent(tossResult != null ? tossResult.toString() : "")
+                .build();
+
+        payMapper.insertTossLog(tossLogDTO);
+
+        Long idx = payMapper.selectIdxByReservationId(reservationId);
+        payMapper.updateReservationStatus(idx, "Success");
+        payMapper.updateReservationSmsStatus(idx, smsStatus);
+        log.info("예약 idx={} pay_status 업데이트 완료", idx);
+
+        if (pointAmount > 0 && memberPhone != null && !memberPhone.isBlank()) {
+            payMapper.updateMemberPoint(memberPhone, pointAmount);
+            log.info("포인트 차감 완료 - memberPhone={}, pointAmount={}", memberPhone, pointAmount);
+
+            Long memberNo = payMapper.selectMemberNoByPhone(memberPhone);
+            MembersPointDTO membersPointDTO = MembersPointDTO.builder()
+                    .memberNo(memberNo)
+                    .idx(idx)
+                    .earning(0)
+                    .usingPoint(pointAmount)
+                    .build();
+            payMapper.insertMemberPoint(membersPointDTO);
+        }
+    }
+
+    /* 카드 결제 */
+    public void cardPayment(String reservationId, int roomPrice, int optionCharge,
+                            int pointAmount, int totalCharge, String memberPhone) {
+        RoomMasterDTO roomMasterDTO = payMapper.selectRoomNameByReservationId(reservationId);
+        Integer roomNo = roomMasterDTO.getRoomNo();
+        String roomName = roomMasterDTO.getRoomName();
+
+        // SMS 발송
+        String smsStatus = sendPaymentSms(memberPhone, reservationId, roomName, "카드",
+                roomPrice, optionCharge, pointAmount, totalCharge, roomNo);
+
+        PaymentsDTO paymentsDTO = PaymentsDTO.builder()
+                .reservationId(reservationId)
+                .payMethod("card")
+                .approvalNo(reservationId)
+                .roomPrice(roomPrice)
+                .optionCharge(optionCharge)
+                .pointAmount(pointAmount)
+                .totalCharge(totalCharge)
+                .smsStatus(smsStatus)
+                .payStatus("Success")
+                .tossKey(null)
+                .build();
+
+        payMapper.insertPayment(paymentsDTO);
+
+        Long idx = payMapper.selectIdxByReservationId(reservationId);
+        payMapper.updateReservationStatus(idx, "Success");
+        payMapper.updateReservationSmsStatus(idx, smsStatus);
+
+        if (pointAmount > 0 && memberPhone != null && !memberPhone.isBlank()) {
+            payMapper.updateMemberPoint(memberPhone, pointAmount);
+
+            Long memberNo = payMapper.selectMemberNoByPhone(memberPhone);
+            MembersPointDTO membersPointDTO = MembersPointDTO.builder()
+                    .memberNo(memberNo)
+                    .idx(idx)
+                    .earning(0)
+                    .usingPoint(pointAmount)
+                    .build();
+            payMapper.insertMemberPoint(membersPointDTO);
+        }
+    }
+
+    /* SMS 발송 메서드 */
+    private String sendPaymentSms(String memberPhone, String reservationId, String roomName, String payMethod, int roomPrice, int optionCharge,
+                                   int pointAmount, int totalCharge, int roomNo) {
+        if (memberPhone == null || memberPhone.isBlank()) {
+            log.info("SMS 발송 스킵 - 전화번호 없음 (비회원)");
+            return "Failed";
+        }
+        String content = String.format(
+                "[J호텔 예약 완료]\n" +
+                        "예약번호: %s\n" +
+//                        "객실: %S호 %s\n" +
+//                        "결제 수단: %s\n" +
+//                        "객실 요금: %s\n" +
+//                        "옵션 요금: %s\n" +
+//                        "할인 금액: %s\n" +
+                        "결제금액: %,d원\n" +
+                        "감사합니다.",
+                reservationId, /* roomNo, roomName, payMethod, roomPrice, optionCharge, pointAmount, */ totalCharge
+        );
+        boolean success = smsService.sendSms(memberPhone, content);
+        log.info("SMS 발송 결과 - to: {}, success: {}", memberPhone, success);
+        return success ? "Success" : "Failed";
+    }
 }

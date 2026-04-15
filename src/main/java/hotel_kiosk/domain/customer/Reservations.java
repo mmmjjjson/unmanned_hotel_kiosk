@@ -12,8 +12,9 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @ToString
 public class Reservations {
-    private String reservationId;       // 예약 번호
-    private Integer roomNo;               // 객실 호수 (FK),
+    private Long idx;                 // 인덱스
+    private String reservationId;     // 예약 번호
+    private int roomNo;               // 객실 호수 (FK),
     private Long memberNo;            // 고객 번호 (FK),
     private String status;            // 예약 상태 ('Reserved', 'In', 'Out', 'Cancelled')
     private LocalDate checkinDate;    // 입실 예정 날짜
