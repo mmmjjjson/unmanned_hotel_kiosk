@@ -106,6 +106,7 @@ public class PayService {
 
         Long idx = payMapper.selectIdxByReservationId(reservationId);
         payMapper.updateReservationStatus(idx, "Success");
+        payMapper.updateReservationSmsStatus(idx, smsStatus);
         log.info("예약 idx={} pay_status 업데이트 완료", idx);
 
         if (pointAmount > 0 && memberPhone != null && !memberPhone.isBlank()) {
@@ -151,6 +152,7 @@ public class PayService {
 
         Long idx = payMapper.selectIdxByReservationId(reservationId);
         payMapper.updateReservationStatus(idx, "Success");
+        payMapper.updateReservationSmsStatus(idx, smsStatus);
 
         if (pointAmount > 0 && memberPhone != null && !memberPhone.isBlank()) {
             payMapper.updateMemberPoint(memberPhone, pointAmount);
@@ -177,13 +179,13 @@ public class PayService {
                 "[J호텔 예약 완료]\n" +
                         "예약번호: %s\n" +
                         "객실: %S호 %s\n" +
-                        "결제 수단: %s\n" +
+//                        "결제 수단: %s\n" +
 //                        "객실 요금: %s\n" +
 //                        "옵션 요금: %s\n" +
 //                        "할인 금액: %s\n" +
-                        "결제 금액: %,d원\n" +
-                        "J호텔을 이용해 주셔서 감사합니다.",
-                reservationId, roomNo, roomName, payMethod, totalCharge
+                        "결제금액: %,d원\n" +
+                        "감사합니다.",
+                reservationId, roomNo, roomName, totalCharge
         );
         boolean success = smsService.sendSms(memberPhone, content);
         log.info("SMS 발송 결과 - to: {}, success: {}", memberPhone, success);

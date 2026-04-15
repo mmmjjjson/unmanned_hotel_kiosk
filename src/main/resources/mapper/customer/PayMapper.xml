@@ -30,6 +30,13 @@
         update hotel_kiosk.reservations set pay_status = #{payStatus} where idx = #{idx}
     </update>
 
+    <!-- 예약 SMS 발송 상태 업데이트 -->
+    <update id="updateReservationSmsStatus">
+        UPDATE hotel_kiosk.reservations
+        SET sms_status = #{smsStatus}
+        WHERE idx = #{idx}
+    </update>
+
     <!-- 회원 조회 -->
     <select id="selectMemberByPhoneAndBirth" resultType="hotel_kiosk.domain.customer.Members">
         SELECT *

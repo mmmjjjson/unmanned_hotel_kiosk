@@ -22,8 +22,11 @@ public interface PayMapper {
     /* 토스 로그 저장 -> toss_log 테이블 */
     void insertTossLog(TossLogDTO tossLogDTO);
 
-    /* 예약 결제 상태 업데이트 -> reservations.pay_status */
+    /* 예약 결제 상태 업데이트 */
     void updateReservationStatus(@Param("idx") Long idx, @Param("payStatus") String payStatus);
+
+    /* 예약 SMS 발송 상태 업데이트 */
+    void updateReservationSmsStatus(@Param("idx") Long idx, @Param("smsStatus") String smsStatus);
 
     /* 회원 포인트 차감 */
     void updateMemberPoint(@Param("memberPhone") String memberPhone, @Param("pointAmount") int pointAmount);
