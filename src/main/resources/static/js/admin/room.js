@@ -147,12 +147,26 @@ const room = (() => {
         };
         _ajax('POST', '/admin/room', payload, (err) => {
             if (err) { showAlertModal('등록이 실패되었습니다.'); return; }
+            resetForm();
             closeModal('modal-room-reg');
             openModal('modal-room-reg-done');
-            showAlertModal("객실 등록이 완료되었습니다.");
             const floor = getCurrentFloor();
             load(floor);
         });
+    }
+
+    function resetForm() {
+        document.querySelector('#reg-room-no').value = '';
+        document.querySelector('#reg-room-name').value = '';
+        document.querySelector('#reg-room-price').value = '';
+        document.querySelector('#reg-room-people').value = '';
+        document.querySelector('#reg-room-area').value = '';
+
+        // select는 기본값으로 리셋
+        document.querySelector('#reg-room-type').value = 'Standard';
+        document.querySelector('#reg-room-view').value = 'City';
+        document.querySelector('#reg-room-bed').selectedIndex = 0;
+        document.querySelector('#reg-room-status').value = 'Available';
     }
 
     function modify() {
