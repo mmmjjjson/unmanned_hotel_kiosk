@@ -475,7 +475,7 @@
 
       console.log('pre-reserve 요청 payload:', payload)
 
-      fetch('/onsite/pre-reserve', {
+      fetch('/JHotel/onsite/pre-reserve', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -492,7 +492,7 @@
         const reservationObj = { reservationId: data.reservationId }
         sessionStorage.setItem('reservation', JSON.stringify(reservationObj))
         sessionStorage.setItem('paySource', '/onsite/final_check')
-        window.location.href = '/pay'
+        window.location.href = '/JHotel/pay'
       })
       .catch(err => {
         console.error('예약 임시 등록 실패:', err)

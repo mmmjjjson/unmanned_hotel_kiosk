@@ -65,7 +65,7 @@ public class PayController {
         } catch (Exception e) {
             log.error("결제 승인 중 오류: {}", e.getMessage());
             String encodedMessage = URLEncoder.encode(e.getMessage() != null ? e.getMessage() : "알 수 없는 오류", StandardCharsets.UTF_8);
-            return "redirect:/pay/toss/fail?code=CONFIRM_ERROR&message=" + encodedMessage;
+            return "redirect:/JHotel/pay/toss/fail?code=CONFIRM_ERROR&message=" + encodedMessage;
         }
     }
 

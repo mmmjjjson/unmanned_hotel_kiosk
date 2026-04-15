@@ -496,7 +496,7 @@
     console.log(guestInfo)
     console.log(preReservation)
 
-    fetch('/pay', {
+    fetch('/JHotel/pay', {
         method: 'POST',
         headers: {'Content-Type': 'application/json', [csrfHeader]: csrfToken},
         body: JSON.stringify({
@@ -605,13 +605,13 @@
                 orderName:    '호텔 객실 결제',
                 customerName: guestInfo?.guestName || '고객',
                 successUrl: window.location.origin
-                    + '/pay/toss/success'
+                    + '/JHotel/pay/toss/success'
                     + '?reservationId=' + reservationId
                     + '&roomPrice='     + roomPrice
                     + '&optionCharge='  + optionCharge
                     + '&pointAmount='   + pointAmount
                     + '&memberPhone='   + memberPhone,
-                failUrl: window.location.origin + '/pay/toss/fail',
+                failUrl: window.location.origin + '/JHotel/pay/toss/fail',
             })
         } catch (e) {
             console.error('결제 요청 오류:', e)
@@ -708,7 +708,7 @@
         const totalCharge   = getTotalAmountRaw()
         const memberPhone   = guestInfo?.guestPhone || guestInfo?.memberPhone || ''
 
-        fetch('/pay/card', {
+        fetch('/JHotel/pay/card', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

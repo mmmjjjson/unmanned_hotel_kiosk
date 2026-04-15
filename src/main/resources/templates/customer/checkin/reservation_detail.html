@@ -435,7 +435,7 @@
                 sessionStorage.setItem('checkoutDate',  data.checkoutDate);
                 sessionStorage.setItem('guestInfo',     JSON.stringify(data.guestInfo));
                 sessionStorage.setItem('paySource',     'repay');
-                window.location.href = '/pay';
+                window.location.href = '/JHotel/pay';
             })
             .catch(function() {
                 alert('재결제 정보를 불러오는 중 오류가 발생했습니다.');
