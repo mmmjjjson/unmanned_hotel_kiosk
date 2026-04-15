@@ -8,6 +8,7 @@
     <link rel="stylesheet" th:href="@{/css/customer/kiosk.css}"> <!-- 공통 css -->
     <link rel="stylesheet" th:href="@{/css/customer/header_main.css}"> <!-- 메인 헤더 css -->
     <link rel="stylesheet" th:href="@{/css/customer/top_title.css}"> <!-- 최상단 타이틀 css -->
+    <link rel="stylesheet" th:href="@{/css/customer/modal.css}">
 
     <style>
         .kiosk {
@@ -332,8 +333,20 @@
         </div>
     </div>
 
+    <!-- 타임아웃 모달 -->
+    <div class="modal-overlay hidden" id="timeoutModal">
+        <div class="modal-box">
+            <p><span id="timeoutSec">10</span>초 후<br>메인 화면으로 돌아갑니다.</p>
+            <div class="modal-sub-msg">
+                계속 진행하시려면 화면을 클릭해 주세요.
+            </div>
+        </div>
+    </div>
 </div>
 
+<script th:src="@{/js/customer/header.js}"></script>
+<script th:src="@{/js/customer/modal.js}"></script>
+<script th:src="@{/js/customer/timeout.js}"></script>
 <script>
     /* 최종 정보 불러오기 */
     const selectedRooms = JSON.parse(sessionStorage.getItem('selectedRooms') || '[]')
@@ -360,7 +373,7 @@
         const r = selectedRooms[i]
         basePrice += r.room.basePrice
         basePrice *= period
-        expectedPoint = basePrice * 0.01 // todo!! 포인트 적립률 확정
+        expectedPoint = basePrice * 0.01
 
         for (const id in r.optionsQty) {
             optionTotal += r.optionsQty[id].qty * r.optionsQty[id].optionPrice
@@ -428,10 +441,9 @@
 
     function directReserve() {
       sessionStorage.setItem('paySource', '/onsite/final_check')
-      window.location.href = '/pay'
+      window.location.href = '/JHotel/pay'
     }
 
 </script>
-<script th:src="@{/js/customer/header.js}"></script>
 </body>
 </html>

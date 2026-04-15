@@ -13,7 +13,7 @@ import java.util.Map;
 
 @Log4j2
 @Controller
-@RequestMapping("/pay")
+@RequestMapping("/JHotel/pay")
 @RequiredArgsConstructor
 public class PayController {
     // todo!!!! 작업할 때 주의할 것) 어느 페이지에서 넘어왔는지 sessionStroage에 paySource 저장해둘 것

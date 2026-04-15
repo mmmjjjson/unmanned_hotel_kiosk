@@ -8,7 +8,7 @@
   <link rel="stylesheet" th:href="@{/css/customer/kiosk.css}"> <!-- 공통 css -->
   <link rel="stylesheet" th:href="@{/css/customer/header_main.css}"> <!-- 메인 헤더 css -->
   <link rel="stylesheet" th:href="@{/css/customer/top_title.css}"> <!-- 최상단 타이틀 css -->
-<!--  <link rel="stylesheet" th:href="@{/css/customer/modal.css}">-->
+  <link rel="stylesheet" th:href="@{/css/customer/modal.css}">
 
   <style>
     .kiosk { display: grid; grid-template-rows: auto auto 1fr auto; }
@@ -199,7 +199,7 @@
       </div>
     </div>
 
-    <button class="btn-back" onclick="goBack()">
+    <button class="btn-back" onclick="goBackToSelection()">
       <svg class="back-icon" viewBox="0 0 24 24">
         <path d="M11.67 3.87L9.9 2.1 0 12l9.9 9.9 1.77-1.77L3.54 12z" />
       </svg>
@@ -225,14 +225,54 @@
       <span class="summary-total-value" id="totalAmt">480,000원</span>
     </div>
     <div class="footer-btns">
-      <button class="btn-prev" onclick="goBack()">이전으로</button>
+      <button class="btn-prev" onclick="goBackToSelection()">이전으로</button>
       <button class="btn-direct-reserve" onclick="directReserve()">바로 예약</button>
     </div>
   </div>
 
-</div>
+  <!-- 모달 -->
+  <div class="modal-overlay hidden" id="noRoomsModal">
+    <div class="modal-box">
+      <span class="modal-msg" style="white-space: pre-line;"></span>
+      <div class="modal-btns" style="grid-template-columns: 1fr;">
+        <button class="btn-modal-yes" onclick="closeModal('noRoomsModal')">확 인</button>
+      </div>
+    </div>
+  </div>
 
+  <!-- 타임아웃 모달 -->
+  <div class="modal-overlay hidden" id="timeoutModal">
+    <div class="modal-box">
+      <p><span id="timeoutSec">10</span>초 후<br>메인 화면으로 돌아갑니다.</p>
+      <div class="modal-sub-msg">
+        계속 진행하시려면 화면을 클릭해 주세요.
+      </div>
+    </div>
+  </div>
+</div>
+<script th:src="@{/js/customer/header.js}"></script>
+<script th:src="@{/js/customer/modal.js}"></script>
+<script th:src="@{/js/customer/timeout.js}"></script>
 <script>
+  /* 뒤로가기로 접근(BFCache 복원)시, 애니메이션 효과 재실행 */
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) {
+      const animated = document.querySelectorAll(
+              '.content-area, .footer'
+      )
+
+      animated.forEach(el => {
+        el.style.animation = 'none'
+        el.style.opacity = '0'
+
+        el.offsetHeight
+
+        el.style.animation = ''
+        el.style.opacity = ''
+      })
+    }
+  })
+
   const checkinDate = sessionStorage.getItem('checkinDate')
   const checkoutDate = sessionStorage.getItem('checkoutDate')
   const period = (new Date(checkoutDate) - new Date(checkinDate)) / (1000 * 60 * 60 * 24)
@@ -243,8 +283,8 @@
   console.log(checkinDate)
   console.log(checkoutDate)
   /* 조건 상관없이 checking 화면에서 '이전으로' 누르면 무조건 selection 화면으로 가기 위함 */
-  function goBack() {
-    window.location.href = '/onsite/selection'
+  function goBackToSelection() {
+    window.location.href = '/JHotel/onsite/selection'
   }
 
   const selectedRooms = JSON.parse(sessionStorage.getItem('selectedRooms'))
@@ -263,7 +303,7 @@
         const o = r.optionsQty[id]
         if (o.qty > 0) {
           htmlWithOptions += `<div class="option-list-item">- ${o.optionName} <span class="qty">x ${o.qty}</span></div>`
-        } else { // todo!!! 이거 안 뜸
+        } else {
           htmlWithOptions = `<span>선택 옵션 없음</span>`
         }
       }
@@ -326,7 +366,7 @@
         break
       }
     }
-    window.location.href = '/onsite/option'
+    window.location.href = '/JHotel/onsite/option'
   }
 
   /* footer - 옵션 금액, 총 금액 계산 */
@@ -344,11 +384,26 @@
 
   /* 바로 예약 버튼 클릭 */
   function directReserve() {
-    if (guestInfo) {
-      window.location.href = '/onsite/final_check'
+    const regPeople = Number(sessionStorage.getItem('regPeople') || 0)
+    console.log(regPeople)
+    let totalMaxPeople = 0
+    for (let i = 0; i < selectedRooms.length; i++) {
+      totalMaxPeople += Number(selectedRooms[i].room.maxPeople)
+    }
+
+    if (regPeople > totalMaxPeople) { // 예약 인원이 객실 최대 수용 인원보다 많을 때
+      openModal('noRoomsModal')
+      document.querySelector('.modal-msg').textContent =
+              `예약 인원이 객실 최대 인원 수보다 많습니다.\n추가 객실을 선택해 주세요.\n
+                예약인원 : ${regPeople}명, 객실 총 수용 인원 : ${totalMaxPeople}명`
       return
     }
-    window.location.href = '/onsite/checking_customer'
+
+    if (guestInfo) {
+      window.location.href = '/JHotel/onsite/final_check'
+      return
+    }
+    window.location.href = '/JHotel/onsite/checking_customer'
   }
 
 
@@ -377,6 +432,5 @@
   //
   // renderRooms();
 </script>
-<script th:src="@{/js/customer/header.js}"></script>
 </body>
 </html>

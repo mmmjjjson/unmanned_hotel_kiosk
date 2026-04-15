@@ -21,7 +21,7 @@ import java.util.List;
 
 @Log4j2
 @Controller
-@RequestMapping("/onsite")
+@RequestMapping("/JHotel/onsite")
 @RequiredArgsConstructor
 public class OnSiteReservationController {
     private final OnSiteReservationService onSiteReservationService;

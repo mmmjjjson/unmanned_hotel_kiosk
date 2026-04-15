@@ -229,12 +229,12 @@
                 <div class="phone-input-wrap">
                     <span class="phone-prefix">010 - </span>
                     <input class="input-field phone-middle" id="phoneMiddle"
-                           type="tel" placeholder="****" maxlength="4"
-                           oninput="handlePhoneMiddle(this)">
+                           type="tel" placeholder="0000" maxlength="4"
+                           oninput="handlePhone(this)">
                     <span class="phone-dash"> - </span>
                     <input class="input-field phone-last" id="phoneLast"
                            type="tel" placeholder="0000" maxlength="4"
-                           oninput="handlePhoneLast(this)">
+                           oninput="handlePhone(this)">
                 </div>
             </div>
 
@@ -272,11 +272,41 @@
             </div>
         </div>
     </div>
+
+    <!-- 타임아웃 모달 -->
+    <div class="modal-overlay hidden" id="timeoutModal">
+        <div class="modal-box">
+            <p><span id="timeoutSec">10</span>초 후<br>메인 화면으로 돌아갑니다.</p>
+            <div class="modal-sub-msg">
+                계속 진행하시려면 화면을 클릭해 주세요.
+            </div>
+        </div>
+    </div>
 </div>
 
 <script th:src="@{/js/customer/header.js}"></script>
 <script th:src="@{/js/customer/modal.js}"></script>
+<script th:src="@{/js/customer/timeout.js}"></script>
 <script>
+    /* 뒤로가기로 접근(BFCache 복원)시, 애니메이션 효과 재실행 */
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+            const animated = document.querySelectorAll(
+                '.content-area, .footer'
+            )
+
+            animated.forEach(el => {
+                el.style.animation = 'none'
+                el.style.opacity = '0'
+
+                el.offsetHeight
+
+                el.style.animation = ''
+                el.style.opacity = ''
+            })
+        }
+    })
+
     /* 이전 선택 정보 초기화 (세션에 저장된 정보 모두 초기화) */
     sessionStorage.removeItem('guestInfo')
 
@@ -294,37 +324,36 @@
         }
     })
 
-    /* 연락처 중간 4자리 * 처리 */
-    function handlePhoneMiddle(input) {
-        let raw = input.dataset.raw || ''; // 숨김 처리 될 실제 값
+    // /* 연락처 중간 4자리 * 처리 */
+    // function handlePhoneMiddle(input) {
+    //     let raw = input.dataset.raw || ''; // 숨김 처리 될 실제 값
+    //
+    //     // 입력값에서 숫자만 추출
+    //     const digits = input.value.replace(/\*/g, '').replace(/[^0-9]/g, '');
+    //
+    //     // raw에 새 숫자 추가
+    //     raw = raw + digits;
+    //
+    //     // 4자리 제한
+    //     if (raw.length > 4) raw = raw.slice(0, 4);
+    //
+    //     // 저장하고 * 처리
+    //     input.dataset.raw = raw;
+    //     input.value = '*'.repeat(raw.length);
+    //
+    //     if (raw.length === 4) {
+    //         document.getElementById('phoneLast').focus();
+    //     }
+    // }
 
-        // 입력값에서 숫자만 추출
-        const digits = input.value.replace(/\*/g, '').replace(/[^0-9]/g, '');
-
-        // raw에 새 숫자 추가
-        raw = raw + digits;
-
-        // 4자리 제한
-        if (raw.length > 4) raw = raw.slice(0, 4);
-
-        // 저장하고 * 처리
-        input.dataset.raw = raw;
-        input.value = '*'.repeat(raw.length);
-
-        if (raw.length === 4) {
-            document.getElementById('phoneLast').focus();
-        }
-    }
-
-    /* 연락처 마지막 4자리 */
-    function handlePhoneLast(input) {
+    /* 연락처 입력 */
+    function handlePhone(input) {
         input.value = input.value.replace(/[^0-9]/g, '');
     }
 
     function directReserve() {
-        // todo: guestInfo 로그 안 찍힘. input 값이 안 넘어오는듯
         const guestName = document.getElementById('guestName').value.trim();
-        const phoneMiddle = document.getElementById('phoneMiddle').dataset.raw || '';
+        const phoneMiddle = document.getElementById('phoneMiddle').value || '';
         const phoneLast = document.getElementById('phoneLast').value;
         const birth = document.getElementById('guestBirth').value;
         const privacyAgree = document.getElementById('privacyAgree').checked;
@@ -349,7 +378,7 @@
 
         sessionStorage.setItem('guestInfo', JSON.stringify(guestInfo))
 
-        window.location.href = '/onsite/final_check';
+        window.location.href = '/JHotel/onsite/final_check';
     }
 </script>
 </body>

@@ -9,6 +9,8 @@
     <link rel="stylesheet" th:href="@{/css/customer/2action_btns.css}"> <!-- 메인 버튼 2개 css -->
     <link rel="stylesheet" th:href="@{/css/customer/header_main.css}">
     <link rel="stylesheet" th:href="@{/css/customer/top_title.css}">
+    <link rel="stylesheet" th:href="@{/css/customer/modal.css}">
+
     <style>
         /* ── CENTER: 호텔명 + 버튼 + 설명 바 ── */
         .center-block {
@@ -106,9 +108,15 @@
         <div class="header-left">
             <button class="btn-home" onclick="goHome()">홈</button>
             <div class="tab-bar">
-                <button class="tab active"  onclick="goInfo()">호텔 안내</button>
+                <button class="tab active">호텔 안내</button>
             </div>
         </div>
+
+        <button class="btn-back" onclick="goBack()">
+            <svg class="back-icon" viewBox="0 0 24 24">
+                <path d="M11.67 3.87L9.9 2.1 0 12l9.9 9.9 1.77-1.77L3.54 12z" />
+            </svg>
+        </button>
     </div>
 
     <!-- center-block: 호텔명 + 버튼 + 설명 바 -->
@@ -144,9 +152,42 @@
     </div>
 
     <div class="bottom-spacer"></div>
+
+    <!-- 타임아웃 모달 -->
+    <div class="modal-overlay hidden" id="timeoutModal">
+        <div class="modal-box">
+            <p><span id="timeoutSec">10</span>초 후<br>메인 화면으로 돌아갑니다.</p>
+            <div class="modal-sub-msg">
+                계속 진행하시려면 화면을 클릭해 주세요.
+            </div>
+        </div>
+    </div>
 </div>
 
+<script th:src="@{/js/customer/header.js}"></script>
+<script th:src="@{/js/customer/2actionBtns.js}"></script>
+<script th:src="@{/js/customer/modal.js}"></script>
+<script th:src="@{/js/customer/timeout.js}"></script>
 <script>
+    /* 뒤로가기로 접근(BFCache 복원)시, 애니메이션 효과 재실행 */
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+            const animated = document.querySelectorAll(
+                '.header, .hotel-section, .actions-row, .status-bar'
+            )
+
+            animated.forEach(el => {
+                el.style.animation = 'none'
+                el.style.opacity = '0'
+
+                el.offsetHeight
+
+                el.style.animation = ''
+                el.style.opacity = ''
+            })
+        }
+    })
+
     /* 이전 선택 정보 초기화 (세션에 저장된 정보 모두 초기화) */
     sessionStorage.clear()
 
@@ -154,9 +195,9 @@
     const btnExtended = document.querySelector('.btn-right')
 
     if (btnOnSite) {
-        btnOnSite.addEventListener('click', function () {
+        btnOnSite.addEventListener('click', function (e) {
             setTimeout(() => {
-                window.location.href = '/onsite/search'
+                window.location.href = '/JHotel/onsite/search'
             }, 300)
         })
     }
@@ -164,20 +205,14 @@
     if (btnExtended) {
         btnExtended.addEventListener('click', function () {
             setTimeout(() => {
-                window.location.href = '/extended/check_info'
+                window.location.href = '/JHotel/extended/check_info'
             }, 300)
         })
     }
-    // if (btnExtended) {
-    //     btnExtended.addEventListener('click', function () {
-    //         setTimeout(() => {
-    //             window.location.href = '/onsite/extended'
-    //         }, 300)
-    //     })
-    // }
 
+    function goBack() {
+        window.location.href = '/JHotel/main'
+    }
 </script>
-<script th:src="@{/js/customer/header.js}"></script>
-<script th:src="@{/js/customer/2actionBtns.js}"></script>
 </body>
 </html>

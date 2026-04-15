@@ -217,12 +217,40 @@
         </div>
     </div>
 
+    <!-- 타임아웃 모달 -->
+    <div class="modal-overlay hidden" id="timeoutModal">
+        <div class="modal-box">
+            <p><span id="timeoutSec">10</span>초 후<br>메인 화면으로 돌아갑니다.</p>
+            <div class="modal-sub-msg">
+                계속 진행하시려면 화면을 클릭해 주세요.
+            </div>
+        </div>
+    </div>
 </div>
 
 <script th:src="@{/js/customer/header.js}"></script>
 <script th:src="@{/js/customer/modal.js}"></script>
-
+<script th:src="@{/js/customer/timeout.js}"></script>
 <script>
+    /* 뒤로가기로 접근(BFCache 복원)시, 애니메이션 효과 재실행 */
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+            const animated = document.querySelectorAll(
+                '.header, .page-title-bar, .footer, .content-area, .guide-bar'
+            )
+
+            animated.forEach(el => {
+                el.style.animation = 'none'
+                el.style.opacity = '0'
+
+                el.offsetHeight
+
+                el.style.animation = ''
+                el.style.opacity = ''
+            })
+        }
+    })
+
     const csrfToken = document.querySelector('meta[name="_csrf"]').content;
     const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
 
@@ -280,7 +308,7 @@
 
         console.log(requestData)
 
-        fetch('/extended/set_checkoutDate', {
+        fetch('/JHotel/extended/set_checkoutDate', {
             method: 'POST',
             headers: {'Content-Type': 'application/json',  [csrfHeader]: csrfToken},
             body: JSON.stringify(requestData)
@@ -298,7 +326,7 @@
                       sessionStorage.setItem('guestInfo', JSON.stringify(data.memberInfo))
 
                       console.log('멤버 정보: ', data.memberInfo)
-                      window.location.href = '/extended/rooms'
+                      window.location.href = '/JHotel/extended/rooms'
                   }
                   yesOrNoModal.classList.remove('hidden')
                 } else {
@@ -322,17 +350,37 @@
                             sessionStorage.setItem('guestInfo', JSON.stringify(data.memberInfo))
 
                             console.log(data.memberInfo)
-                            window.location.href = '/extended/option'
+                            window.location.href = '/JHotel/extended/option'
                         } else {
                             console.error("필요 데이터 누락")
+                            const okModal = document.getElementById('okModal')
                             openModal('okModal')
-                            yesOrNoModal.querySelector('.modal-msg').textContent = '데이터 누락 발생!\n관리자에게 문의하세요'
+                            okModal.querySelector('.modal-msg').textContent = '데이터 누락 발생!\n관리자에게 문의하세요'
+                            okModal.classList.remove('hidden')
                         }
                     }
                     yesOrNoModal.classList.remove('hidden');
                 }
             })
                 .catch(err => console.error("서버에서 보낸 에러 내용:", err));
+    }
+
+    function closeModal(modalId) {
+        // 인자가 없으면 열려있는 모든 모달을 닫도록 처리 (방어 코드)
+        if (!modalId) {
+            const timeoutModal = document.getElementById('timeoutModal');
+            const isTimeoutVisible = timeoutModal && !timeoutModal.classList.contains('hidden');
+            document.querySelectorAll('.modal-overlay').forEach(m => m.classList.add('hidden'));
+
+            if (isTimeoutVisible) return;
+
+            window.location.href = "/JHotel/extended/check_info"
+            return;
+        }
+        const modal = document.getElementById(modalId);
+        if (modal) modal.classList.add('hidden')
+        if (modalId === 'timeoutModal') return
+        window.location.href = "/JHotel/extended/check_info"
     }
 
 

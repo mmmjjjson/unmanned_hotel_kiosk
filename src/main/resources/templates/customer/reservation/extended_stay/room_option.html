@@ -454,12 +454,41 @@
         </div>
     </div>
 
+    <!-- 타임아웃 모달 -->
+    <div class="modal-overlay hidden" id="timeoutModal">
+        <div class="modal-box">
+            <p><span id="timeoutSec">10</span>초 후<br>메인 화면으로 돌아갑니다.</p>
+            <div class="modal-sub-msg">
+                계속 진행하시려면 화면을 클릭해 주세요.
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <script th:src="@{/js/customer/header.js}"></script>
 <script th:src="@{/js/customer/modal.js}"></script>
+<script th:src="@{/js/customer/timeout.js}"></script>
 <script>
-    // todo!!!!!!!! 이전으로 눌렀을 때 날짜 설정 화면으로 가는데 화면 초기화가 안된채로 뜸
+    /* 뒤로가기로 접근(BFCache 복원)시, 애니메이션 효과 재실행 */
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+            const animated = document.querySelectorAll(
+                '.content-area, .footer'
+            )
+
+            animated.forEach(el => {
+                el.style.animation = 'none'
+                el.style.opacity = '0'
+
+                el.offsetHeight
+
+                el.style.animation = ''
+                el.style.opacity = ''
+            })
+        }
+    })
+
     /* 객실 상세 정보 */
     const roomDescription = ({
         '1101': '" 합리적인 가격으로 즐기는\n도심 속 깔끔한 휴식 공간 "',
@@ -527,7 +556,7 @@
         grid.innerHTML = html
     }
 
-    fetch('/onsite/api/options')
+    fetch('/JHotel/onsite/api/options')
         .then(res => res.json())
         .then(function (data) {
             options = data;
@@ -537,7 +566,7 @@
             // 기존 옵션 수량 복원 (checking에서 되돌아왔을 때)
             let selectedRooms = JSON.parse(sessionStorage.getItem('selectedRooms') || '[]')
             for (let i = 0; i < selectedRooms.length; i++) {
-                if (selectedRooms[i].room.roomNo === selectedRoom.room.roomNo) {
+                if (selectedRooms[i].room.roomNo === selectedRoom.roomNo) {
                     optionsQty = selectedRooms[i].optionsQty
                     for (let id in optionsQty) {
                         const qty = document.getElementById(`qty-${id}`)
@@ -592,7 +621,7 @@
         sessionStorage.setItem('selectedRooms', JSON.stringify(selectedRooms))
         console.log(selectedRooms)
 
-        window.location.href = '/pay'
+        window.location.href = '/JHotel/pay'
     }
 
     /************* ai 생성 코드임! 객실 클릭했을 때 상세 페이지로 가야하는데 선택됨으로 뜸 수정 */

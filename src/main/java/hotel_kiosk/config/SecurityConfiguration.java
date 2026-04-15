@@ -49,6 +49,8 @@ public class SecurityConfiguration {
                         // 로그인 페이지 · 정적 리소스 · 이메일 인증 API 는 누구나 접근 가능
                         .requestMatchers(
                                 "/admin/login",
+                                "/JHotel",
+                                "/img/**",
                                 "/css/**",
                                 "/js/**",
                                 "/api/admin/email/**"

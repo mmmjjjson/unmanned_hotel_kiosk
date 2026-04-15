@@ -366,22 +366,36 @@
             </div>
         </div>
     </div>
+
+    <!-- 타임아웃 모달 -->
+    <div class="modal-overlay hidden" id="timeoutModal">
+        <div class="modal-box">
+            <p><span id="timeoutSec">10</span>초 후<br>메인 화면으로 돌아갑니다.</p>
+            <div class="modal-sub-msg">
+                계속 진행하시려면 화면을 클릭해 주세요.
+            </div>
+        </div>
+    </div>
 </div>
 
 <script th:src="@{/js/customer/header.js}"></script>
 <script th:src="@{/js/customer/flatpickrCalendar.js}"></script>
 <script th:src="@{/js/customer/modal.js}"></script>
-
+<script th:src="@{/js/customer/timeout.js}"></script>
 <script>
     const csrfToken = document.querySelector('meta[name="_csrf"]').content;
     const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
 
     function goBack() {
-        window.location.href = '/extended/set_checkoutDate'
+        window.location.href = '/JHotel/extended/set_checkoutDate'
     }
 
+    /* rooms 세션 초기화 */
+    sessionStorage.removeItem('rooms')
+    let rooms = []
+
     /* Session에서 값 꺼내기 */
-    let rooms = JSON.parse(sessionStorage.getItem('rooms'))
+    rooms = JSON.parse(sessionStorage.getItem('rooms') || '[]')
     const checkinDate = sessionStorage.getItem('checkinDate')
     const checkoutDate = sessionStorage.getItem('checkoutDate')
     const regPeople = sessionStorage.getItem('regPeople')
@@ -438,6 +452,11 @@
     let currentFilter = '전체'
     let currentSort = 'default'
     function getFilteredAndSortedRooms() {
+        // filter 에러 방지
+        if (!Array.isArray(rooms)) {
+            return [];
+        }
+
         // 뷰 필터링
         let filtered = rooms.filter(r => {
             if (currentFilter === '전체') return true;
@@ -504,8 +523,8 @@
     }
 
     /* 데이터 존재 여부 검사 후 없으면 목록 조회하기 */
-    if (!rooms) {
-        fetch('/extended/rooms', {
+    if (!rooms || rooms.length === 0) {
+        fetch('/JHotel/onsite/rooms', {
             method: 'POST',
             headers: {'Content-Type': 'application/json',  [csrfHeader]: csrfToken},
             body: JSON.stringify({
@@ -553,7 +572,7 @@
         sessionStorage.setItem('selectedRoom', JSON.stringify(selectedRoom))
         console.log('선택 객실 정보: ', selectedRoom)
 
-        window.location.href ='/onsite/option'
+        window.location.href ='/JHotel/onsite/option'
     }
 
     console.log('선택 객실 목록: ', selectedRooms)
@@ -588,7 +607,7 @@
             return
         }
 
-        window.location.href = '/onsite/checking'
+        window.location.href = '/JHotel/onsite/checking'
     }
 </script>
 

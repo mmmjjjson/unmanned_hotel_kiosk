@@ -3,9 +3,9 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="hotel_kiosk.mapper.customer.ExtendedReservationMapper">
-    <!-- 예약번호 마지막 6자리로 예약 조회 -->
+    <!-- 예약번호로 연장 가능한 예약 조회 -->
     <select id="selectReservationById" resultType="hotel_kiosk.domain.customer.Reservations">
-        SELECT * FROM reservations WHERE reservation_id = #{reservationId} AND checkout_date > CURDATE();
+        SELECT * FROM reservations WHERE reservation_id = #{reservationId} AND checkout_date > CURDATE() AND status IN ('Reserved', 'IN');
     </select>
 
     <!-- '예약 정보의 객실번호 = 객실 테이블의 객실번호'인 객실 정보 들고 오기 -->
@@ -23,7 +23,7 @@
     <select id="selectAvailableRoom" resultType="int">
         <![CDATA[
         SELECT COUNT(*) FROM reservations WHERE room_no = #{reservations.roomNo}
-        AND status = 'Reserved' AND reservation_id != #{reservations.reservationId}
+        AND status IN ('Reserved', 'IN') AND reservation_id != #{reservations.reservationId}
         AND checkin_date < #{reservations.checkoutDate} AND checkout_date > #{reservations.checkinDate};
         ]]>
     </select>
