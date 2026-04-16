@@ -1,19 +1,15 @@
 /* ══════════════════════════════════════════════════════
    login.css  |  관리자 로그인 페이지 스타일
-   경로: src/main/resources/static/admin/css/login.css
+   디자인 기준: 무인 호텔 키오스크 관리자 와이어프레임
 ══════════════════════════════════════════════════════ */
 
 /* ── 리셋 & 기본 ── */
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { font-size: 14px; }
 
 body {
   font-family: 'Noto Sans KR', sans-serif;
-  background: #E0DFDB;       /* 와이어프레임 연회색 배경 */
+  background: #E0DFDB;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -30,7 +26,7 @@ body {
 }
 .top-bar-title {
   color: #FFFFFF;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: .02em;
 }
@@ -51,232 +47,145 @@ body {
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 .card {
   background: #FFFFFF;
-  width: 460px;
+  width: 440px;
   max-width: 100%;
   border-radius: 4px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, .10);
+  box-shadow: 0 2px 12px rgba(0,0,0,.10);
   overflow: hidden;
 }
-.card-inner {
-  padding: 44px 44px 28px;
-}
+.card-inner { padding: 40px 40px 24px; }
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   브랜드 (HOTEL ADMIN)
+   브랜드
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-.brand {
-  text-align: center;
-  margin-bottom: 34px;
-}
+.brand { text-align: center; margin-bottom: 30px; }
 .brand-name {
-  font-size: 26px;
-  font-weight: 800;
+  font-size: 24px; font-weight: 800;
   color: #222222;
-  letter-spacing: .08em;
-  line-height: 1;
+  letter-spacing: .08em; line-height: 1;
 }
 .brand-sub {
-  margin-top: 8px;
-  font-size: 13px;
-  color: #AAAAAA;
-  font-weight: 400;
-  letter-spacing: .02em;
+  margin-top: 7px; font-size: 12.5px;
+  color: #AAAAAA; font-weight: 400; letter-spacing: .02em;
 }
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   폼 필드 공통
+   폼 필드
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-.field {
-  margin-bottom: 14px;
-}
+.field { margin-bottom: 13px; }
 .field-label {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-  color: #444444;
-  margin-bottom: 7px;
+  display: block; font-size: 12.5px; font-weight: 600;
+  color: #444444; margin-bottom: 6px;
 }
 
-/* ── 단독 인풋 (ID / PW) ── */
 .inp-solo {
-  width: 100%;
-  padding: 11px 14px;
+  width: 100%; padding: 10px 12px;
   border: 1.5px solid #C8C8C8;
-  border-radius: 4px;
-  outline: none;
-  font-family: inherit;
-  font-size: 13.5px;
-  color: #333333;
+  border-radius: 4px; outline: none;
+  font-family: inherit; font-size: 13.5px; color: #333333;
   transition: border-color .15s;
 }
-.inp-solo:focus       { border-color: #555555; }
+.inp-solo:focus        { border-color: #555555; }
 .inp-solo::placeholder { color: #BBBBBB; }
-.inp-solo.is-error    { border-color: #CC2222; }
+.inp-solo.is-error     { border-color: #CC2222; }
 
-/* ── 인풋 래퍼 (버튼/타이머 내장형) ── */
 .input-wrap {
   display: flex;
   border: 1.5px solid #C8C8C8;
-  border-radius: 4px;
-  overflow: hidden;
+  border-radius: 4px; overflow: hidden;
   transition: border-color .15s;
 }
 .input-wrap:focus-within { border-color: #555555; }
 .input-wrap.is-error     { border-color: #CC2222; }
 
 .input-wrap input {
-  flex: 1;
-  padding: 11px 14px;
-  border: none;
-  outline: none;
-  font-family: inherit;
-  font-size: 13.5px;
-  color: #333333;
-  background: transparent;
-  min-width: 0;
+  flex: 1; padding: 10px 12px;
+  border: none; outline: none;
+  font-family: inherit; font-size: 13.5px; color: #333333;
+  background: transparent; min-width: 0;
 }
 .input-wrap input::placeholder { color: #BBBBBB; font-size: 13px; }
 
-/* 인풋 안쪽 버튼 (인증번호 발송) */
 .input-inner-btn {
-  flex-shrink: 0;
-  padding: 0 16px;
-  background: #555555;
-  color: #FFFFFF;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  border: none;
-  border-left: 1px solid #C8C8C8;
-  cursor: pointer;
-  line-height: 1.35;
-  text-align: center;
-  white-space: nowrap;
-  transition: background .15s;
+  flex-shrink: 0; padding: 0 14px;
+  background: #555555; color: #FFFFFF;
+  font-family: inherit; font-size: 12px; font-weight: 600;
+  border: none; border-left: 1px solid #C8C8C8;
+  cursor: pointer; line-height: 1.35; text-align: center;
+  white-space: nowrap; transition: background .15s;
 }
 .input-inner-btn:hover { background: #3A3A3A; }
 
-/* 인풋 안쪽 타이머 텍스트 (남은 시간) */
 .input-timer {
-  display: flex;
-  align-items: center;
-  padding: 0 14px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #CC0000;
-  white-space: nowrap;
-  flex-shrink: 0;
+  display: flex; align-items: center;
+  padding: 0 12px; font-size: 13px; font-weight: 700;
+  color: #CC0000; white-space: nowrap; flex-shrink: 0;
 }
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    상태 메시지
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-
-/* 5회 실패 경고 안내 문구 (항상 노출) */
 .warn-text {
-  text-align: center;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: #CC2222;
-  margin: 2px 0 12px;
+  text-align: center; font-size: 12px; font-weight: 500;
+  color: #CC2222; margin: 2px 0 10px;
 }
-
-/* 로그인 실패 에러 박스 (param.error 시 표시) */
 .error-box {
-  background: #FFF0F0;
-  border: 1px solid #FFBBBB;
-  border-radius: 4px;
-  padding: 9px 14px;
-  font-size: 12.5px;
-  color: #CC2222;
-  font-weight: 500;
-  margin-bottom: 14px;
+  background: #FFF0F0; border: 1px solid #FFBBBB;
+  border-radius: 4px; padding: 8px 12px;
+  font-size: 12.5px; color: #CC2222; font-weight: 500; margin-bottom: 12px;
 }
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    버튼
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-
-/* 로그인 / 인증 완료 공통 (full-width 다크 버튼) */
 .btn-submit {
-  display: block;
-  width: 100%;
-  padding: 14px;
+  display: block; width: 100%; padding: 13px;
   margin-top: 6px;
-  background: #3A3A3A;
-  color: #FFFFFF;
-  border: none;
-  border-radius: 4px;
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: .06em;
-  cursor: pointer;
+  background: #2B2B2B; color: #FFFFFF;
+  border: none; border-radius: 4px;
+  font-family: inherit; font-size: 14.5px; font-weight: 700;
+  letter-spacing: .06em; cursor: pointer;
   transition: background .15s;
 }
-.btn-submit:hover    { background: #222222; }
+.btn-submit:hover    { background: #444444; }
 .btn-submit:active   { background: #111111; }
 .btn-submit:disabled { background: #AAAAAA; cursor: not-allowed; }
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   카드 하단 (연락처 / 링크)
+   카드 하단
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-.card-footer {
-  padding: 0 44px 30px;
-}
-.footer-hr {
-  border: none;
-  border-top: 1px solid #EEEEEE;
-  margin: 16px 0;
-}
-.footer-contact {
-  text-align: center;
-  font-size: 12.5px;
-  color: #888888;
-}
-.footer-link-wrap {
-  text-align: center;
-}
+.card-footer { padding: 0 40px 28px; }
+.footer-hr { border: none; border-top: 1px solid #EEEEEE; margin: 14px 0; }
+.footer-contact { text-align: center; font-size: 12px; color: #888888; }
+.footer-link-wrap { text-align: center; }
 .footer-link {
-  font-size: 13px;
-  color: #777777;
-  text-decoration: underline;
-  cursor: pointer;
-  background: none;
-  border: none;
-  font-family: inherit;
-  transition: color .15s;
+  font-size: 12.5px; color: #777777;
+  text-decoration: underline; cursor: pointer;
+  background: none; border: none;
+  font-family: inherit; transition: color .15s;
 }
 .footer-link:hover { color: #333333; }
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   뷰 전환 (로그인 ↔ 이메일 인증)
+   뷰 전환
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 .view        { display: none; }
 .view.active { display: block; }
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   모달 (오버레이 + 모달 카드)
+   모달 (로그인 화면용)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 .overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, .40);
-  z-index: 500;
-  align-items: center;
-  justify-content: center;
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.35); z-index: 500;
+  align-items: center; justify-content: center;
 }
-.overlay.open {
-  display: flex;
-}
+.overlay.open { display: flex; }
 
 .modal-card {
-  background: #FFFFFF;
-  border-radius: 4px;
-  box-shadow: 0 8px 40px rgba(0, 0, 0, .18);
-  width: 420px;
-  max-width: calc(100vw - 32px);
+  background: #FFFFFF; border-radius: 4px;
+  box-shadow: 0 8px 40px rgba(0,0,0,.18);
+  width: 400px; max-width: calc(100vw - 32px);
   padding: 52px 40px 40px;
   text-align: center;
   animation: mpop .17s ease both;
@@ -286,36 +195,21 @@ body {
   to   { opacity: 1; transform: scale(1); }
 }
 
-/* 5회 실패 모달 텍스트 */
 .modal-fail-title {
-  font-size: 20px;
-  font-weight: 800;
-  color: #CC2222;
-  letter-spacing: .04em;
-  line-height: 1.5;
-  margin-bottom: 4px;
+  font-size: 18px; font-weight: 800;
+  color: #CC2222; letter-spacing: .03em;
+  line-height: 1.55; margin-bottom: 4px;
 }
 .modal-fail-sub {
-  font-size: 14px;
-  color: #CC2222;
-  font-weight: 500;
-  line-height: 1.6;
-  margin-bottom: 36px;
+  font-size: 13.5px; color: #CC2222;
+  font-weight: 500; line-height: 1.6; margin-bottom: 34px;
 }
-
-/* 모달 확인 버튼 */
 .btn-modal-ok {
-  width: 160px;
-  padding: 13px;
-  background: #3A3A3A;
-  color: #FFFFFF;
-  border: none;
-  border-radius: 4px;
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: .06em;
-  cursor: pointer;
+  width: 150px; padding: 12px;
+  background: #2B2B2B; color: #FFFFFF;
+  border: none; border-radius: 4px;
+  font-family: inherit; font-size: 14px; font-weight: 700;
+  letter-spacing: .06em; cursor: pointer;
   transition: background .15s;
 }
-.btn-modal-ok:hover { background: #222222; }
+.btn-modal-ok:hover { background: #444444; }

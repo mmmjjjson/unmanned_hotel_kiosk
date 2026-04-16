@@ -24,7 +24,7 @@ const reservation = (() => {
     function changeTab(tab, e) {
         currentTab = tab;
 
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
         e.target.classList.add('active');
 
         updateTitle();     // 제목 변경
@@ -161,35 +161,58 @@ const reservation = (() => {
 
     function renderTable(list) {
         const tbody = document.getElementById('tbody-reservations');
+        const thead = document.querySelector('.tbl thead tr');
 
         if (currentTab === 'RESERVATION') {
+
+            thead.innerHTML = `
+            <th>예약번호</th>
+            <th>고객명</th>
+            <th>객실</th>
+            <th>체크인</th>
+            <th>체크아웃</th>
+            <th>상태</th>
+            <th>상세</th>
+        `;
+
             tbody.innerHTML = list.map(r => `
-        <tr>
-            <td>${r.reservationId}</td>
-            <td>${r.memberName}</td>
-            <td>${r.roomNo}</td>
-            <td>${r.checkinDate}</td>
-            <td>${r.checkoutDate}</td>
-            <td>${r.status}</td>
-            <td>
-                <button onclick="reservation.loadDetail('${r.reservationId}')">
-                    상세
-                </button>
-            </td>
-        </tr>
+            <tr>
+                <td>${r.reservationId}</td>
+                <td>${r.memberName}</td>
+                <td>${r.roomNo}</td>
+                <td>${r.checkinDate}</td>
+                <td>${r.checkoutDate}</td>
+                <td>${r.status}</td>
+                <td>
+                    <button class="btn btn-ghost btn-xs"
+                        onclick="reservation.loadDetail('${r.reservationId}')">
+                        상세
+                    </button>
+                </td>
+            </tr>
         `).join('');
         }
 
         if (currentTab === 'REFUND') {
+
+            thead.innerHTML = `
+            <th>예약번호</th>
+            <th>고객명</th>
+            <th>객실</th>
+            <th>체크인</th>
+            <th>환불금액</th>
+            <th>상태</th>
+        `;
+
             tbody.innerHTML = list.map(r => `
-        <tr>
-            <td>${r.reservationId}</td>
-            <td>${r.memberName}</td>
-            <td>${r.roomNo}</td>
-            <td>${r.checkinDate}</td>
-            <td>₩${Number(r.totalAmount ?? 0).toLocaleString()}</td>
-            <td><span class="badge badge-orange">환불 완료</span></td>
-        </tr>
+            <tr>
+                <td>${r.reservationId}</td>
+                <td>${r.memberName}</td>
+                <td>${r.roomNo}</td>
+                <td>${r.checkinDate}</td>
+                <td>₩${Number(r.totalAmount ?? 0).toLocaleString()}</td>
+                <td><span class="badge badge-orange">환불 완료</span></td>
+            </tr>
         `).join('');
         }
     }
