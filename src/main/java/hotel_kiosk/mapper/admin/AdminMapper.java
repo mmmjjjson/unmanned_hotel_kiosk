@@ -17,7 +17,7 @@ public interface AdminMapper {
     Admin selectOne (String adminId);
 
     /* 관리자 검색 키워드 조회 */
-    List<Admin> selectKeyword (String keyword);
+    List<Admin> selectKeyword (String keyword, String adminGrade);
 
     /* 관리자 개인정보 수정 (연락처, 이메일 등) */
     void update (Admin admin);

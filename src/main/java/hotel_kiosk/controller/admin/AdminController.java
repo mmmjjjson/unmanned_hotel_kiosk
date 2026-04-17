@@ -94,9 +94,4 @@ public class AdminController {
     public String refund() {
         return "admin/operation/reservation/refund";
     }
-
-//    @GetMapping("/stock")
-//    public String stock() {
-//        return "admin/operation/room/stock";
-//    }
 }

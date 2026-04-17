@@ -36,6 +36,10 @@
                 OR admin_email LIKE CONCAT('%', #{keyword}, '%')
             )
         </if>
+
+        <if test="adminGrade != null and adminGrade != ''">
+            AND admin_grade = #{adminGrade}
+        </if>
     </select>
 
     <!-- 현재 관리자 비밀번호 조회 -->

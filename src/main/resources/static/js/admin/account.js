@@ -5,6 +5,8 @@ const accounts = (() => {
 
     let isIdValid = false;
     let isEmailValid = false;
+    let currentKeyword = '';
+    let currentGrade = '';
 
     function clearErrors() {
         document.getElementById('msg-userId').textContent = '';
@@ -12,13 +14,28 @@ const accounts = (() => {
     }
 
     function load() {
-        _ajax('GET', '/api/admin/account', {}, (err, data) => {
-            if (err) {
-                showAlertModal('목록 조회를 실패하였습니다');
-                return;
+        axios.get('/api/admin/account', {
+            params: {
+                keyword: currentKeyword,
+                adminGrade: currentGrade
             }
-            renderAccountTable(data.list || []);
+        }).then(res => {
+            renderAccountTable(res.data.list || []);
         });
+    }
+
+    function filterAccounts(el, grade) {
+
+        // 상태 저장
+        currentGrade = grade;
+
+        // 버튼 active 처리
+        document.querySelectorAll('#acct-seg .seg-btn')
+            .forEach(btn => btn.classList.remove('active'));
+        el.classList.add('active');
+
+        // 조회
+        accounts.load();
     }
 
     function renderAccountTable(list) {
@@ -84,21 +101,20 @@ const accounts = (() => {
         return `${yyyy}-${mm}-${dd} ${hh}:${min}`;
     }
 
+    let searchTimer = null;
+
     /* keyup 이벤트 */
     function bindEvents() {
         document.addEventListener('keyup', function (e) {
 
             /* 검색 */
             if (e.target.id === 'acct-keyword') {
-                const keyword = e.target.value;
+                currentKeyword = e.target.value;
 
-                _ajax('GET', `/api/admin/account?keyword=${keyword}`, {}, (err, data) => {
-                    if (err) {
-                        showAlertModal('검색 실패');
-                        return;
-                    }
-                    renderAccountTable(data.list || []);
-                });
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(() => {
+                    load();
+                }, 300);
             }
 
             /* 아이디 중복 체크*/
@@ -239,7 +255,9 @@ const accounts = (() => {
     }
 
     return {
+        load,
         init,
+        filterAccounts,
         register,
         update,
         togglePerm,

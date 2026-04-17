@@ -12,9 +12,9 @@
             <input type="text" id="acct-keyword" placeholder="계정명 / 이메일 검색">
         </div>
         <div class="seg-ctrl" id="acct-seg">
-            <div class="seg-btn active" onclick="filterAccounts(this,'')">전체</div>
-            <div class="seg-btn" onclick="filterAccounts(this,'SUPER')">최고</div>
-            <div class="seg-btn" onclick="filterAccounts(this,'GENERAL')">일반</div>
+            <div class="seg-btn active" onclick="accounts.filterAccounts(this,'')">전체</div>
+            <div class="seg-btn" onclick="accounts.filterAccounts(this,'SUPER')">최고</div>
+            <div class="seg-btn" onclick="accounts.filterAccounts(this,'GENERAL')">일반</div>
         </div>
         <button class="btn btn-gold ml-auto" onclick="openModal('modal-acct-reg')">+ 계정 등록</button>
     </div>
@@ -90,7 +90,7 @@
             <div class="modal-body">
                 <span class="alert-ico">✅</span>
                 <div class="alert-msg">계정 등록 완료</div>
-                <div class="alert-sub">새 계정이 성공적으로 생성되었습니다.</div>
+                <div class="alert-sub">계정이 등록되었습니다. 이메일을 통해 비밀번호를 설정해 주세요.</div>
             </div>
             <div class="modal-foot" style="justify-content:center">
                 <button class="btn btn-gold" onclick="closeModal('modal-acct-reg-done')">확인</button>

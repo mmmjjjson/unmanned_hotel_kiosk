@@ -21,8 +21,9 @@ public class EmailAuthServiceImpl implements EmailAuthService {
         String sendKey = "AUTH:COUNT:" + email;
 
         // 이미 보낸 경우 체크
-        if (redisTemplate.hasKey(sendKey)) {
-            throw new RuntimeException("잠시 후 다시 시도하세요");
+        if (Boolean.TRUE.equals(redisTemplate.hasKey(sendKey))) {
+            Long ttl = redisTemplate.getExpire(sendKey);
+            throw new RuntimeException("잠시 후 다시 시도하세요 (" + ttl + "초)");
         }
 
         redisTemplate.opsForValue().set(key, code, EXPIRE_TIME, TimeUnit.MINUTES);
@@ -47,6 +48,7 @@ public class EmailAuthServiceImpl implements EmailAuthService {
     public void verifyCode(String email, String inputCode) {
         String key = "AUTH:" + email;
         String countKey = "AUTH:TRY:" + email;
+        String sendKey = "AUTH:COUNT:" + email;
 
         String savedCode = redisTemplate.opsForValue().get(key);
 
@@ -59,6 +61,7 @@ public class EmailAuthServiceImpl implements EmailAuthService {
 
         if (count != null && count > 5) {
             deleteAuthCode(email);
+            redisTemplate.delete(sendKey);
             throw new RuntimeException("시도 횟수 초과");
         }
 
@@ -69,5 +72,6 @@ public class EmailAuthServiceImpl implements EmailAuthService {
         // 성공 시 삭제
         deleteAuthCode(email);
         redisTemplate.delete(countKey);
+        redisTemplate.delete(sendKey);
     }
 }

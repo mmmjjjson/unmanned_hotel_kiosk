@@ -1,5 +1,6 @@
 package hotel_kiosk.config;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.User;
@@ -27,5 +28,21 @@ public class GlobalControllerAdvice {
 
             model.addAttribute("adminRole", isSuper ? "SUPER" : "GENERAL");
         }
+    }
+
+    @ModelAttribute("currentMenu")
+    public String currentMenu(HttpServletRequest request) {
+        String uri = request.getRequestURI();
+
+        if (uri.startsWith("/admin/dashboard")) return "dashboard";
+        if (uri.startsWith("/admin/reservation")) return "reservation";
+        if (uri.startsWith("/admin/room")) return "room";
+        if (uri.startsWith("/admin/customer")) return "customer";
+        if (uri.startsWith("/admin/stock")) return "stock";
+        if (uri.startsWith("/admin/policy")) return "policy";
+        if (uri.startsWith("/admin/statistic")) return "statistic";
+        if (uri.startsWith("/admin/account")) return "account";
+
+        return "";
     }
 }

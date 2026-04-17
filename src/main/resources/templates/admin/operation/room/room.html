@@ -190,11 +190,8 @@
                         <input type="number" class="mt-4" id="rd-people"></div>
                     <div>
                         <div class="lbl">침대옵션</div>
-                        <select class="mt-4" id="rd-bed">
-                            <option>더블 1</option>
-                            <option>트윈</option>
-                            <option>킹</option>
-                        </select></div>
+                        <input type="text" class="mt-4" id="rd-bed">
+                    </div>
                     <div>
                         <div class="lbl">객실면적</div>
                         <input type="number" class="mt-4" id="rd-area"></div>
@@ -210,7 +207,7 @@
                 </div>
             </div>
             <div class="modal-foot">
-                <button class="btn btn-danger btn-sm"
+                <button class="btn btn-danger"
                         sec:authorize="hasRole('SUPER_ADMIN')"
                         onclick="room.remove(currentRoomId);closeModal('modal-room-detail')">삭제
                 </button>

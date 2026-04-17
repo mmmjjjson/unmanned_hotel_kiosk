@@ -22,7 +22,7 @@
     <!--<button class="btn btn-gold ml-auto" onclick="openModal('modal-inv-reg')">+ 품목 등록</button>-->
   </div>
 
-  <div class="dash-grid" style="grid-template-columns:1fr 300px">
+  <div class="dash-grid" style="grid-template-columns:1fr 500px">
 
     <!-- 리스트 -->
     <div class="inv-list" id="inv-list">
@@ -91,11 +91,22 @@
       <div class="card-head"><span class="card-title">재고 등록</span></div>
 
       <div class="card-body">
-        <input class="inp" id="inv-name" placeholder="품목명">
-        <input class="inp" id="inv-qty" type="number" placeholder="수량">
-        <input class="inp" id="inv-min" type="number" placeholder="최소 수량">
+          <div class="form-row">
+            <label for="inv-name">품목명</label>
+            <input class="inp" id="inv-name">
+          </div>
 
-        <button class="btn btn-gold" onclick="stock.register()">등록</button>
+          <div class="form-row">
+            <label for="inv-qty">수량</label>
+            <input class="inp" id="inv-qty" type="number">
+          </div>
+
+          <div class="form-row">
+            <label for="inv-min">최소 수량</label>
+            <input class="inp" id="inv-min" type="number">
+          </div>
+
+          <button class="btn btn-gold" onclick="stock.register()">등록</button>
       </div>
     </div>
 
@@ -130,7 +141,7 @@
       </div>
 
       <div class="modal-foot">
-        <button onclick="stock.update()">저장</button>
+        <button class="btn btn-primary" onclick="stock.update()">저장</button>
       </div>
     </div>
   </div>
