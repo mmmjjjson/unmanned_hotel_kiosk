@@ -521,7 +521,7 @@
             }
         })
 
-    // ── 포인트 사용 ──────────────────────────────────────
+    //  포인트 사용
     let appliedPoint = 0
 
     function usePoint() {
@@ -564,7 +564,7 @@
         document.getElementById('totalAmt').textContent = originalTotal.toLocaleString() + '원'
     }
 
-    // ── 결제 수단 선택 ──────────────────────────────────────
+    // 결제 수단 선택
     function selectMethod(btn) {
         document.querySelectorAll('.pay-method-btn').forEach(b => b.classList.remove('active'))
         btn.classList.add('active')
