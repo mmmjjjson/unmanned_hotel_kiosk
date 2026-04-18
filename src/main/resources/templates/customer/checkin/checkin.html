@@ -254,14 +254,30 @@
     }
 
     function kpDel() {
-        if (step === 0) frontInput = frontInput.slice(0, -1);
-        else            backInput  = backInput.slice(0, -1);
+        if (step === 0) {
+            frontInput = frontInput.slice(0, -1);
+        } else {
+            if (backInput.length > 0) {
+                backInput = backInput.slice(0, -1);
+            } else {
+                step = 0;
+                frontInput = frontInput.slice(0, -1);
+            }
+        }
         syncKpUI(); syncBoxes();
     }
 
     function kpClear() {
-        if (step === 0) frontInput = '';
-        else            backInput  = '';
+        if (step === 0) {
+            frontInput = '';
+        } else {
+            if (backInput.length > 0) {
+                backInput = '';
+            } else {
+                step = 0;
+                frontInput = '';
+            }
+        }
         syncKpUI(); syncBoxes();
     }
 
