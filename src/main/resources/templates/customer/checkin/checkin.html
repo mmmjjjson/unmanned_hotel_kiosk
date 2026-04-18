@@ -192,19 +192,19 @@
             </div>
         </div>
         <div class="kp-grid">
-            <button class="kp-btn" onclick="kpPress('1')">1</button>
-            <button class="kp-btn" onclick="kpPress('2')">2</button>
-            <button class="kp-btn" onclick="kpPress('3')">3</button>
-            <button class="kp-btn" onclick="kpPress('4')">4</button>
-            <button class="kp-btn" onclick="kpPress('5')">5</button>
-            <button class="kp-btn" onclick="kpPress('6')">6</button>
-            <button class="kp-btn" onclick="kpPress('7')">7</button>
-            <button class="kp-btn" onclick="kpPress('8')">8</button>
-            <button class="kp-btn" onclick="kpPress('9')">9</button>
-            <button class="kp-btn del" onclick="kpDel()">⌫</button>
-            <button class="kp-btn zero" onclick="kpPress('0')">0</button>
-            <button class="kp-btn del" onclick="kpClear()">전체삭제</button>
-            <button class="kp-btn confirm" id="kpConfirm" onclick="kpConfirm()">다음 →</button>
+            <button class="kp-btn" onpointerdown="pdPress(event,'1')">1</button>
+            <button class="kp-btn" onpointerdown="pdPress(event,'2')">2</button>
+            <button class="kp-btn" onpointerdown="pdPress(event,'3')">3</button>
+            <button class="kp-btn" onpointerdown="pdPress(event,'4')">4</button>
+            <button class="kp-btn" onpointerdown="pdPress(event,'5')">5</button>
+            <button class="kp-btn" onpointerdown="pdPress(event,'6')">6</button>
+            <button class="kp-btn" onpointerdown="pdPress(event,'7')">7</button>
+            <button class="kp-btn" onpointerdown="pdPress(event,'8')">8</button>
+            <button class="kp-btn" onpointerdown="pdPress(event,'9')">9</button>
+            <button class="kp-btn del" onpointerdown="pdDel(event)">⌫</button>
+            <button class="kp-btn zero" onpointerdown="pdPress(event,'0')">0</button>
+            <button class="kp-btn del" onpointerdown="pdClear(event)">전체삭제</button>
+            <button class="kp-btn confirm" id="kpConfirm" onpointerdown="pdConfirm(event)">다음 →</button>
         </div>
     </div>
 </div>
@@ -214,6 +214,7 @@
     var frontInput = '';
     var backInput  = '';
 
+    /* 키패드 열기 / 닫기 */
     function openKeypad() {
         step = 0;
         frontInput = '';
@@ -240,6 +241,7 @@
         document.getElementById('backDisplay').classList.remove('active');
     }
 
+    /* 숫자 입력 / 삭제 / 초기화 (터치 & 키보드 공통) */
     function kpPress(d) {
         if (step === 0) {
             if (frontInput.length < 6) frontInput += d;
@@ -273,6 +275,13 @@
         }
     }
 
+    /* pointerdown 래퍼 (터치/마우스 통합) */
+    function pdPress(e, d) { e.preventDefault(); kpPress(d); }
+    function pdDel(e)      { e.preventDefault(); kpDel(); }
+    function pdClear(e)    { e.preventDefault(); kpClear(); }
+    function pdConfirm(e)  { e.preventDefault(); kpConfirm(); }
+
+    /* UI 동기화 */
     function syncKpUI() {
         var s0 = (step === 0);
         document.getElementById('kpStepLabel').textContent = s0 ? 'STEP 1 / 2' : 'STEP 2 / 2';
@@ -314,6 +323,7 @@
         }
     }
 
+    /* 예약 조회 */
     function searchReservation() {
         if (frontInput.length !== 6 || backInput.length !== 6) { openKeypad(); return; }
         var reservationId = frontInput + '-' + backInput;
@@ -335,6 +345,30 @@
     function closeModal() {
         document.getElementById('noReservationModal').classList.add('hidden');
     }
+
+    /* 키보드 입력 처리 (키오스크 물리 키보드) */
+    document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('keydown', function(e) {
+            if (!document.getElementById('keypadOverlay').classList.contains('open')) return;
+
+            if (e.key >= '0' && e.key <= '9') {
+                e.preventDefault();
+                kpPress(e.key);
+            } else if (e.key === 'Backspace') {
+                e.preventDefault();
+                kpDel();
+            } else if (e.key === 'Delete') {
+                e.preventDefault();
+                kpClear();
+            } else if (e.key === 'Enter' || e.key === 'Tab') {
+                e.preventDefault();
+                kpConfirm();
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                closeKeypad();
+            }
+        });
+    });
 </script>
 <script th:src="@{/js/customer/header.js}"></script>
 </body>
