@@ -19,7 +19,7 @@
             grid-template-rows: auto auto 1fr auto;
         }
 
-        /* ── 콘텐츠 영역 ── */
+        /* 콘텐츠 영역 */
         .content-area {
             margin: 3cqw 4cqw 0;
           overflow-y: auto;
@@ -32,7 +32,7 @@
 
         .content-area::-webkit-scrollbar { display: none; }
 
-        /* ── 공통 카드 ── */
+        /* 공통 카드 */
         .card {
           background: var(--surface);
           border-radius: 2cqw;
@@ -50,7 +50,7 @@
           color: var(--text); letter-spacing: 0.02em;
         }
 
-        /* ── 결제 수단 선택 ── */
+        /* 결제 수단 선택 */
         .pay-methods {
           display: grid;
           grid-template-columns: 1fr 1fr;
@@ -77,7 +77,7 @@
           font-weight: 600;
         }
 
-        /* ── 포인트 사용 ── */
+        /* 포인트 사용 */
         .point-avail {
           font-size: 2.8cqw;
           color: var(--text-sub);
@@ -126,7 +126,7 @@
         }
         .btn-point-cancel:hover { background: #c8c8c8; }
 
-        /* ── 결제 확인 ── */
+        /* 결제 확인 */
         .bill-rows {
           display: flex;
           flex-direction: column;
@@ -173,7 +173,6 @@
           color: var(--text-sub);
         }
 
-        /* ── 하단 고정 영역 ── */
         .footer {
           background: var(--surface);
           border-top: 1px solid var(--border);
@@ -241,7 +240,6 @@
         .btn-pay:hover  { background: var(--red-dark); }
         .btn-pay:active { transform: scale(0.99); }
 
-        /* ── 하단 이전으로 버튼 (main의 status-bar 구조 재활용) ── */
         .footer {
             padding: 3cqw 4cqw 4cqw;
         }
@@ -270,7 +268,7 @@
             transform: scale(0.99);
         }
 
-        /* ── 입장 애니메이션 ── */
+        /* 입장 애니메이션 */
         @keyframes fadeUp {
             from {
                 opacity: 0;
@@ -302,7 +300,7 @@
             opacity: 0;
         }
 
-        /* ── 토스 결제 모달 ── */
+        /* 토스 결제 모달 */
         .toss-modal-box {
             background: var(--surface);
             border-radius: 2cqw;
@@ -332,6 +330,76 @@
             border: none; border-radius: 1.5cqw;
             padding: 2.5cqw; cursor: pointer;
         }
+
+        /* 포인트 키패드 */
+        #ptKeypadOverlay {
+            position: fixed;
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 9999;
+            background: rgba(0,0,0,0.45);
+        }
+        #ptKeypadOverlay.open { display: flex; }
+        #ptKeypadPanel {
+            width: 100%; background: var(--surface);
+            border-radius: 12px 12px 0 0;
+            padding: 10px 12px 14px;
+            display: flex; flex-direction: column; gap: 6px;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
+        }
+        .kp-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding-bottom: 8px; border-bottom: 1px solid var(--border);
+        }
+        .kp-step-wrap { display: flex; flex-direction: column; gap: 1px; }
+        .kp-step-label { font-size: 9px; font-weight: 500; color: #aaa; letter-spacing: 0.05em; }
+        .kp-title { font-size: 12px; font-weight: 700; color: var(--text); }
+        .kp-preview-pt {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13px; font-weight: 700; letter-spacing: 0.1em;
+            color: var(--green);
+        }
+        .kp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+        .kp-btn {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 16px; font-weight: 600;
+            color: var(--text); background: var(--bg);
+            border: 1px solid var(--border); border-radius: 7px;
+            padding: 9px 0; cursor: pointer;
+            transition: background 0.1s, transform 0.08s;
+            text-align: center; user-select: none;
+        }
+        .kp-btn:active { background: #ddd; transform: scale(0.94); }
+        .kp-btn.zero  { grid-column: 2; }
+        .kp-btn.del   { background: #f4f4f4; font-size: 11px; color: #666; }
+        .kp-btn.del:active { background: #e0e0e0; }
+        .kp-btn.confirm {
+            grid-column: 1 / -1; background: var(--green); color: #fff;
+            font-size: 13px; border: none; border-radius: 7px;
+            padding: 10px 0; letter-spacing: 0.06em;
+        }
+        .kp-btn.confirm:active { background: var(--green-light); }
+
+        /* 포인트 */
+        .point-display {
+            flex: 1;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 3cqw; font-weight: 600;
+            color: var(--text); background: var(--bg);
+            border: 1.5px solid var(--border);
+            border-radius: 1.2cqw;
+            padding: 2cqw 2.5cqw; min-height: 7cqw;
+            display: flex; align-items: center;
+            cursor: pointer; user-select: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+        .point-display * { pointer-events: none; }
+        .point-display.active {
+            border-color: var(--green); background: var(--surface);
+            box-shadow: 0 0 0 0.5cqw rgba(30,77,58,0.12);
+        }
+        .point-display .ph { color: #ccc; font-weight: 400; font-size: 2.8cqw; }
     </style>
 </head>
 <body>
@@ -376,7 +444,10 @@
             <span class="card-title">포인트 사용</span>
             <span class="point-avail">사용 가능 포인트 : <strong id="availPoint">2,600</strong>P</span>
             <div class="point-input-row">
-                <input class="point-input" id="pointInput" type="number" placeholder="0" min="0" max="0"/>
+                <div class="point-display" id="ptDisplay" onclick="openPtKeypad()">
+                    <span class="ph" id="ptDisplayVal">사용할 포인트를 입력해 주세요</span>
+                </div>
+                <input type="hidden" id="pointInput" min="0" max="0"/>
                 <button class="btn-point-use" onclick="usePoint()">사용</button>
                 <button class="btn-point-cancel" onclick="cancelPoint()">취소</button>
             </div>
@@ -401,7 +472,6 @@
 
     </div>
 
-    <!-- 하단 고정: 합계 + 버튼 -->
     <div class="footer">
         <div class="summary-row">
             <span class="summary-label">할인 금액</span>
@@ -492,6 +562,34 @@
     </div>
 </div>
 
+<!-- 포인트 키패드 -->
+<div id="ptKeypadOverlay" onclick="ptOverlayClick(event)">
+    <div id="ptKeypadPanel">
+        <div class="kp-header">
+            <div class="kp-step-wrap">
+                <span class="kp-step-label">포인트 입력</span>
+                <span class="kp-title" id="ptKpTitle">사용할 포인트</span>
+            </div>
+            <span class="kp-preview-pt" id="ptKpPreview">0 P</span>
+        </div>
+        <div class="kp-grid">
+            <button class="kp-btn" onclick="ptKpPress('1')">1</button>
+            <button class="kp-btn" onclick="ptKpPress('2')">2</button>
+            <button class="kp-btn" onclick="ptKpPress('3')">3</button>
+            <button class="kp-btn" onclick="ptKpPress('4')">4</button>
+            <button class="kp-btn" onclick="ptKpPress('5')">5</button>
+            <button class="kp-btn" onclick="ptKpPress('6')">6</button>
+            <button class="kp-btn" onclick="ptKpPress('7')">7</button>
+            <button class="kp-btn" onclick="ptKpPress('8')">8</button>
+            <button class="kp-btn" onclick="ptKpPress('9')">9</button>
+            <button class="kp-btn del" onclick="ptKpDel()">⌫</button>
+            <button class="kp-btn zero" onclick="ptKpPress('0')">0</button>
+            <button class="kp-btn del" onclick="ptKpClear()">전체삭제</button>
+            <button class="kp-btn confirm" onclick="ptKpConfirm()">완 료</button>
+        </div>
+    </div>
+</div>
+
 <script>
     function showPayAlert(msg) {
         document.getElementById('payAlertMsg').textContent = msg
@@ -574,7 +672,11 @@
 
     function cancelPoint() {
         appliedPoint = 0
+        ptInput = ''
         document.getElementById('pointInput').value = ''
+        var dv = document.getElementById('ptDisplayVal')
+        dv.style.color = ''; dv.textContent = '사용할 포인트를 입력해 주세요'
+        document.getElementById('ptDisplay').classList.remove('active')
 
         const roomPrice = parseInt(sessionStorage.getItem('roomPrice') || '0')
         const optionCharge = parseInt(sessionStorage.getItem('optionCharge') || '0')
@@ -789,6 +891,91 @@
         document.getElementById('receiptModal').classList.add('hidden')
         window.location.href = '/JHotel/main'
     }
+
+    // 포인트 키패드
+    var ptInput = ''
+
+    function openPtKeypad() {
+        ptInput = ''
+        syncPtKpUI()
+
+        var avail = document.getElementById('availPoint').textContent
+        // document.getElementById('ptKpTitle').textContent = '사용 가능 포인트 : ' + avail
+        var r  = document.querySelector('.kiosk').getBoundingClientRect()
+        var ov = document.getElementById('ptKeypadOverlay')
+        ov.style.left   = r.left   + 'px'
+        ov.style.top    = r.top    + 'px'
+        ov.style.width  = r.width  + 'px'
+        ov.style.height = r.height + 'px'
+        ov.classList.add('open')
+        document.getElementById('ptDisplay').classList.add('active')
+    }
+
+    function closePtKeypad() {
+        document.getElementById('ptKeypadOverlay').classList.remove('open')
+        document.getElementById('ptDisplay').classList.remove('active')
+    }
+
+    function ptOverlayClick(e) {
+        if (e.target === document.getElementById('ptKeypadOverlay')) closePtKeypad()
+    }
+
+    function ptKpPress(d) {
+        if (ptInput.length < 7) ptInput += d
+        syncPtKpUI()
+    }
+
+    function ptKpDel() {
+        ptInput = ptInput.slice(0, -1)
+        syncPtKpUI()
+    }
+
+    function ptKpClear() {
+        ptInput = ''
+        syncPtKpUI()
+    }
+
+    function ptKpConfirm() {
+        var val = parseInt(ptInput) || 0
+        document.getElementById('pointInput').value = val
+        var dv = document.getElementById('ptDisplayVal')
+        if (val > 0) {
+            dv.style.color = 'var(--text)'
+            dv.textContent = val.toLocaleString() + ' P'
+        } else {
+            dv.style.color = ''
+            dv.textContent = '사용할 포인트를 입력하세요'
+        }
+        closePtKeypad()
+    }
+
+    function syncPtKpUI() {
+        var val = parseInt(ptInput) || 0
+        document.getElementById('ptKpPreview').textContent = val.toLocaleString() + ' P'
+    }
+
+    function pdOpenPtKeypad(e) { e.preventDefault(); openPtKeypad(); }
+    function ptPdPress(e, d)   { e.preventDefault(); ptKpPress(d); }
+    function ptPdDel(e)        { e.preventDefault(); ptKpDel(); }
+    function ptPdClear(e)      { e.preventDefault(); ptKpClear(); }
+    function ptPdConfirm(e)    { e.preventDefault(); ptKpConfirm(); }
+
+    // 키보드 입력
+    document.addEventListener('keydown', function(e) {
+        if (!document.getElementById('ptKeypadOverlay').classList.contains('open')) return
+
+        if (e.key >= '0' && e.key <= '9') {
+            e.preventDefault(); ptKpPress(e.key)
+        } else if (e.key === 'Backspace') {
+            e.preventDefault(); ptKpDel()
+        } else if (e.key === 'Delete') {
+            e.preventDefault(); ptKpClear()
+        } else if (e.key === 'Enter' || e.key === 'Tab') {
+            e.preventDefault(); ptKpConfirm()
+        } else if (e.key === 'Escape') {
+            e.preventDefault(); closePtKeypad()
+        }
+    })
 </script>
 <script th:src="@{/js/customer/header.js}"></script>
 </body>
