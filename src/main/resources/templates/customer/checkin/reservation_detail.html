@@ -12,6 +12,7 @@
     <link rel="stylesheet" th:href="@{/css/customer/kiosk.css}"> <!-- 공통 css -->
     <link rel="stylesheet" th:href="@{/css/customer/header_main.css}"> <!-- 메인 헤더 css -->
     <link rel="stylesheet" th:href="@{/css/customer/top_title.css}"> <!-- 최상단 타이틀 css -->
+    <link rel="stylesheet" th:href="@{/css/customer/modal.css}"> <!-- 모달 css -->
 
     <style>
         .kiosk {
@@ -362,10 +363,12 @@
 </div>
 
 <script th:inline="javascript">
-    // Thymeleaf에서 예약 데이터 전달
+    // Thymeleaf에서 예약 데이터 전달 -> SMS 예약문자 전송용
     const checkinDateStr  = [[${reservation != null ? reservation.checkinDate  : null}]];
     const reservationId   = [[${reservation != null ? reservation.reservationId : null}]];
     const payStatus       = [[${reservation != null ? reservation.payStatus     : null}]];
+    const memberPhone     = [[${reservation != null ? reservation.memberPhone   : null}]];
+    const memberName      = [[${reservation != null ? reservation.memberName    : null}]];
 
     function setState(s) {
         ['A','B','C'].forEach(function(x) {
@@ -418,6 +421,10 @@
     }
 
     function doCheckin() {
+        sessionStorage.setItem('guestInfo', JSON.stringify({
+            guestPhone: memberPhone,
+            guestName:  memberName
+        }));
         document.getElementById('parkingModal').classList.remove('hidden');
     }
 
