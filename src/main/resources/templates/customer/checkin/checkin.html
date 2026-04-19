@@ -175,6 +175,16 @@
             </div>
         </div>
     </div>
+
+    <!-- 예약번호 앞, 뒤 6자리 미입력 시 출력 모달 -->
+    <div class="modal-overlay hidden" id="kpAlertModal">
+        <div class="modal-box">
+            <span class="modal-msg" id="kpAlertMsg"></span>
+            <div class="modal-btns" style="grid-template-columns: 1fr;">
+                <button class="btn-modal-yes" onclick="closeKpAlert()">확 인</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <!-- 키패드: body 직속, position:fixed로 kiosk 위에 오버레이 -->
@@ -283,12 +293,21 @@
 
     function kpConfirm() {
         if (step === 0) {
-            if (frontInput.length !== 6) { alert('앞 6자리를 모두 입력해 주세요.'); return; }
+            if (frontInput.length !== 6) { showKpAlert('앞 6자리를 모두 입력해 주세요.'); return; }
             step = 1; syncKpUI();
         } else {
-            if (backInput.length !== 6) { alert('뒤 6자리를 모두 입력해 주세요.'); return; }
+            if (backInput.length !== 6) { showKpAlert('뒤 6자리를 모두 입력해 주세요.'); return; }
             closeKeypad();
         }
+    }
+
+    function showKpAlert(msg) {
+        document.getElementById('kpAlertMsg').textContent = msg;
+        document.getElementById('kpAlertModal').classList.remove('hidden');
+    }
+
+    function closeKpAlert() {
+        document.getElementById('kpAlertModal').classList.add('hidden');
     }
 
     /* pointerdown 래퍼 (터치/마우스 통합) */
