@@ -520,6 +520,33 @@
         </div>
     </div>
 
+    <!-- 결제 실패 모달 -->
+    <div class="modal-overlay hidden" id="payFailModal">
+        <div class="modal-box">
+            <span class="modal-msg" style="font-size:4cqw;">❌ 결제에 실패했습니다.</span>
+            <div style="font-size:2.8cqw; color:var(--text-sub); text-align:center; line-height:2;">
+                사유 : <span id="failMessage"></span><br>
+                <span id="failCode" style="color:var(--red);"></span>
+            </div>
+            <div class="modal-btns" style="grid-template-columns: 1fr;">
+                <button class="btn-modal-yes" onclick="closePayFailModal()">다시 시도</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 결제 완료 모달 -->
+    <div class="modal-overlay hidden" id="payCompleteModal">
+        <div class="modal-box">
+            <span class="modal-msg" style="font-size:4cqw;">✅ 결제가 완료되었습니다.</span>
+            <div style="font-size:2.8cqw; color:var(--text-sub); text-align:center; line-height:2;">
+                결제 금액 : <span id="completeAmount" style="font-size:4cqw; font-weight:700; color:var(--green);"></span>
+            </div>
+            <div class="modal-btns" style="grid-template-columns: 1fr;">
+                <button class="btn-modal-yes" onclick="window.location.href='/JHotel/main'">확 인</button>
+            </div>
+        </div>
+    </div>
+
     <!-- 영수증 모달 -->
     <div class="modal-overlay hidden" id="receiptModal">
         <div class="modal-box">
@@ -598,6 +625,23 @@
 
     function closePayAlert() {
         document.getElementById('payAlertModal').classList.add('hidden')
+    }
+
+    function openPayFailModal(message, code) {
+        document.getElementById('failMessage').textContent = message || '알 수 없는 오류'
+        document.getElementById('failCode').textContent = code || ''
+        document.getElementById('payFailModal').classList.remove('hidden')
+        document.getElementById('tossModal').classList.add('hidden')
+    }
+
+    function closePayFailModal() {
+        document.getElementById('payFailModal').classList.add('hidden')
+    }
+
+    function openPayCompleteModal(orderId, amount) {
+        document.getElementById('completeAmount').textContent = Number(amount).toLocaleString() + '원'
+        document.getElementById('payCompleteModal').classList.remove('hidden')
+        document.getElementById('tossModal').classList.add('hidden')
     }
 
     let paymentWidget = null
@@ -722,7 +766,7 @@
         const orderId       = 'HOTEL-' + Date.now()
 
         try {
-            await paymentWidget.requestPayment({
+            const payResult = await paymentWidget.requestPayment({
                 orderId:      orderId,
                 orderName:    '호텔 객실 결제',
                 customerName: guestInfo?.guestName || '고객',
@@ -735,8 +779,11 @@
                     + '&memberPhone='   + memberPhone,
                 failUrl: window.location.origin + '/JHotel/pay/toss/fail',
             })
+            // 토스 SDK가 successUrl로 리다이렉트하기 전에 성공 처리
+            // (successUrl 방식 유지 시 아래 코드는 실행 안 됨)
         } catch (e) {
-            console.error('결제 요청 오류:', e)
+            if (e.code === 'USER_CANCEL') return
+            openPayFailModal(e.message, e.code)
         }
     }
 
@@ -978,5 +1025,21 @@
     })
 </script>
 <script th:src="@{/js/customer/header.js}"></script>
+
+<!-- 결제 결과 모달 자동 오픈 (토스 리다이렉트 후) -->
+<th:block th:if="${payResult == 'complete'}">
+<script>
+    window.addEventListener('DOMContentLoaded', function () {
+        openPayCompleteModal('[[${orderId}]]', '[[${amount}]]')
+    })
+</script>
+</th:block>
+<th:block th:if="${payResult == 'fail'}">
+<script>
+    window.addEventListener('DOMContentLoaded', function () {
+        openPayFailModal('[[${message}]]', '[[${code}]]')
+    })
+</script>
+</th:block>
 </body>
 </html>

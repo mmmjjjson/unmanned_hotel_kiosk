@@ -10,8 +10,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.Map;
 
@@ -27,8 +25,20 @@ public class PayController {
     private final PayService payService;
 
     @GetMapping
-    public String pay() {
-        log.info("pay get...");
+    public String pay(@RequestParam(required = false) String payResult,
+                      @RequestParam(required = false) String orderId,
+                      @RequestParam(required = false) Long amount,
+                      @RequestParam(required = false) String code,
+                      @RequestParam(required = false) String message,
+                      Model model) {
+        log.info("pay get... payResult={}", payResult);
+        if (payResult != null) {
+            model.addAttribute("payResult", payResult);
+            model.addAttribute("orderId", orderId);
+            model.addAttribute("amount", amount);
+            model.addAttribute("code", code);
+            model.addAttribute("message", message);
+        }
         return "customer/pay";
     }
 
@@ -46,38 +56,41 @@ public class PayController {
         return ResponseEntity.ok(member);
     }
 
-    // 토스 결제(성공)
-    // todo(JHL) PostMapping은 안되나?!
+    // 토스 결제(성공) - pay.html로 리다이렉트 후 완료 모달
     @GetMapping("/toss/success")
     public String tossSuccess(@RequestParam String paymentKey, @RequestParam String orderId,
                               @RequestParam Long amount, @RequestParam String reservationId,
                               @RequestParam int roomPrice, @RequestParam int optionCharge,
                               @RequestParam int pointAmount,
                               @RequestParam(required = false, defaultValue = "") String memberPhone,
-                              Model model) {
+                              RedirectAttributes redirectAttributes) {
         log.info("toss success - paymentKey={}, orderId={}, amount={}", paymentKey, orderId, amount);
 
         try {
-            payService.confirmTossPayment(paymentKey, orderId, amount, reservationId, roomPrice, optionCharge, pointAmount,  memberPhone);
-            model.addAttribute("amount", amount);
-            model.addAttribute("orderId", orderId);
-            return "customer/pay_complete";
+            payService.confirmTossPayment(paymentKey, orderId, amount, reservationId, roomPrice, optionCharge, pointAmount, memberPhone);
+            redirectAttributes.addAttribute("payResult", "complete");
+            redirectAttributes.addAttribute("orderId", orderId);
+            redirectAttributes.addAttribute("amount", amount);
+            return "redirect:/JHotel/pay";
         } catch (Exception e) {
             log.error("결제 승인 중 오류: {}", e.getMessage());
-            String encodedMessage = URLEncoder.encode(e.getMessage() != null ? e.getMessage() : "알 수 없는 오류", StandardCharsets.UTF_8);
-            return "redirect:/JHotel/pay/toss/fail?code=CONFIRM_ERROR&message=" + encodedMessage;
+            redirectAttributes.addAttribute("payResult", "fail");
+            redirectAttributes.addAttribute("code", "CONFIRM_ERROR");
+            redirectAttributes.addAttribute("message", e.getMessage() != null ? e.getMessage() : "알 수 없는 오류");
+            return "redirect:/JHotel/pay";
         }
     }
 
-    // 토스 결제(실패)
+    // 토스 결제(실패) - pay.html로 리다이렉트 후 실패 모달
     @GetMapping("/toss/fail")
     public String tossFail(@RequestParam(required = false) String code,
                            @RequestParam(required = false) String message,
-                           Model model) {
+                           RedirectAttributes redirectAttributes) {
         log.info("toss fail - code={}, message={}", code, message);
-        model.addAttribute("code", code);
-        model.addAttribute("message", message);
-        return "customer/pay_fail";
+        redirectAttributes.addAttribute("payResult", "fail");
+        redirectAttributes.addAttribute("code", code);
+        redirectAttributes.addAttribute("message", message);
+        return "redirect:/JHotel/pay";
     }
 
     // 카드 결제
