@@ -376,7 +376,7 @@
             <span class="card-title">포인트 사용</span>
             <span class="point-avail">사용 가능 포인트 : <strong id="availPoint">2,600</strong>P</span>
             <div class="point-input-row">
-                <input class="point-input" id="pointInput" type="number" placeholder="" min="0" max="0"/>
+                <input class="point-input" id="pointInput" type="number" placeholder="0" min="0" max="0"/>
                 <button class="btn-point-use" onclick="usePoint()">사용</button>
                 <button class="btn-point-cancel" onclick="cancelPoint()">취소</button>
             </div>
@@ -414,6 +414,16 @@
         <div class="footer-btns">
             <button class="btn-prev" onclick="goBack()">이전으로</button>
             <button class="btn-pay" onclick="doPay()">결제하기</button>
+        </div>
+    </div>
+
+    <!-- 포인트 결제 경고 모달 -->
+    <div class="modal-overlay hidden" id="payAlertModal">
+        <div class="modal-box">
+            <span class="modal-msg" id="payAlertMsg"></span>
+            <div class="modal-btns" style="grid-template-columns: 1fr;">
+                <button class="btn-modal-yes" onclick="closePayAlert()">확 인</button>
+            </div>
         </div>
     </div>
 
@@ -483,6 +493,15 @@
 </div>
 
 <script>
+    function showPayAlert(msg) {
+        document.getElementById('payAlertMsg').textContent = msg
+        document.getElementById('payAlertModal').classList.remove('hidden')
+    }
+
+    function closePayAlert() {
+        document.getElementById('payAlertModal').classList.add('hidden')
+    }
+
     let paymentWidget = null
 
     const csrfToken = document.querySelector('meta[name="_csrf"]').content;
@@ -530,13 +549,14 @@
         let inputVal = parseInt(input.value) || 0
 
         if (inputVal <= 0) {
-            alert('사용할 포인트를 입력해주세요.')
+            showPayAlert('사용할 포인트를 입력해주세요.')
             return
         }
         if (inputVal > maxPoint) {
-            alert('사용 가능한 포인트를 초과했습니다.')
+            showPayAlert('사용 가능한 포인트를 초과했습니다.')
             inputVal = maxPoint
             input.value = maxPoint
+            return
         }
 
         appliedPoint = inputVal
@@ -695,7 +715,7 @@
         } else if (method === '페이') {
             openTossModal()
         } else {
-            alert('결제 수단을 선택해주세요.')
+            showPayAlert('결제 수단을 선택해주세요.')
         }
     }
 
@@ -724,10 +744,10 @@
                 if (result === 'success') {
                     openReceiptConfirmModal()   // 영수증 출력 여부 모달
                 } else {
-                    alert('결제 처리 중 오류가 발생했습니다.')
+                    showPayAlert('결제 처리 중 오류가 발생했습니다.')
                 }
             })
-            .catch(() => alert('서버와 통신 중 오류가 발생했습니다.'))
+            .catch(() => showPayAlert('서버와 통신 중 오류가 발생했습니다.'))
     }
 
     // 영수증 출력 여부 모달 열기
@@ -735,13 +755,13 @@
         document.getElementById('receiptConfirmModal').classList.remove('hidden')
     }
 
-    // 아니오 → 바로 홈으로
+    // 아니오 바로 홈으로
     function skipReceipt() {
         document.getElementById('receiptConfirmModal').classList.add('hidden')
         window.location.href = '/JHotel/main'
     }
 
-    // 예 → 영수증 모달
+    // 예 -> 영수증 모달
     function showReceipt() {
         document.getElementById('receiptConfirmModal').classList.add('hidden')
 
@@ -764,7 +784,7 @@
         document.getElementById('receiptModal').classList.remove('hidden')
     }
 
-    // 영수증 확인 → 홈으로
+    // 영수증 확인 후 홈으로
     function goHomeFromReceipt() {
         document.getElementById('receiptModal').classList.add('hidden')
         window.location.href = '/JHotel/main'
