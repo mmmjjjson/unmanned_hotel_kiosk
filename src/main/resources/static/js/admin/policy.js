@@ -182,10 +182,20 @@ const policy = (() => {
         const btn = document.getElementById('btn-weekly-save');
         if (!btn) return;
 
+        // 일반 관리자는 무조건 비활성화
+        if (!isSuperAdmin) {
+            btn.disabled = true;
+            return;
+        }
+
         btn.disabled = !enable;
     }
 
     function updateWeekly() {
+        if (!isSuperAdmin) {
+            showAlertModal('권한이 없습니다.');
+            return;
+        }
 
         const inputs = document.querySelectorAll('.wd-inp');
 
@@ -299,6 +309,11 @@ const policy = (() => {
     }
 
     function openOptionModal() {
+        if (!isSuperAdmin) {
+            showAlertModal('권한이 없습니다.');
+            return;
+        }
+
         document.getElementById("modal-title").innerText = "옵션 등록";
 
         document.getElementById("opt-id").value = '';
