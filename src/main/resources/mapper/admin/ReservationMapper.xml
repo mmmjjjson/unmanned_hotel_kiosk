@@ -57,7 +57,7 @@
     </update>
     <update id="updateReservationStatus">
         UPDATE hotel_kiosk.reservations
-        SET pay_status = #{payStatus}
+        SET status = #{status}
         WHERE reservation_id = #{reservationId}
     </update>
 

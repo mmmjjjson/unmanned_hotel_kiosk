@@ -145,12 +145,27 @@ public class ReservationController {
     /* 결제 취소 및 환불 승인 */
     @PutMapping("/{reservationId}/cancel")
     @ResponseBody
-    public ResponseEntity<String> cancel(@PathVariable String reservationId) {
+    public ResponseEntity<Void> cancel(@PathVariable String reservationId) {
 
-        log.info("환불 처리 요청");
+        log.info("환불 처리 요청 - reservationId={}", reservationId);
 
-        reservationReadService.processRefund(reservationId);
+        try {
+            reservationReadService.processRefund(reservationId);
+            log.info("환불 처리 완료 - reservationId={}", reservationId);
+            return ResponseEntity.ok().build();
+        } catch (IllegalStateException e) {
+            if ("ALREADY_CANCELED".equals(e.getMessage())) {
+                log.warn("이미 취소된 예약 환불 요청 - reservationId={}", reservationId);
+                return ResponseEntity.status(400).build();
+            }
 
-        return ResponseEntity.ok("환불 완료");
+            if ("INVALID_STATUS".equals(e.getMessage())) {
+                log.warn("환불 불가 상태 - {}", reservationId);
+                return ResponseEntity.status(400).build();
+            }
+
+            log.error("환불 처리 중 비즈니스 오류 발생 - reservationId={}", reservationId, e);
+            return ResponseEntity.status(500).build();
+        }
     }
 }

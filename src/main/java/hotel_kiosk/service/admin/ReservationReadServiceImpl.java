@@ -101,11 +101,12 @@ public class ReservationReadServiceImpl implements ReservationReadService {
         reservationReadMapper.updateReservation(reservations);
     }
 
+    /* 예약 상태 수정 */
     @Override
     public void modifyStatus(
-            @Param("reservationId") String id,
-            @Param("payStatus") String payStatus) {
-        reservationReadMapper.updateReservationStatus(id, payStatus);
+            @Param("reservationId") String reservationId,
+            @Param("status") String status) {
+        reservationReadMapper.updateReservationStatus(reservationId, status);
     }
 
     /* 결제 상태 수정 */
@@ -128,8 +129,22 @@ public class ReservationReadServiceImpl implements ReservationReadService {
     @Override
     public void processRefund(String reservationId) {
 
-        // 1. 예약 조회 (✔ 여기 수정됨)
+        // 1. 예약 조회
         ReservationsDTO reservationsDTO = readByNum(reservationId);
+
+        if (reservationsDTO == null) {
+            throw new RuntimeException("NOT_FOUND");
+        }
+
+        // 이미 취소된 예약 체크
+        if ("Cancelled".equals(reservationsDTO.getStatus())) {
+            throw new IllegalStateException("ALREADY_CANCELED");
+        }
+
+        // Reserved 아니면 전부 차단
+        if (!"Reserved".equals(reservationsDTO.getStatus())) {
+            throw new IllegalStateException("INVALID_STATUS");
+        }
 
         Long memberNo = reservationsDTO.getMemberNo();
         Long idx = reservationReadMapper.findReservationIdx(reservationId);
@@ -145,7 +160,7 @@ public class ReservationReadServiceImpl implements ReservationReadService {
             membersMapper.addPoint(memberNo, restore);
 
             membersPointMapper.insertPointHistory(
-                    memberNo, idx, restore, 0   // ✔ earning
+                    memberNo, idx, restore, 0   // earning
             );
         }
 

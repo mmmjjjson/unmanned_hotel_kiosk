@@ -1,10 +1,8 @@
 package hotel_kiosk.controller.admin;
 
 import hotel_kiosk.dto.admin.AdminDTO;
-import hotel_kiosk.dto.admin.OptionsMasterDTO;
 import hotel_kiosk.dto.admin.PricingPolicyDTO;
 import hotel_kiosk.service.admin.AdminService;
-import hotel_kiosk.service.admin.OptionService;
 import hotel_kiosk.service.admin.PolicyService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -23,7 +21,6 @@ import java.util.Map;
 @Log4j2
 @RequiredArgsConstructor
 public class AdminController {
-    private final OptionService optionService;
     private final PolicyService policyService;
     private final AdminService adminService;
 
@@ -88,10 +85,5 @@ public class AdminController {
         model.addAttribute("weekdayMap", weekdayMap);
 
         return "admin/operation/policy/policy";
-    }
-
-    @GetMapping("/refund")
-    public String refund() {
-        return "admin/operation/reservation/refund";
     }
 }

@@ -225,12 +225,23 @@ const reservation = (() => {
 
             showAlertModal('환불 완료되었습니다.');
 
-            currentTab = 'REFUND';
+            // 모달 닫기
+            closeModal('modal-res-detail');
+
+            // 탭 active 변경
+            const refundTabBtn = document.querySelectorAll('.tab-item')[1];
+            reservation.changeTab('REFUND', { target: refundTabBtn });
+            
             updateTitle();
             search();
-
         } catch (e) {
-            showAlertModal('환불 실패하였습니다.');
+            if (e.response?.status === 400) {
+                showAlertModal('이미 취소된 예약입니다.');
+            } else if (e.response?.status === 500) {
+                showAlertModal('서버 오류입니다.');
+            } else {
+                showAlertModal('환불 실패하였습니다.');
+            }
         }
     }
 
