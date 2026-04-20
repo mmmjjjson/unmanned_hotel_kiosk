@@ -12,6 +12,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.util.HashMap;
 import java.util.List;
@@ -111,13 +112,8 @@ public class DashBoardController {
     }
 
     @GetMapping("/stock/alerts")
-    public Map<String, Object> getStockAlerts() {
-
-        List<StocksDTO> list = dashboardService.readStockByWarning();
-
-        Map<String, Object> result = new HashMap<>();
-        result.put("list", list);
-
-        return result;
+    @ResponseBody
+    public List<StocksDTO> getStockAlerts() {
+        return dashboardService.readStockByWarning();
     }
 }
