@@ -1,9 +1,11 @@
 package hotel_kiosk.service.admin;
 
+import hotel_kiosk.domain.admin.RoomOptionsSummary;
 import hotel_kiosk.domain.customer.Reservations;
 import hotel_kiosk.dto.customer.ReservationsDTO;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public interface ReservationReadService {
@@ -29,4 +31,8 @@ public interface ReservationReadService {
     void processRefund(String reservationId);
 
     List<Integer> getAllRoomNumbers();
+
+    ReservationsDTO getRoomOptions(String reservationId);
+
+    int calculatePreviewPrice(String reservationId, int roomNo, LocalDate checkin, LocalDate checkout);
 }

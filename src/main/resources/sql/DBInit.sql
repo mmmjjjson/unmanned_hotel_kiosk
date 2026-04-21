@@ -90,7 +90,7 @@ CREATE TABLE stocks
     stock_name   VARCHAR(20) NOT NULL COMMENT '재고명',
     stock_count  INT         NOT NULL COMMENT '재고 수량',
     min_stock    INT         NOT NULL COMMENT '재고 최소 보유 수량',
-    stock_status ENUM ('Clear', 'Shortage', 'Warning') COMMENT '재고 보유 상태'
+    stock_status ENUM ('Clear', 'Shortage') COMMENT '재고 보유 상태'
 );
 
 -- 7. 호텔 공지사항

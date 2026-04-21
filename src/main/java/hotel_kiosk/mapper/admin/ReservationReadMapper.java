@@ -1,5 +1,6 @@
 package hotel_kiosk.mapper.admin;
 
+import hotel_kiosk.domain.admin.RoomOptionsSummary;
 import hotel_kiosk.domain.customer.Reservations;
 import org.apache.ibatis.annotations.Mapper;
 
@@ -30,4 +31,6 @@ public interface ReservationReadMapper {
     Long findReservationIdx(String reservationId);
 
     List<Integer> findAllRoomNos();
+
+    RoomOptionsSummary findRoomOptions(String reservationId);
 }

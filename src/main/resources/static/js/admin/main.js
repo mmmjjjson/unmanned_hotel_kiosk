@@ -36,7 +36,8 @@ function updateClock() {
 function openModal(id)  { const el = document.getElementById(id); if (el) el.classList.add('open'); }
 function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.remove('open'); }
 function showAlertModal(message) {
-  document.getElementById('modal-alert-msg').textContent = message;
+  const el = document.getElementById('modal-alert-msg');
+  el.innerHTML = message;
   openModal('modal-alert');
 }
 

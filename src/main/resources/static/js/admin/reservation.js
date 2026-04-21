@@ -3,12 +3,18 @@
 ══════════════════════════════════════════════════════ */
 const reservation = (() => {
 
-    const STATUS_MAP = {
-        Waiting: { label: '대기', class: 'badge-yellow' },
-        Success: { label: '결제 확정', class: 'badge-blue' },
-        Refund:  { label: '환불', class: 'badge-orange' },
-        Failed:  { label: '취소', class: 'badge-red' }
-    };
+    function STATUS_MAP(status) {
+        const map = {
+            'Reserved': { text: '예약', class: 'badge-blue' },
+            'In': { text: '체크인', class: 'badge-yellow' },
+            'Out': { text: '체크아웃', class: 'badge-orange' },
+            'Cancelled': { text: '취소', class: 'badge-red' }
+        };
+
+        const s = map[status] || { text: '기타', class: 'badge-gray' };
+
+        return `<span class="badge ${s.class}">${s.text}</span>`;
+    }
 
     let currentTab = 'RESERVATION';
 
@@ -47,7 +53,6 @@ const reservation = (() => {
         const keyword = document.querySelector('#res-keyword')?.value.trim();
         const date    = document.querySelector('#res-date')?.value;
         const status  = document.querySelector('#res-status')?.value;
-        console.log(keyword, date, status)
 
         const params = {};
 
@@ -55,7 +60,6 @@ const reservation = (() => {
         if (date) params.date = date;
         if (status) {
             params.payStatus = status;
-            console.log(status)
         }
 
         try {
@@ -76,15 +80,15 @@ const reservation = (() => {
 
     /** 예약 상세 로드 → 모달 */
     function loadDetail(id) {
-        console.log("checked id:", id)
         currentResId = id;
+        updatePreviewPrice();
         _ajax('GET', `/admin/reservation/${id}`, {}, (err, data) => {
             if (err) return;
 
+            currentStatus = data.payStatus;
+
             document.querySelector('#res-edit-checkin').value = data.checkinDate;
             document.querySelector('#res-edit-checkout').value = data.checkoutDate;
-
-            console.log("detail data:", data);
 
             const set = (sel, val) => {
                 const el = document.querySelector(sel);
@@ -92,23 +96,84 @@ const reservation = (() => {
             };
 
             set('#detail-id', data.reservationId);
-            console.log(data.reservationId);
             set('#detail-guest', data.memberName);
-            console.log(data.memberName);
             set('#detail-room', data.roomNo);
-            console.log(data.roomNo);
             set('#detail-checkin', data.checkinDate);
-            console.log(data.checkinDate);
             set('#detail-checkout', data.checkoutDate);
-            console.log(data.checkoutDate);
             set('#detail-people', data.regPeople);
-            console.log(data.regPeople);
+
+            const opt = data.options || {};
+
+            const setWithUnit = (sel, val, unit) => {
+                const el = document.querySelector(sel);
+                if (!el) return;
+
+                if (val === null || val === undefined) {
+                    el.textContent = '-';
+                } else {
+                    el.textContent = `${val}${unit}`;
+                }
+            };
+
+            setWithUnit('#opt-breakfast', opt.breakfast ?? 0, '명');
+            setWithUnit('#opt-dinner', opt.dinner ?? 0, '명');
+            setWithUnit('#opt-facility', opt.facility ?? 0, '회');
+            setWithUnit('#opt-amenity', opt.amenity ?? 0, '개');
 
             loadRoomOptions(data.roomNo);
 
             // _fillDetailModal(data);
             openModal('modal-res-detail');
+
+            loadRoomOptions(data.roomNo, () => {
+                updatePreviewPrice(); // 🔥 여기서 실행
+            });
+
+            bindPriceWatcher();
         });
+    }
+
+    /* 모달 내 변경 값 탐지 */
+    const bindPriceWatcher = () => {
+        const checkin = document.querySelector('#res-edit-checkin');
+        const checkout = document.querySelector('#res-edit-checkout');
+        const room = document.querySelector('#res-edit-room');
+
+        const handler = () => updatePreviewPrice();
+
+        checkin.addEventListener('change', handler);
+        checkout.addEventListener('change', handler);
+        room.addEventListener('change', handler);
+    };
+
+    /* 요금 계산 */
+    function updatePreviewPrice() {
+
+        const checkin = document.querySelector('#res-edit-checkin').value;
+        const checkout = document.querySelector('#res-edit-checkout').value;
+        const roomNo = document.querySelector('#res-edit-room').value;
+
+        if (!checkin || !checkout || !roomNo) return;
+
+        const payload = {
+            reservationId: currentResId,
+            checkinDate: checkin,
+            checkoutDate: checkout,
+            roomNo: roomNo
+        };
+
+        _ajax('POST', '/admin/reservation/preview-price', payload, (err, data) => {
+            if (err) return;
+
+            document.querySelector('#detail-changed-amount').textContent =
+                formatCurrency(data);
+        });
+    }
+
+    /* 금액 단위 */
+    function formatCurrency(val) {
+        if (!val && val !== 0) return '-';
+        return val.toLocaleString() + '원';
     }
 
     /** 저장 */
@@ -128,10 +193,19 @@ const reservation = (() => {
     }
 
     /** 상태 변경 */
+    let currentStatus = null;
     let selectedStatus = null;
 
     document.querySelectorAll('#status-group button').forEach(btn => {
         btn.addEventListener('click', function () {
+
+            const newStatus = this.dataset.status;
+
+
+            if (currentStatus === 'Failed') {
+                showAlertModal('이미 취소된 예약은 상태 변경이 불가능합니다.');
+                return;
+            }
 
             // 1. 기존 선택 제거
             document.querySelectorAll('#status-group button')
@@ -140,24 +214,15 @@ const reservation = (() => {
             // 2. 현재 버튼 선택 표시
             this.classList.add('active');
 
+            // 선택 확인 모달
+            showAlertModal(`${newStatus === 'Waiting' ? '대기' :
+                newStatus === 'Success' ? '확정' : '취소'}되었습니다.
+                <br>(저장 버튼을 클릭하여야 반영됩니다.)`);
+
             // 3. 값 저장
             selectedStatus = this.dataset.status;
-
-            console.log("선택된 상태:", selectedStatus);
         });
     });
-
-    function setStatus(status) {
-        selectedStatus = status;
-
-        document.querySelectorAll('#status-group button').forEach(btn => {
-            btn.classList.remove('active');
-
-            if (btn.dataset.status === status) {
-                btn.classList.add('active');
-            }
-        });
-    }
 
     function renderTable(list) {
         const tbody = document.getElementById('tbody-reservations');
@@ -170,7 +235,7 @@ const reservation = (() => {
             <td>${r.roomNo}</td>
             <td>${r.checkinDate}</td>
             <td>${r.checkoutDate}</td>
-            <td>${r.status}</td>
+            <td>${STATUS_MAP(r.status)}</td>
             <td>
                 <button onclick="reservation.loadDetail('${r.reservationId}')">
                     상세
@@ -211,7 +276,7 @@ const reservation = (() => {
         }
     }
 
-    function loadRoomOptions(selectedRoomNo = null) {
+    function loadRoomOptions(selectedRoomNo = null, callback) {
         _ajax('GET', '/admin/reservation/rooms', {}, (err, list) => {
             if (err) return;
 
@@ -219,10 +284,12 @@ const reservation = (() => {
             if (!select) return;
 
             select.innerHTML = list.map(roomNo => `
-      <option value="${roomNo}" ${roomNo === selectedRoomNo ? 'selected' : ''}>
-        ${roomNo}호
-      </option>
-    `).join('');
+            <option value="${roomNo}" ${roomNo === selectedRoomNo ? 'selected' : ''}>
+                ${roomNo}호
+            </option>
+        `).join('');
+
+            if (callback) callback();
         });
     }
 
@@ -241,7 +308,6 @@ const reservation = (() => {
         init,
         updateTitle,
         changeTab,
-        renderModeUI,
         search,
         cancel,
         loadDetail,

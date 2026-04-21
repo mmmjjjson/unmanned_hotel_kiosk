@@ -93,17 +93,20 @@ public class RoomController {
 
         // 3. 예약번호 검색 (숫자일 때)
         if (keyword != null && !keyword.isBlank()) {
-            int no = Integer.parseInt(keyword);
-            List<RoomDTO> byNo = roomService.readByNo(no, floor);
-            if (byNo != null && !byNo.isEmpty()) {
-                Set<Integer> nameIds = byNo.stream()
-                        .map(RoomDTO::getRoomNo)
-                        .collect(Collectors.toSet());
+            try {
+                int no = Integer.parseInt(keyword);
 
-                result = result.stream()
-                        .filter(r -> nameIds.contains(r.getRoomNo()))
-                        .toList();
-            }
+                List<RoomDTO> byNo = roomService.readByNo(no, floor);
+                if (byNo != null && !byNo.isEmpty()) {
+                    Set<Integer> nameIds = byNo.stream()
+                            .map(RoomDTO::getRoomNo)
+                            .collect(Collectors.toSet());
+
+                    result = result.stream()
+                            .filter(r -> nameIds.contains(r.getRoomNo()))
+                            .toList();
+                }
+            } catch (NumberFormatException ignored) {}
         }
 
         // 5. 상태 검색

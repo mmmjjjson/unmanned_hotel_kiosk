@@ -8,7 +8,9 @@ import lombok.extern.log4j.Log4j2;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 @Log4j2
@@ -55,16 +57,6 @@ public class MemberReadServiceImpl implements MemberReadService{
         return dtoList;
     }
 
-    @Override
-    public List<MemberDTO> readByNum(Long id) {
-        List<Members> membersList = memberReadMapper.findCustomerByNumber(id);
-        List<MemberDTO> dtoList = new ArrayList<>();
-        for (Members members : membersList) {
-            dtoList.add(modelMapper.map(members, MemberDTO.class));
-        }
-        return dtoList;
-    }
-
     /* 포인트 복구 */
     @Override
     public void addPoint(Long memberNo, int usedPoint) {
@@ -75,5 +67,16 @@ public class MemberReadServiceImpl implements MemberReadService{
     @Override
     public void usePoint(Long memberNo, int earnedPoint) {
         memberReadMapper.usePoint(memberNo, earnedPoint);
+    }
+
+    @Override
+    public int getAllSumPayment(int id) {
+        int result = memberReadMapper.allSumPayment(id);
+        return result;
+    }
+
+    @Override
+    public LocalDate getRecentDate(int id) {
+        return memberReadMapper.recentDate(id);
     }
 }

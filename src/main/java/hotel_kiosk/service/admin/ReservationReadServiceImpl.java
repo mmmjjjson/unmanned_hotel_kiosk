@@ -1,16 +1,17 @@
 package hotel_kiosk.service.admin;
 
+import hotel_kiosk.domain.admin.RoomOptionsSummary;
 import hotel_kiosk.domain.customer.Reservations;
 import hotel_kiosk.dto.customer.ReservationsDTO;
-import hotel_kiosk.mapper.admin.MemberReadMapper;
-import hotel_kiosk.mapper.admin.MembersPointMapper;
-import hotel_kiosk.mapper.admin.ReservationReadMapper;
+import hotel_kiosk.mapper.admin.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,6 +23,8 @@ public class ReservationReadServiceImpl implements ReservationReadService {
     private final MembersPointMapper membersPointMapper;
     private final MemberReadMapper membersMapper;
     private final ModelMapper modelMapper;
+    private final RoomMapper roomMapper;
+    private final OptionMapper optionMapper;
 
     @Override
     public List<ReservationsDTO> read() {
@@ -168,5 +171,34 @@ public class ReservationReadServiceImpl implements ReservationReadService {
     @Override
     public List<Integer> getAllRoomNumbers() {
         return reservationReadMapper.findAllRoomNos();
+    }
+
+    @Override
+    public ReservationsDTO getRoomOptions(String reservationId) {
+        Reservations reservations = reservationReadMapper.findReservationByNum(reservationId);
+
+        if (reservations == null) {
+            throw new RuntimeException("예약이 존재하지 않습니다. reservationId=" + reservationId);
+        }
+
+        ReservationsDTO reservationsDTO = modelMapper.map(reservations, ReservationsDTO.class);
+        RoomOptionsSummary roomOptionsSummary = reservationReadMapper.findRoomOptions(reservationId);
+        reservationsDTO.setOptions(roomOptionsSummary);
+        log.info(reservationsDTO);
+
+        return reservationsDTO;
+    }
+
+    @Override
+    public int calculatePreviewPrice(String reservationId, int roomNo, LocalDate checkin, LocalDate checkout) {
+
+        // 1. 숙박 일수
+        long nights = ChronoUnit.DAYS.between(checkin, checkout);
+        // 2. 객실 가격
+        int basePrice = roomMapper.findPrice(roomNo);
+        int roomTotal = (int) nights * basePrice;
+        // 3. 기존 옵션 가격 유지
+        int optionTotal = optionMapper.sumOptionCharge(reservationId);
+        return roomTotal + optionTotal;
     }
 }

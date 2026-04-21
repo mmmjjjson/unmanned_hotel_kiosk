@@ -22,14 +22,17 @@
             <input type="text" id="res-keyword" placeholder="예약번호 / 고객명 검색"
                    th:value="${param.keyword}">
         </div>
+        <div class="btn-title">
+            <span>체크인 날짜</span>
+        </div>
         <input type="date" id="res-date" class="flt-select"
                th:value="${param.date}">
         <select id="res-status" class="flt-select">
             <option value="">전체 상태</option>
-            <option value="Waiting" th:selected="${param.payStatus == 'Waiting'}">대기</option>
-            <option value="Success" th:selected="${param.payStatus == 'Success'}">결제 확정</option>
-            <option value="Refund" th:selected="${param.payStatus == 'Refund'}">환불</option>
-            <option value="Failed" th:selected="${param.payStatus == 'Failed'}">취소</option>
+            <option value="Reserved" th:selected="${param.status == 'Reserved'}">예약</option>
+            <option value="In" th:selected="${param.status == 'In'}">체크인</option>
+            <option value="Out" th:selected="${param.status == 'Out'}">체크아웃</option>
+            <option value="Cancelled" th:selected="${param.status == 'Cancelled'}">취소</option>
         </select>
         <button class="btn btn-primary" onclick="reservation.search()">검색</button>
     </div>
@@ -58,15 +61,14 @@
                     <td th:text="${r.checkinDate}">03/12</td>
                     <td th:text="${r.checkoutDate}">03/14</td>
                     <td>
-              <span class="badge"
-                    th:classappend="${r.payStatus == 'Success' ? 'badge-blue' :
-                       r.payStatus == 'Waiting' ? 'badge-yellow' :
-                       r.payStatus == 'Refund'  ? 'badge-orange' :
-                       r.payStatus == 'Failed'  ? 'badge-red' : ''}"
-                    th:text="${r.payStatus == 'Success' ? '결제 완료' :
-                         r.payStatus == 'Waiting' ? '대기' :
-                         r.payStatus == 'Refund'  ? '환불' :
-                         r.payStatus == 'Failed'  ? '실패' : '-'}">확정</span>
+                      <span class="badge"
+                            th:classappend="${r.status == 'Reserved' ? 'badge-blue' :
+                               r.status == 'In' ? 'badge-yellow' :
+                               r.status == 'Out'  ? 'badge-orange' : 'badge-red'}"
+                            th:text="${r.status == 'Reserved' ? '예약' :
+                                 r.status == 'In' ? '체크인' :
+                                 r.status == 'Out'  ? '체크아웃' : '실패'}">확정
+                      </span>
                     </td>
                     <td>
                         <button class="btn btn-ghost btn-xs"

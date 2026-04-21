@@ -17,8 +17,6 @@ const statistic = (() => {
 
         updateChartTitle(unit);
 
-        console.log(startDate, endDate, unit);
-
 /*        // 1. 유효성 체크
         if (!startDate || !endDate) {
             alert("기간을 선택하세요");
@@ -39,8 +37,6 @@ const statistic = (() => {
                 return;
             }
 
-            console.log("통계 결과:", data);
-
             // 3. 화면 갱신
             renderStatSummary(data);
         });
@@ -60,14 +56,6 @@ const statistic = (() => {
 
     function renderStatSummary(data) {
         if (!data) return;
-
-        console.log(data.totalRevenue)
-        console.log(data.avgOccupancy)
-        console.log(data.totalCheckIn)
-        console.log(data.checkInGrowth)
-        console.log(data.revenueGrowth)
-        console.log(data.roomRates)
-        console.log(data.optionRates)
 
         document.getElementById('totalRevenue').innerText =
             `₩${Math.floor((data.totalRevenue || 0) / 10000)}만`;
@@ -166,7 +154,6 @@ const statistic = (() => {
 
     function renderPaymentChart(data) {
         const container = document.getElementById('paymentChart');
-        console.log(container)
         // 기존 제거 (중요)
         container.innerHTML = '';
 
@@ -183,8 +170,6 @@ const statistic = (() => {
         data.forEach(bar => {
             const col = document.createElement('div');
             col.className = 'bar-col';
-            console.log(bar)
-
             col.innerHTML = `
             <div class="bar-fill ${bar.isGold ? 'gold' : ''}"
                  style="height:${bar.height || 0}%"></div>
@@ -203,8 +188,6 @@ const statistic = (() => {
         fetch(`/admin/statistic/search?unit=${unit}&startDate=${startDate}&endDate=${endDate}`)
             .then(res => res.json())
             .then(data => {
-
-                console.log("응답 데이터:", data);
 
                 renderPaymentChart(data.paymentRevenues);
 

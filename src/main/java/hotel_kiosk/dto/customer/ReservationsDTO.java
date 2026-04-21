@@ -1,5 +1,6 @@
 package hotel_kiosk.dto.customer;
 
+import hotel_kiosk.domain.admin.RoomOptionsSummary;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -34,4 +35,7 @@ public class ReservationsDTO {
 
     // 객실명
     private String roomName;
+
+    // 옵션 정보
+    private RoomOptionsSummary options;
 }

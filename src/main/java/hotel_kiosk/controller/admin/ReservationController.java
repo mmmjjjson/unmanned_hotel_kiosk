@@ -1,6 +1,9 @@
 package hotel_kiosk.controller.admin;
 
+import hotel_kiosk.domain.admin.RoomOptionsSummary;
+import hotel_kiosk.dto.admin.PricePreviewDTO;
 import hotel_kiosk.dto.customer.ReservationsDTO;
+import hotel_kiosk.mapper.admin.ReservationReadMapper;
 import hotel_kiosk.service.admin.MemberReadService;
 import hotel_kiosk.service.admin.MembersPointService;
 import hotel_kiosk.service.admin.ReservationReadService;
@@ -20,8 +23,7 @@ import java.util.*;
 @RequiredArgsConstructor
 public class ReservationController {
     private final ReservationReadService reservationReadService;
-    private final MembersPointService membersPointService;
-    private final MemberReadService memberReadService;
+    private final ReservationReadMapper reservationReadMapper;
 
     @GetMapping
     public String reservation(Model model) {
@@ -36,7 +38,13 @@ public class ReservationController {
     @ResponseBody
     public ReservationsDTO readOne(@PathVariable(required = false) String reservationId) {
         log.info("readOne...");
-        return reservationReadService.readByNum(reservationId);
+
+        ReservationsDTO reservationsDTO = reservationReadService.readByNum(reservationId);
+        RoomOptionsSummary roomOptionsSummary = reservationReadMapper.findRoomOptions(reservationId);
+        log.info(roomOptionsSummary);
+        reservationsDTO.setOptions(roomOptionsSummary);
+        log.info(reservationsDTO);
+        return reservationsDTO;
     }
 
     @GetMapping("/search")
@@ -152,5 +160,21 @@ public class ReservationController {
         reservationReadService.processRefund(reservationId);
 
         return ResponseEntity.ok("환불 완료");
+    }
+
+    @PostMapping("/preview-price")
+    @ResponseBody
+    public int previewPrice(@RequestBody PricePreviewDTO dto) {
+
+        int total = reservationReadService.calculatePreviewPrice(
+                dto.getReservationId(),
+                dto.getRoomNo(),
+                dto.getCheckinDate(),
+                dto.getCheckoutDate()
+        );
+
+        log.info(total);
+
+        return total;
     }
 }
