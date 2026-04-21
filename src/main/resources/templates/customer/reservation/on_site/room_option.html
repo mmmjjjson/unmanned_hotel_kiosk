@@ -505,6 +505,10 @@
         console.log('추가 숙박 기간: ' + period)
     }
 
+    document.querySelector('.room-photo').innerHTML =
+        `<img src="${selectedRoom.imageUrl}" alt="${selectedRoom.roomName}"
+          style="width:100%; height:100%; object-fit:cover; border-radius:1.5cqw;">`;
+
     const description = roomDescription[selectedRoom.roomNo] || ''
     document.querySelector('.room-summary').textContent = description
     document.querySelector('.room-size').textContent = selectedRoom.area + '㎡ / ' + selectedRoom.bedType + ' / 최대 ' + selectedRoom.maxPeople + '명'

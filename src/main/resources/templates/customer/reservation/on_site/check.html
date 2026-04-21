@@ -310,7 +310,8 @@
       html += `
       <div class="room-card" id="room-${r.room.roomNo}">
     <div class="room-photo">
-        <span class="room-photo-label">객실 사진</span>
+        <img src="${r.room.imageUrl}" alt="${r.room.roomName}"
+         style="width:100%; height:100%; object-fit:cover; border-radius:1.5cqw;">
     </div>
     <div class="room-info-col">
         <div class="room-name-row">

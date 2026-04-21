@@ -35,6 +35,16 @@ VALUES (1101, '스탠다드 시티', 'Standard', 'City', 11, 150000, 2, '더블 
        (1304, '스위트 더블 오션', 'Suite', 'Ocean', 13, 330000, 4, '킹 2', 55.0, 4.8, 'active'),
        (1401, '로얄 스위트 오션', 'Suite', 'Ocean', 14, 450000, 5, '킹 2', 65.0, 5.0, 'active');
 
+-- 3-1. 객실 이미지 정보
+update room_master
+set image_url = CASE room_view
+                    WHEN 'City' THEN '/img/hotel_city.jpeg'
+                    WHEN 'Ocean' THEN '/img/hotel_ocean.jpeg'
+                    WHEN 'Mountain' THEN '/img/hotel_mountain.jpeg'
+                    WHEN 'Lake' THEN '/img/hotel_lake.jpeg'
+    END
+WHERE room_view IN ('City', 'Ocean', 'Mountain', 'Lake');
+
 -- 4. 객실 상태 (room_status)
 INSERT INTO room_status (room_no, current_status)
 VALUES (1101, 'Available'),
@@ -80,8 +90,8 @@ VALUES (1101, 1, 'Out', '2026-03-30', '2026-04-01', 2, 0, 'Success'),
 -- 6. 요금 정책 (pricing_policy)
 INSERT INTO pricing_policy (policy_name, repeat_type, repeat_value, start_date, end_date, discount_rate)
 VALUES ('요일 정책', 'Weekly', '1,2,3,4,5,6,7', '2000-01-01', '2099-12-31', 0), -- 요일정책 기본값 0 설정
-       ('주말 할증', 'Weekly', '6,7', '2026-01-01', '2026-12-31', 1.2), -- 토/일 20% 할증
-       ('봄 성수기', 'None', NULL, '2026-03-28', '2026-04-05', 1.15),   -- 봄 성수기 15% 할증
+       ('주말 할증', 'Weekly', '6,7', '2026-01-01', '2026-12-31', 1.2),         -- 토/일 20% 할증
+       ('봄 성수기', 'None', NULL, '2026-03-28', '2026-04-05', 1.15),           -- 봄 성수기 15% 할증
        ('비수기 할인', 'None', NULL, '2026-05-01', '2026-06-30', 0.9);
 
 -- 비수기 10% 할인

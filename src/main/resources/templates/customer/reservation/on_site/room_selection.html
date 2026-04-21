@@ -485,15 +485,30 @@
             return
         }
 
+        // 선택한 객실 우선 정렬
+        displayRooms.sort((a, b) => {
+            const aSelected = selectedRoomNos.indexOf(a.roomNo) !== -1
+            const bSelected = selectedRoomNos.indexOf(b.roomNo) !== -1
+            if (aSelected && !bSelected) return -1
+            if (!aSelected && bSelected) return 1
+            return 0
+        })
+
+
         for (let i = 0; i < displayRooms.length; i++) {
             const r = displayRooms[i]
+            console.log(r)
             const isSelected = selectedRoomNos.indexOf(r.roomNo) !== -1
             const btnStyle = isSelected ? 'background: var(--green);' : '';
             const btnText = isSelected ? '✓ 선택 취소' : '예약하기';
             html += `
             <div class="room-card">
                 <div class="room-photo">
-                    <span class="room-photo-placeholder">객실 사진</span>
+                    ${r.imageUrl
+                ? `<img src="${r.imageUrl}" alt="${r.roomName}"
+               style="width:100%; height:100%; object-fit:cover;">`
+                : `<span class="room-photo-placeholder"></span>`
+            }
                     <span class="room-view-badge">${r.roomView}</span>
                 </div>
                 <div class="room-body">
