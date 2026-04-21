@@ -63,7 +63,7 @@
         .btn-search:hover  { background: var(--green-light); }
         .btn-search:active { transform: scale(0.99); }
 
-        /* 키패드 오버레이 */
+        /* 키패드 */
         #keypadOverlay {
             position: fixed;
             display: none;
@@ -187,7 +187,7 @@
     </div>
 </div>
 
-<!-- 키패드: body 직속, position:fixed로 kiosk 위에 오버레이 -->
+<!-- 키패드 -->
 <div id="keypadOverlay" onclick="overlayClick(event)">
     <div id="keypadPanel">
         <div class="kp-header">
@@ -310,7 +310,7 @@
         document.getElementById('kpAlertModal').classList.add('hidden');
     }
 
-    /* pointerdown 래퍼 (터치/마우스 통합) */
+    /* pointerdown (터치/마우스 통합) */
     function pdPress(e, d) { e.preventDefault(); kpPress(d); }
     function pdDel(e)      { e.preventDefault(); kpDel(); }
     function pdClear(e)    { e.preventDefault(); kpClear(); }
@@ -381,7 +381,7 @@
         document.getElementById('noReservationModal').classList.add('hidden');
     }
 
-    /* 키보드 입력 처리 (키오스크 물리 키보드) */
+    /* 키오스크 키보드 입력 처리 */
     document.addEventListener('DOMContentLoaded', function() {
         document.addEventListener('keydown', function(e) {
             if (!document.getElementById('keypadOverlay').classList.contains('open')) return;

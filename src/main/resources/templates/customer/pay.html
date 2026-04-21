@@ -542,7 +542,7 @@
                 결제 금액 : <span id="completeAmount" style="font-size:4cqw; font-weight:700; color:var(--green);"></span>
             </div>
             <div class="modal-btns" style="grid-template-columns: 1fr;">
-                <button class="btn-modal-yes" onclick="window.location.href='/JHotel/main'">확 인</button>
+                <button class="btn-modal-yes" onclick="window.location.href=getAfterPayUrl()">확 인</button>
             </div>
         </div>
     </div>
@@ -618,6 +618,11 @@
 </div>
 
 <script>
+    // 결제 완료 후 이동할 URL (재결제 또는 일반결제)
+    function getAfterPayUrl() {
+        return sessionStorage.getItem('afterPayUrl') || '/JHotel/main';
+    }
+
     function showPayAlert(msg) {
         document.getElementById('payAlertMsg').textContent = msg
         document.getElementById('payAlertModal').classList.remove('hidden')
@@ -852,9 +857,6 @@
 
     renderPayRoomInfo()
 
-    // function doPay() {
-    //     document.getElementById('receiptModal').classList.remove('hidden');
-    // }
     function doPay() {
         const activeBtn = document.querySelector('.pay-method-btn.active')
         const method = activeBtn ? activeBtn.textContent.trim() : ''
@@ -868,7 +870,7 @@
         }
     }
 
-    // 카드 결제 fetch → 서버 저장 → 영수증 모달
+    // 카드 결제 fetch -> 서버 저장 -> 영수증 모달
     function doCardPay() {
         const reservationId = preReservation?.reservationId || ''
         const roomPrice     = parseInt(sessionStorage.getItem('roomPrice') || '0')
@@ -891,7 +893,7 @@
             .then(res => res.text())
             .then(result => {
                 if (result === 'success') {
-                    openReceiptConfirmModal()   // 영수증 출력 여부 모달
+                    openReceiptConfirmModal()  // 영수증 출력 여부 모달
                 } else {
                     showPayAlert('결제 처리 중 오류가 발생했습니다.')
                 }
@@ -907,7 +909,7 @@
     // 아니오 바로 홈으로
     function skipReceipt() {
         document.getElementById('receiptConfirmModal').classList.add('hidden')
-        window.location.href = '/JHotel/main'
+        window.location.href = getAfterPayUrl();
     }
 
     // 예 -> 영수증 모달
@@ -936,7 +938,7 @@
     // 영수증 확인 후 홈으로
     function goHomeFromReceipt() {
         document.getElementById('receiptModal').classList.add('hidden')
-        window.location.href = '/JHotel/main'
+        window.location.href = getAfterPayUrl();
     }
 
     // 포인트 키패드

@@ -329,13 +329,6 @@
 
     </div>
 
-    <!-- 테스트용 상태 전환 -->
-<!--    <div class="state-switcher">-->
-<!--        <button class="state-btn on" id="btnA" onclick="setState('a')">a</button>-->
-<!--        <button class="state-btn"    id="btnB" onclick="setState('b')">b</button>-->
-<!--        <button class="state-btn"    id="btnC" onclick="setState('c')">c</button>-->
-<!--    </div>-->
-
     <!-- 주차 등록 여부 모달 -->
     <div class="modal-overlay hidden" id="parkingModal">
         <div class="modal-box">
@@ -360,6 +353,15 @@
         </div>
     </div>
 
+    <!-- 재결제 오류 알림 모달 -->
+    <div class="modal-overlay hidden" id="repayErrorModal">
+        <div class="modal-box">
+            <span class="modal-msg" id="repayErrorMsg">재결제 정보를 불러오는 중 오류가 발생했습니다.</span>
+            <div class="modal-btns" style="grid-template-columns: 1fr;">
+                <button class="btn-modal-yes" onclick="closeRepayErrorModal()">확 인</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script th:inline="javascript">
@@ -384,9 +386,14 @@
         if (activeBtn)   activeBtn.classList.add('on');
     }
 
+    function openRepayErrorModal(msg) {
+        document.getElementById('repayErrorMsg').textContent = msg || '오류가 발생했습니다. 관리자에게 문의 해주세요.';
+        document.getElementById('repayErrorModal').classList.remove('hidden');
+    }
+
     function initCheckinState() {
-        // Refund면 날짜 무관하게 재결제 상태
-        if (payStatus === 'Refund') {
+        // Success 제외(Refund, Waiting, Failed) 재결제
+        if (payStatus !== 'Success') {
             setState('c');
             return;
         }
@@ -455,13 +462,18 @@
             if (result === "success") {
                 window.location.href = "/JHotel/main";
             } else {
-                alert("체크인 처리 중 오류가 발생했습니다.");
+                openRepayErrorModal("오류가 발생했습니다. 관리자에게 문의 해주세요.");
             }
         })
         .catch(function() {
-            alert("서버와 통신 중 오류가 발생했습니다.");
+            openRepayErrorModal("오류가 발생했습니다. 관리자에게 문의 해주세요.");
         });
     }
+
+    function closeRepayErrorModal() {
+        document.getElementById('repayErrorModal').classList.add('hidden');
+    }
+
     function doRepay() {
         fetch("/JHotel/checkin/repay-info?reservationId=" + reservationId)
             .then(function(res) { return res.json(); })
@@ -474,10 +486,14 @@
                 sessionStorage.setItem('checkoutDate',  data.checkoutDate);
                 sessionStorage.setItem('guestInfo',     JSON.stringify(data.guestInfo));
                 sessionStorage.setItem('paySource',     'repay');
+
+                // 재결제 완료 후 돌아올 URL(체크인 페이지)
+                sessionStorage.setItem('afterPayUrl', '/JHotel/checkin/reservation_detail?reservationId=' + reservationId);
+
                 window.location.href = '/JHotel/pay';
             })
             .catch(function() {
-                alert('재결제 정보를 불러오는 중 오류가 발생했습니다.');
+                openRepayErrorModal('오류가 발생했습니다. 관리자에게 문의 해주세요.');
             });
     }
     function goHome()    { alert('메인 화면으로 이동'); }
