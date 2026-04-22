@@ -17,19 +17,25 @@ public class EmailAuthServiceImpl implements EmailAuthService {
     /* 인증 번호 저장 */
     @Override
     public void saveAuthCode(String email, String code) {
-        String key = "AUTH:" + email;
-        String sendKey = "AUTH:COUNT:" + email;
+        try {
+            String key = "AUTH:" + email;
+            String sendKey = "AUTH:COUNT:" + email;
 
-        // 이미 보낸 경우 체크
-        if (Boolean.TRUE.equals(redisTemplate.hasKey(sendKey))) {
-            Long ttl = redisTemplate.getExpire(sendKey);
-            throw new RuntimeException("잠시 후 다시 시도하세요 (" + ttl + "초)");
+            // 이미 보낸 경우 체크
+            if (Boolean.TRUE.equals(redisTemplate.hasKey(sendKey))) {
+                Long ttl = redisTemplate.getExpire(sendKey);
+                ttl = (ttl == null) ? 0 : ttl;
+                throw new RuntimeException("잠시 후 다시 시도하세요 (" + ttl + "초)");
+            }
+
+            redisTemplate.opsForValue().set(key, code, EXPIRE_TIME, TimeUnit.MINUTES);
+
+            // 1분 재전송 제한
+            redisTemplate.opsForValue().set(sendKey, "1", 1, TimeUnit.MINUTES);
+        } catch (Exception e) {
+            log.error("Redis 연결 실패", e);
+            throw new RuntimeException("인증 서비스 사용 불가 (Redis 미연결)");
         }
-
-        redisTemplate.opsForValue().set(key, code, EXPIRE_TIME, TimeUnit.MINUTES);
-
-        // 1분 재전송 제한
-        redisTemplate.opsForValue().set(sendKey, "1", 1, TimeUnit.MINUTES);
     }
 
     /* 인증 번호 조회 */
@@ -58,6 +64,11 @@ public class EmailAuthServiceImpl implements EmailAuthService {
 
         // 시도 횟수 증가
         Long count = redisTemplate.opsForValue().increment(countKey);
+
+        // 처음 생성될 때 TTL 설정
+        if (count != null && count == 1) {
+            redisTemplate.expire(countKey, 5, TimeUnit.MINUTES);
+        }
 
         if (count != null && count > 5) {
             deleteAuthCode(email);
