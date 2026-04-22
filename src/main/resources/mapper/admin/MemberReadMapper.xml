@@ -86,6 +86,7 @@
         FROM reservations
         WHERE member_no = #{memberNo}
           AND check_in_at IS NOT NULL
+          AND status in ('In', 'Out')
         ORDER BY check_in_at DESC
         LIMIT 1;
     </select>
