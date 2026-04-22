@@ -99,7 +99,7 @@ public class ReservationController {
                     .toList();
         }
 
-        log.info(ResponseEntity.ok(result));
+        log.info(result);
 
         return ResponseEntity.ok(result.stream()
                 .distinct()
