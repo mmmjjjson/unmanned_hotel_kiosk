@@ -26,14 +26,14 @@
         SELECT *
         FROM hotel_kiosk.room_master m JOIN hotel_kiosk.room_status s
         ON m.room_no = s.room_no
-        WHERE m.room_name = #{roomName} AND m.room_floor = #{roomFloor}
+        WHERE m.room_name LIKE CONCAT('%', #{roomName}, '%') AND m.room_floor = #{roomFloor}
     </select>
     <!-- 객실 조회 (객실번호) -->
     <select id="findRoomByNo" resultType="hotel_kiosk.domain.admin.RoomMaster">
         SELECT *
         FROM hotel_kiosk.room_master m JOIN hotel_kiosk.room_status s
         ON m.room_no = s.room_no
-        WHERE m.room_no = #{roomNo} AND m.room_floor = #{roomFloor}
+        WHERE m.room_no LIKE CONCAT('%', #{roomNo}, '%') AND m.room_floor = #{roomFloor}
     </select>
     <!-- 객실 조회 (객실번호) -->
     <select id="findOneRoomByNo" resultType="hotel_kiosk.domain.admin.RoomMaster">
@@ -83,4 +83,10 @@
         DELETE FROM hotel_kiosk.room_status
         WHERE room_no = #{roomNo}
     </delete>
+
+    <select id="findPrice">
+        SELECT base_price
+        FROM room_master
+        WHERE room_no = #{roomNo}
+    </select>
 </mapper>

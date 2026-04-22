@@ -11,21 +11,17 @@ const stock = (() => {
     function search() {
         const keyword = document.querySelector('#search-keyword')?.value.trim();
         const status = document.querySelector('#search-status')?.value;
-        console.log(keyword)
-        console.log(status)
 
         const params = new URLSearchParams();
 
         if (keyword) params.append("keyword", keyword);
 
         const statusMap = {
-            DANGER: "Warning",
             WARNING: "Shortage",
             NORMAL: "Clear"
         };
 
         if (status) params.append("status", statusMap[status]);
-        console.log(params.toString());
 
         _ajax('GET', `/admin/stock/search?${params.toString()}`, {}, (err, data) => {
             if (err) {
@@ -51,7 +47,6 @@ const stock = (() => {
             stockCount: document.querySelector('#inv-qty')?.value,
             minStock: document.querySelector('#inv-min')?.value,
         };
-        console.log(payload);
         _ajax('POST', '/admin/stock', payload, (err) => {
             if (err) { showAlertModal('등록이 실패되었습니다. 다시 시도해주세요.'); return; }
             document.querySelector('#inv-name').value = '';
@@ -64,7 +59,6 @@ const stock = (() => {
 
     function update() {
         const id = document.querySelector('#inv-edit-id')?.value;
-        console.log(id)
 
         if (!id) {
             alert("잘못된 접근입니다. (ID 없음)");
@@ -75,7 +69,6 @@ const stock = (() => {
             stockCount: document.querySelector('#inv-edit-qty')?.value,
             minStock: document.querySelector('#inv-edit-min')?.value,
         };
-        console.log(payload);
         _ajax('PUT', `/admin/stock/${id}`, payload, (err) => {
             if (err) {
                 console.log(err);
@@ -96,11 +89,9 @@ const stock = (() => {
             const pct = Math.min(100, Math.round(item.stockCount / item.minStock * 100));
 
             const { color, badge, badgeCls } =
-                item.stockCount < item.minStock * 0.5
+                item.stockCount < item.minStock
                     ? { color: 'var(--c-red)', badge: '부족', badgeCls: 'badge-red' }
-                    : item.stockCount < item.minStock
-                        ? { color: 'var(--c-yellow)', badge: '경고', badgeCls: 'badge-yellow' }
-                        : { color: 'var(--c-green)', badge: '정상', badgeCls: 'badge-green' };
+                    : { color: 'var(--c-green)', badge: '정상', badgeCls: 'badge-green' };
 
             return `
         <div class="inv-item">

@@ -61,15 +61,6 @@ class AdminMapperTest {
     }
 
     @Test
-    void selectByNumber() {
-        Long number = 0L;
-        List<Members> membersList = memberReadMapper.findCustomerByNumber(number);
-        for (Members members : membersList) {
-            log.info(members);
-        }
-    }
-
-    @Test
     void insertRoom() {
         RoomMaster roomMaster = RoomMaster.builder()
                 .roomNo(1001)
@@ -287,5 +278,11 @@ class AdminMapperTest {
     void countReservationTest() {
         ReservationSummaryDTO result = dashboardMapper.countReservation();
         log.info(result);
+    }
+
+    @Test
+    void findRoomOptionsTest() {
+        String id = "260705-586025";
+        log.info(reservationReadMapper.findRoomOptions(id));
     }
 }

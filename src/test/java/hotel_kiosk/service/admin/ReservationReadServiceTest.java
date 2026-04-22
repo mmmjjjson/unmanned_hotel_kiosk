@@ -68,4 +68,11 @@ class ReservationReadServiceTest {
                 .build();
         reservationReadService.modify(reservationDTO);
     }
+
+    @Test
+    void testOption() {
+        String id = "260330-733406";
+        ReservationsDTO reservationDTO = reservationReadService.getRoomOptions(id);
+        log.info(reservationDTO);
+    }
 }

@@ -4,12 +4,11 @@
 const customer = (() => {
     function search() {
         const keyword = document.querySelector('#cust-keyword')?.value.trim();
-        console.log(keyword)
         if (!keyword) {
             alert("검색어를 입력하세요");
             return;
         }
-        _ajax('GET', `/admin/customer/search?keyword=${encodeURIComponent(keyword)}`, { keyword }, (err, data) => {
+        _ajax('GET', `/admin/customer/search`, { keyword }, (err, data) => {
             if (err) {
                 console.log(err)
                 return;
@@ -19,7 +18,6 @@ const customer = (() => {
     }
 
     function loadDetail(id) {
-        console.log('clicked id: ', id)
         _ajax('GET', `/admin/customer/${id}`, {}, (err, data) => {
             if (err) return;
             const set = (sel, val) => {
@@ -27,18 +25,27 @@ const customer = (() => {
                 if (el) el.textContent = val ?? '-';
             };
             set('#cust-name',    data.memberName);
-            console.log(data.memberName)
-            set('#cust-phone',   data.memberPhone);
-            console.log(data.memberPhone)
+            set('#cust-phone', formatPhone(data.memberPhone));
             set('#cust-birth',   data.memberBirth);
-            console.log(data.memberBirth)
             set('#cust-cnt',     data.reservationCount + '회');
-            console.log(data.reservationCount)
             set('#cust-pay',     '₩' + Number(data.totalPayment).toLocaleString());
             set('#cust-point',   data.memberPoint + ' pt');
-            console.log(data.memberPoint)
             set('#cust-visit',   data.lastVisit);
         });
+    }
+
+    function formatPhone(phone) {
+        if (!phone) return '-';
+        const cleaned = phone.replace(/\D/g, '');
+
+        if (cleaned.startsWith('02')) {
+            return cleaned.replace(/(\d{2})(\d{3,4})(\d{4})/, '$1-$2-$3');
+        } else if (cleaned.length === 11) {
+            return cleaned.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3');
+        } else if (cleaned.length === 10) {
+            return cleaned.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3');
+        }
+        return phone;
     }
 
     function renderList(list) {
@@ -47,7 +54,7 @@ const customer = (() => {
         tbody.innerHTML = list.map(c => `
       <tr onclick="selectRow(this);customer.loadDetail('${c.memberNo}')">
         <td>${c.memberName}</td>
-        <td>${c.memberPhone}</td>
+        <td>${formatPhone(c.memberPhone)}</td>
         <td>${c.reservationCount}회</td>
       </tr>`).join('');
     }

@@ -20,14 +20,14 @@
     <select id="findStockByWarning" resultType="hotel_kiosk.domain.admin.Stocks">
         SELECT *
         FROM hotel_kiosk.stocks
-        WHERE stock_status = 'Shortage' OR stock_status = 'Warning'
+        WHERE stock_status = 'Shortage'
     </select>
 
     <!-- 재고 품목 조회 -->
     <select id="findStockByName" resultType="hotel_kiosk.domain.admin.Stocks">
         SELECT *
         FROM hotel_kiosk.stocks
-        WHERE stock_name = #{stockName}
+        WHERE stock_name LIKE CONCAT('%', #{stockName}, '%')
     </select>
 
     <!-- 재고 상태 조회 -->
@@ -59,7 +59,6 @@
         UPDATE hotel_kiosk.stocks
         SET stock_status = CASE
         WHEN stock_count >= min_stock THEN 'Clear'          -- 양호
-        WHEN (min_stock / 4) > stock_count THEN 'Warning'   -- 경고
         WHEN min_stock > stock_count THEN 'Shortage'        -- 부족
         END;
     </update>

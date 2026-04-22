@@ -49,7 +49,6 @@ const room = (() => {
         const floor = btn.dataset.floor;
         _ajax('GET', `/admin/room/${floor}`, { floor }, (err, data) => {
             if (err) return;
-            console.log(floor);
             renderGrid(data);
         });
     }
@@ -75,15 +74,9 @@ const room = (() => {
     }
 
     function openDetail(id, no) {
-        console.log(id);
-        console.log(no);
         _ajax('GET', `/admin/room/${id}/${no}`, {}, (err, data) => {
             if (err) return;
-
-            console.log(id)
-            console.log(no)
             currentRoomId = no;
-            console.log(data.currentStatus);
 
             document.getElementById('rd-no').textContent = data.roomNo;
             document.getElementById('rd-name').value = data.roomName;
@@ -109,8 +102,6 @@ const room = (() => {
         const status = document.querySelector('#room-type-filter')?.value;
         const floor = getCurrentFloor();
 
-        console.log(keyword, status, floor)
-
         const params = new URLSearchParams();
 
         if (keyword) {
@@ -124,8 +115,6 @@ const room = (() => {
         if (floor != null) {
             params.append("floor", floor);
         }
-
-        console.log(params.toString());
 
         _ajax('GET', `/admin/room/search?${params.toString()}`, {}, (err, data) => {
             if (err) return;
@@ -183,10 +172,6 @@ const room = (() => {
         };
 
         const floor = getCurrentFloor(); // 현재 층 필요
-
-        console.log(floor)
-        console.log("수정 payload:", payload);
-        console.log(floor, currentRoomId)
         _ajax('PUT', `/admin/room/${floor}/${currentRoomId}`, payload, (err) => {
             if (err) {showAlertModal('수정이 실패하였습니다. 다시 시도해주세요.');return;}
 
@@ -204,12 +189,9 @@ const room = (() => {
             alert("삭제할 객실 ID가 없습니다.");
             return;
         }
-        console.log(id);
         _ajax('DELETE', `/admin/room/${id}`, {}, (err, data) => {
             if (err?.status === 409) { openModal('modal-room-delete-check'); return; }
             if (err) { showAlertModal('삭제가 실패되었습니다. 다시 시도해주세요.'); return; }
-            console.log(id);
-            console.log(data);
             showAlertModal("객실 삭제가 완료되었습니다.")
             closeModal('modal-room-detail');
             const floor = getCurrentFloor();

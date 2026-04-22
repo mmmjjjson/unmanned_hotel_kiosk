@@ -3,6 +3,7 @@ package hotel_kiosk.dto.customer;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.util.Date;
 
 
 @Data
@@ -18,4 +19,7 @@ public class MemberDTO {
     private LocalDate regDate; // 고객 등록일
     private int reservationCount; // 예약 횟수
     private int memberPoint; // 고객 보유 포인트
+
+    private int totalPayment; // 누적 금액
+    private LocalDate lastVisit;    // 최근 방문일
 }

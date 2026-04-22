@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml"
       th:replace="~{admin/layout/layout :: page(title='재고 관리', content=~{::main}, pageScript=~{::script})}">
 <head></head>
 <body>
@@ -13,8 +13,7 @@
 
     <select id="search-status" class="flt-select">
       <option value="">전체</option>
-      <option value="DANGER">부족</option>
-      <option value="WARNING">경고</option>
+      <option value="WARNING">부족</option>
       <option value="NORMAL">정상</option>
     </select>
     <button class="btn btn-primary" onclick="stock.search()">검색</button>
@@ -87,7 +86,7 @@
     </div>
 
     <!-- 등록 -->
-    <div class="card">
+    <div class="card" sec:authorize="hasRole('SUPER')">
       <div class="card-head"><span class="card-title">재고 등록</span></div>
 
       <div class="card-body">
@@ -126,7 +125,7 @@
 
         <div class="form-row">
           <label for="inv-edit-title">품목명</label>
-          <input id="inv-edit-title" placeholder="품목명 입력">
+          <input id="inv-edit-title" placeholder="품목명 입력" th:attr="readonly=${!#authorization.expression('hasRole(''SUPER'')')}">
         </div>
 
         <div class="form-row">
@@ -136,7 +135,7 @@
 
         <div class="form-row">
           <label for="inv-edit-min">최소 수량</label>
-          <input type="number" id="inv-edit-min" placeholder="최소 수량 입력">
+          <input type="number" id="inv-edit-min" placeholder="최소 수량 입력" th:attr="readonly=${!#authorization.expression('hasRole(''SUPER'')')}">
         </div>
       </div>
 

@@ -33,4 +33,6 @@ public interface RoomMapper {
     /* 객실 삭제 */
     void deleteRoomMaster(int roomNum);
     void deleteRoomStatus(int roomNum);
+
+    int findPrice(int roomNo);
 }

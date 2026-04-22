@@ -49,4 +49,10 @@
         FROM option_master
         WHERE option_id = #{optionId}
     </select>
+    
+    <select id="sumOptionCharge">
+        SELECT IFNULL(SUM(option_charge), 0)
+        FROM options_record
+        WHERE idx = #{reservationId}
+    </select>
 </mapper>

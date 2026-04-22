@@ -10,7 +10,7 @@
   <div class="toolbar">
     <div class="search-wrap" style="max-width:400px">
       <span class="ico">🔍</span>
-      <input type="text" id="cust-keyword" placeholder="고객명 / 연락처 / 예약번호 검색"
+      <input type="text" id="cust-keyword" placeholder="고객명 / 연락처 검색"
              th:value="${param.keyword}">
     </div>
     <button class="btn btn-primary" onclick="customer.search()">검색</button>
@@ -30,7 +30,10 @@
               th:onclick="'selectRow(this);customer.loadDetail(\'' + ${c.memberNo} + '\')'"
               th:data-id="${c.memberNo}">
             <td th:text="${c.memberName}">최지훈</td>
-            <td th:text="${c.memberPhone}">010-4567-8901</td>
+            <td th:text="${#strings.length(c.memberPhone) == 11}
+    ? ${c.memberPhone.substring(0,3) + '-' + c.memberPhone.substring(3,7) + '-' + c.memberPhone.substring(7)}
+    : ${c.memberPhone}">
+            </td>
             <td th:text="${c.reservationCount} + '회'">6회</td>
           </tr>
           <tr th:if="${#lists.isEmpty(customers)}">

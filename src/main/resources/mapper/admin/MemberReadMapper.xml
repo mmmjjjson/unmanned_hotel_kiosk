@@ -37,7 +37,7 @@
         SELECT *
         FROM hotel_kiosk.members m JOIN hotel_kiosk.reservations r
         ON m.member_no = r.member_no
-        WHERE m.member_name = #{memberName}
+        WHERE m.member_name LIKE CONCAT('%', #{memberName}, '%')
     </select>
 
     <!-- 고객 조회 (연락처) -->
@@ -45,15 +45,7 @@
         SELECT *
         FROM hotel_kiosk.members m JOIN hotel_kiosk.reservations r
         ON m.member_no = r.member_no
-        WHERE m.member_phone = #{memberPhone}
-    </select>
-
-    <!-- 고객 조회 (예약 번호) -->
-    <select id="findCustomerByNumber" resultType="hotel_kiosk.domain.customer.Members">
-        SELECT *
-        FROM hotel_kiosk.members m JOIN hotel_kiosk.reservations r
-        ON m.member_no = r.member_no
-        WHERE r.reservation_id = #{reservationId}
+        WHERE m.member_phone LIKE CONCAT('%', #{memberPhone}, '%')
     </select>
 
     <!-- 포인트 복구 -->
@@ -69,4 +61,32 @@
         SET member_point = member_point - #{earnedPoint}
         WHERE member_no = #{memberNo}
     </update>
+
+    <!-- 누적 금액 -->
+    <select id="allSumPayment" resultType="Integer">
+        SELECT
+            IFNULL(SUM(p.total_charge), 0) AS total_amount
+
+        FROM members m
+                 JOIN reservations r
+                      ON m.member_no = r.member_no
+
+                 LEFT JOIN payments p
+                           ON r.member_no = p.idx
+                               AND p.pay_status = 'Success'
+
+        WHERE m.member_no = #{memberNo}
+
+        GROUP BY m.member_no, m.member_name;
+    </select>
+
+    <!-- 최근 방문 기록 -->
+    <select id="recentDate">
+        SELECT check_in_at
+        FROM reservations
+        WHERE member_no = #{memberNo}
+          AND check_in_at IS NOT NULL
+        ORDER BY check_in_at DESC
+        LIMIT 1;
+    </select>
 </mapper>

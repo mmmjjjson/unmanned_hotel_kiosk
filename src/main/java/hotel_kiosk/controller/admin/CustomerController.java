@@ -34,48 +34,40 @@ public class CustomerController {
     public ResponseEntity<MemberDTO> getMember(@PathVariable int memberNo) {
         log.info("memberGet......");
         log.info(memberNo);
-        return ResponseEntity.ok(memberReadService.find(memberNo));
+        MemberDTO memberDTO = memberReadService.find(memberNo);
+        memberDTO.setTotalPayment(memberReadService.getAllSumPayment(memberNo));
+        memberDTO.setLastVisit(memberReadService.getRecentDate(memberNo));
+        return ResponseEntity.ok(memberDTO);
     }
 
     @GetMapping("/search")
     @ResponseBody
     public ResponseEntity<List<MemberDTO>> searchCustomer(@RequestParam String keyword) {
 
-        log.info("검색 keyword: " + keyword);
+        log.info("검색 keyword: {}", keyword);
 
         List<MemberDTO> result = new ArrayList<>();
 
-        // 1. 이름 검색
-        List<MemberDTO> byName = memberReadService.readByName(keyword);
-        if (byName != null && !byName.isEmpty()) {
-            result.addAll(byName);
-            log.info("name: " + result);
-        }
+        String normalized = keyword.replaceAll("[^0-9]", "");
 
-        // 2. 전화 검색
-        List<MemberDTO> byPhone = memberReadService.readByPhone(keyword);
-        if (byPhone != null && !byPhone.isEmpty()) {
-            result.addAll(byPhone);
-            log.info("phone: " + result);
-        }
-
-        // 3. 번호 검색 (숫자일 때만)
-        try {
-            Long id = Long.parseLong(keyword);
-            List<MemberDTO> byId = memberReadService.readByNum(id);
-            if(byId != null & !Objects.requireNonNull(byId).isEmpty()) {
-                result.addAll(byId);
-                log.info("id: " + result);
+        // 전화번호 검색 (숫자가 포함된 경우)
+        if (!normalized.isEmpty()) {
+            List<MemberDTO> byPhone = memberReadService.readByPhone(normalized);
+            if (byPhone != null && !byPhone.isEmpty()) {
+                result.addAll(byPhone);
+                log.info("phone: {}", byPhone);
             }
-        } catch (NumberFormatException e) {
-            // 숫자 아니면 무시
         }
 
-        return ResponseEntity.ok(
-                result.stream()
-                        .distinct()
-                        .toList()
-        );
-    }
+        // 이름 검색 (숫자가 아닌 경우)
+        if (normalized.isEmpty()) {
+            List<MemberDTO> byName = memberReadService.readByName(keyword);
+            if (byName != null && !byName.isEmpty()) {
+                result.addAll(byName);
+                log.info("name: {}", byName);
+            }
+        }
 
+        return ResponseEntity.ok(result.stream().distinct().toList());
+    }
 }

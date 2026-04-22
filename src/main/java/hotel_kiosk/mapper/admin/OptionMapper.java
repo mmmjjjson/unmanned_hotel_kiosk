@@ -21,4 +21,6 @@ public interface OptionMapper {
 
     /* 옵션 카테고리 조회 */
     OptionsMaster findCategory (Long optionId);
+
+    int sumOptionCharge (String reservationId);
 }

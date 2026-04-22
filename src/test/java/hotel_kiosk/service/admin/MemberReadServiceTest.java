@@ -26,7 +26,7 @@ class MemberReadServiceTest {
 
     @Test
     void readByName() {
-        String name = "테스트";
+        String name = "민준";
         List<MemberDTO> memberDTOS = memberReadService.readByName(name);
         for (MemberDTO memberDTO : memberDTOS) {
             log.info(memberDTO);
@@ -43,11 +43,17 @@ class MemberReadServiceTest {
     }
 
     @Test
-    void readByNum() {
-        Long num = 34L;
-        List<MemberDTO> memberDTOS = memberReadService.readByNum(num);
-        for (MemberDTO memberDTO : memberDTOS) {
-            log.info(memberDTO);
-        }
+    void readAllPayment() {
+        int id = 2;
+        int result = memberReadService.getAllSumPayment(id);
+
+        log.info(result);
+    }
+
+    @Test
+    void testRecent() {
+        int id = 1;
+        log.info(memberReadService.getRecentDate(id));
+
     }
 }
