@@ -19,7 +19,7 @@
             grid-template-rows: auto auto 1fr auto;
         }
 
-        /* ── 콘텐츠 영역 ── */
+        /* 콘텐츠 영역 */
         .content-area {
             margin: 3cqw 4cqw 0;
           overflow-y: auto;
@@ -32,7 +32,7 @@
 
         .content-area::-webkit-scrollbar { display: none; }
 
-        /* ── 공통 카드 ── */
+        /* 공통 카드 */
         .card {
           background: var(--surface);
           border-radius: 2cqw;
@@ -50,7 +50,7 @@
           color: var(--text); letter-spacing: 0.02em;
         }
 
-        /* ── 결제 수단 선택 ── */
+        /* 결제 수단 선택 */
         .pay-methods {
           display: grid;
           grid-template-columns: 1fr 1fr;
@@ -77,7 +77,7 @@
           font-weight: 600;
         }
 
-        /* ── 포인트 사용 ── */
+        /* 포인트 사용 */
         .point-avail {
           font-size: 2.8cqw;
           color: var(--text-sub);
@@ -126,7 +126,7 @@
         }
         .btn-point-cancel:hover { background: #c8c8c8; }
 
-        /* ── 결제 확인 ── */
+        /* 결제 확인 */
         .bill-rows {
           display: flex;
           flex-direction: column;
@@ -173,7 +173,6 @@
           color: var(--text-sub);
         }
 
-        /* ── 하단 고정 영역 ── */
         .footer {
           background: var(--surface);
           border-top: 1px solid var(--border);
@@ -241,7 +240,6 @@
         .btn-pay:hover  { background: var(--red-dark); }
         .btn-pay:active { transform: scale(0.99); }
 
-        /* ── 하단 이전으로 버튼 (main의 status-bar 구조 재활용) ── */
         .footer {
             padding: 3cqw 4cqw 4cqw;
         }
@@ -270,7 +268,7 @@
             transform: scale(0.99);
         }
 
-        /* ── 입장 애니메이션 ── */
+        /* 입장 애니메이션 */
         @keyframes fadeUp {
             from {
                 opacity: 0;
@@ -302,7 +300,7 @@
             opacity: 0;
         }
 
-        /* ── 토스 결제 모달 ── */
+        /* 토스 결제 모달 */
         .toss-modal-box {
             background: var(--surface);
             border-radius: 2cqw;
@@ -332,6 +330,76 @@
             border: none; border-radius: 1.5cqw;
             padding: 2.5cqw; cursor: pointer;
         }
+
+        /* 포인트 키패드 */
+        #ptKeypadOverlay {
+            position: fixed;
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 9999;
+            background: rgba(0,0,0,0.45);
+        }
+        #ptKeypadOverlay.open { display: flex; }
+        #ptKeypadPanel {
+            width: 100%; background: var(--surface);
+            border-radius: 12px 12px 0 0;
+            padding: 10px 12px 14px;
+            display: flex; flex-direction: column; gap: 6px;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
+        }
+        .kp-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding-bottom: 8px; border-bottom: 1px solid var(--border);
+        }
+        .kp-step-wrap { display: flex; flex-direction: column; gap: 1px; }
+        .kp-step-label { font-size: 9px; font-weight: 500; color: #aaa; letter-spacing: 0.05em; }
+        .kp-title { font-size: 12px; font-weight: 700; color: var(--text); }
+        .kp-preview-pt {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13px; font-weight: 700; letter-spacing: 0.1em;
+            color: var(--green);
+        }
+        .kp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+        .kp-btn {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 16px; font-weight: 600;
+            color: var(--text); background: var(--bg);
+            border: 1px solid var(--border); border-radius: 7px;
+            padding: 9px 0; cursor: pointer;
+            transition: background 0.1s, transform 0.08s;
+            text-align: center; user-select: none;
+        }
+        .kp-btn:active { background: #ddd; transform: scale(0.94); }
+        .kp-btn.zero  { grid-column: 2; }
+        .kp-btn.del   { background: #f4f4f4; font-size: 11px; color: #666; }
+        .kp-btn.del:active { background: #e0e0e0; }
+        .kp-btn.confirm {
+            grid-column: 1 / -1; background: var(--green); color: #fff;
+            font-size: 13px; border: none; border-radius: 7px;
+            padding: 10px 0; letter-spacing: 0.06em;
+        }
+        .kp-btn.confirm:active { background: var(--green-light); }
+
+        /* 포인트 */
+        .point-display {
+            flex: 1;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 3cqw; font-weight: 600;
+            color: var(--text); background: var(--bg);
+            border: 1.5px solid var(--border);
+            border-radius: 1.2cqw;
+            padding: 2cqw 2.5cqw; min-height: 7cqw;
+            display: flex; align-items: center;
+            cursor: pointer; user-select: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+        .point-display * { pointer-events: none; }
+        .point-display.active {
+            border-color: var(--green); background: var(--surface);
+            box-shadow: 0 0 0 0.5cqw rgba(30,77,58,0.12);
+        }
+        .point-display .ph { color: #ccc; font-weight: 400; font-size: 2.8cqw; }
     </style>
 </head>
 <body>
@@ -376,7 +444,10 @@
             <span class="card-title">포인트 사용</span>
             <span class="point-avail">사용 가능 포인트 : <strong id="availPoint">2,600</strong>P</span>
             <div class="point-input-row">
-                <input class="point-input" id="pointInput" type="number" placeholder="" min="0" max="0"/>
+                <div class="point-display" id="ptDisplay" onclick="openPtKeypad()">
+                    <span class="ph" id="ptDisplayVal">사용할 포인트를 입력해 주세요</span>
+                </div>
+                <input type="hidden" id="pointInput" min="0" max="0"/>
                 <button class="btn-point-use" onclick="usePoint()">사용</button>
                 <button class="btn-point-cancel" onclick="cancelPoint()">취소</button>
             </div>
@@ -401,7 +472,6 @@
 
     </div>
 
-    <!-- 하단 고정: 합계 + 버튼 -->
     <div class="footer">
         <div class="summary-row">
             <span class="summary-label">할인 금액</span>
@@ -414,6 +484,16 @@
         <div class="footer-btns">
             <button class="btn-prev" onclick="goBack()">이전으로</button>
             <button class="btn-pay" onclick="doPay()">결제하기</button>
+        </div>
+    </div>
+
+    <!-- 포인트 결제 경고 모달 -->
+    <div class="modal-overlay hidden" id="payAlertModal">
+        <div class="modal-box">
+            <span class="modal-msg" id="payAlertMsg"></span>
+            <div class="modal-btns" style="grid-template-columns: 1fr;">
+                <button class="btn-modal-yes" onclick="closePayAlert()">확 인</button>
+            </div>
         </div>
     </div>
 
@@ -436,6 +516,33 @@
             <div class="modal-btns">
                 <button class="btn-modal-no"  onclick="skipReceipt()">아니오</button>
                 <button class="btn-modal-yes" onclick="showReceipt()">예</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 결제 실패 모달 -->
+    <div class="modal-overlay hidden" id="payFailModal">
+        <div class="modal-box">
+            <span class="modal-msg" style="font-size:4cqw;">❌ 결제에 실패했습니다.</span>
+            <div style="font-size:2.8cqw; color:var(--text-sub); text-align:center; line-height:2;">
+                사유 : <span id="failMessage"></span><br>
+                <span id="failCode" style="color:var(--red);"></span>
+            </div>
+            <div class="modal-btns" style="grid-template-columns: 1fr;">
+                <button class="btn-modal-yes" onclick="closePayFailModal()">다시 시도</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 결제 완료 모달 -->
+    <div class="modal-overlay hidden" id="payCompleteModal">
+        <div class="modal-box">
+            <span class="modal-msg" style="font-size:4cqw;">✅ 결제가 완료되었습니다.</span>
+            <div style="font-size:2.8cqw; color:var(--text-sub); text-align:center; line-height:2;">
+                결제 금액 : <span id="completeAmount" style="font-size:4cqw; font-weight:700; color:var(--green);"></span>
+            </div>
+            <div class="modal-btns" style="grid-template-columns: 1fr;">
+                <button class="btn-modal-yes" onclick="window.location.href=getAfterPayUrl()">확 인</button>
             </div>
         </div>
     </div>
@@ -482,7 +589,66 @@
     </div>
 </div>
 
+<!-- 포인트 키패드 -->
+<div id="ptKeypadOverlay" onclick="ptOverlayClick(event)">
+    <div id="ptKeypadPanel">
+        <div class="kp-header">
+            <div class="kp-step-wrap">
+                <span class="kp-step-label">포인트 입력</span>
+                <span class="kp-title" id="ptKpTitle">사용할 포인트</span>
+            </div>
+            <span class="kp-preview-pt" id="ptKpPreview">0 P</span>
+        </div>
+        <div class="kp-grid">
+            <button class="kp-btn" onclick="ptKpPress('1')">1</button>
+            <button class="kp-btn" onclick="ptKpPress('2')">2</button>
+            <button class="kp-btn" onclick="ptKpPress('3')">3</button>
+            <button class="kp-btn" onclick="ptKpPress('4')">4</button>
+            <button class="kp-btn" onclick="ptKpPress('5')">5</button>
+            <button class="kp-btn" onclick="ptKpPress('6')">6</button>
+            <button class="kp-btn" onclick="ptKpPress('7')">7</button>
+            <button class="kp-btn" onclick="ptKpPress('8')">8</button>
+            <button class="kp-btn" onclick="ptKpPress('9')">9</button>
+            <button class="kp-btn del" onclick="ptKpDel()">⌫</button>
+            <button class="kp-btn zero" onclick="ptKpPress('0')">0</button>
+            <button class="kp-btn del" onclick="ptKpClear()">전체삭제</button>
+            <button class="kp-btn confirm" onclick="ptKpConfirm()">완 료</button>
+        </div>
+    </div>
+</div>
+
 <script>
+    // 결제 완료 후 이동할 URL (재결제 또는 일반결제)
+    function getAfterPayUrl() {
+        return sessionStorage.getItem('afterPayUrl') || '/JHotel/main';
+    }
+
+    function showPayAlert(msg) {
+        document.getElementById('payAlertMsg').textContent = msg
+        document.getElementById('payAlertModal').classList.remove('hidden')
+    }
+
+    function closePayAlert() {
+        document.getElementById('payAlertModal').classList.add('hidden')
+    }
+
+    function openPayFailModal(message, code) {
+        document.getElementById('failMessage').textContent = message || '알 수 없는 오류'
+        document.getElementById('failCode').textContent = code || ''
+        document.getElementById('payFailModal').classList.remove('hidden')
+        document.getElementById('tossModal').classList.add('hidden')
+    }
+
+    function closePayFailModal() {
+        document.getElementById('payFailModal').classList.add('hidden')
+    }
+
+    function openPayCompleteModal(orderId, amount) {
+        document.getElementById('completeAmount').textContent = Number(amount).toLocaleString() + '원'
+        document.getElementById('payCompleteModal').classList.remove('hidden')
+        document.getElementById('tossModal').classList.add('hidden')
+    }
+
     let paymentWidget = null
 
     const csrfToken = document.querySelector('meta[name="_csrf"]').content;
@@ -521,7 +687,7 @@
             }
         })
 
-    // ── 포인트 사용 ──────────────────────────────────────
+    //  포인트 사용
     let appliedPoint = 0
 
     function usePoint() {
@@ -530,13 +696,14 @@
         let inputVal = parseInt(input.value) || 0
 
         if (inputVal <= 0) {
-            alert('사용할 포인트를 입력해주세요.')
+            showPayAlert('사용할 포인트를 입력해주세요.')
             return
         }
         if (inputVal > maxPoint) {
-            alert('사용 가능한 포인트를 초과했습니다.')
+            showPayAlert('사용 가능한 포인트를 초과했습니다.')
             inputVal = maxPoint
             input.value = maxPoint
+            return
         }
 
         appliedPoint = inputVal
@@ -554,7 +721,11 @@
 
     function cancelPoint() {
         appliedPoint = 0
+        ptInput = ''
         document.getElementById('pointInput').value = ''
+        var dv = document.getElementById('ptDisplayVal')
+        dv.style.color = ''; dv.textContent = '사용할 포인트를 입력해 주세요'
+        document.getElementById('ptDisplay').classList.remove('active')
 
         const roomPrice = parseInt(sessionStorage.getItem('roomPrice') || '0')
         const optionCharge = parseInt(sessionStorage.getItem('optionCharge') || '0')
@@ -564,7 +735,7 @@
         document.getElementById('totalAmt').textContent = originalTotal.toLocaleString() + '원'
     }
 
-    // ── 결제 수단 선택 ──────────────────────────────────────
+    // 결제 수단 선택
     function selectMethod(btn) {
         document.querySelectorAll('.pay-method-btn').forEach(b => b.classList.remove('active'))
         btn.classList.add('active')
@@ -600,7 +771,7 @@
         const orderId       = 'HOTEL-' + Date.now()
 
         try {
-            await paymentWidget.requestPayment({
+            const payResult = await paymentWidget.requestPayment({
                 orderId:      orderId,
                 orderName:    '호텔 객실 결제',
                 customerName: guestInfo?.guestName || '고객',
@@ -613,8 +784,11 @@
                     + '&memberPhone='   + memberPhone,
                 failUrl: window.location.origin + '/JHotel/pay/toss/fail',
             })
+            // 토스 SDK가 successUrl로 리다이렉트하기 전에 성공 처리
+            // (successUrl 방식 유지 시 아래 코드는 실행 안 됨)
         } catch (e) {
-            console.error('결제 요청 오류:', e)
+            if (e.code === 'USER_CANCEL') return
+            openPayFailModal(e.message, e.code)
         }
     }
 
@@ -683,9 +857,6 @@
 
     renderPayRoomInfo()
 
-    // function doPay() {
-    //     document.getElementById('receiptModal').classList.remove('hidden');
-    // }
     function doPay() {
         const activeBtn = document.querySelector('.pay-method-btn.active')
         const method = activeBtn ? activeBtn.textContent.trim() : ''
@@ -695,11 +866,11 @@
         } else if (method === '페이') {
             openTossModal()
         } else {
-            alert('결제 수단을 선택해주세요.')
+            showPayAlert('결제 수단을 선택해주세요.')
         }
     }
 
-    // 카드 결제 fetch → 서버 저장 → 영수증 모달
+    // 카드 결제 fetch -> 서버 저장 -> 영수증 모달
     function doCardPay() {
         const reservationId = preReservation?.reservationId || ''
         const roomPrice     = parseInt(sessionStorage.getItem('roomPrice') || '0')
@@ -722,12 +893,12 @@
             .then(res => res.text())
             .then(result => {
                 if (result === 'success') {
-                    openReceiptConfirmModal()   // 영수증 출력 여부 모달
+                    openReceiptConfirmModal()  // 영수증 출력 여부 모달
                 } else {
-                    alert('결제 처리 중 오류가 발생했습니다.')
+                    showPayAlert('결제 처리 중 오류가 발생했습니다.')
                 }
             })
-            .catch(() => alert('서버와 통신 중 오류가 발생했습니다.'))
+            .catch(() => showPayAlert('서버와 통신 중 오류가 발생했습니다.'))
     }
 
     // 영수증 출력 여부 모달 열기
@@ -735,13 +906,13 @@
         document.getElementById('receiptConfirmModal').classList.remove('hidden')
     }
 
-    // 아니오 → 바로 홈으로
+    // 아니오 바로 홈으로
     function skipReceipt() {
         document.getElementById('receiptConfirmModal').classList.add('hidden')
-        window.location.href = '/JHotel/main'
+        window.location.href = getAfterPayUrl();
     }
 
-    // 예 → 영수증 모달
+    // 예 -> 영수증 모달
     function showReceipt() {
         document.getElementById('receiptConfirmModal').classList.add('hidden')
 
@@ -764,12 +935,113 @@
         document.getElementById('receiptModal').classList.remove('hidden')
     }
 
-    // 영수증 확인 → 홈으로
+    // 영수증 확인 후 홈으로
     function goHomeFromReceipt() {
         document.getElementById('receiptModal').classList.add('hidden')
-        window.location.href = '/JHotel/main'
+        window.location.href = getAfterPayUrl();
     }
+
+    // 포인트 키패드
+    var ptInput = ''
+
+    function openPtKeypad() {
+        ptInput = ''
+        syncPtKpUI()
+
+        var avail = document.getElementById('availPoint').textContent
+        // document.getElementById('ptKpTitle').textContent = '사용 가능 포인트 : ' + avail
+        var r  = document.querySelector('.kiosk').getBoundingClientRect()
+        var ov = document.getElementById('ptKeypadOverlay')
+        ov.style.left   = r.left   + 'px'
+        ov.style.top    = r.top    + 'px'
+        ov.style.width  = r.width  + 'px'
+        ov.style.height = r.height + 'px'
+        ov.classList.add('open')
+        document.getElementById('ptDisplay').classList.add('active')
+    }
+
+    function closePtKeypad() {
+        document.getElementById('ptKeypadOverlay').classList.remove('open')
+        document.getElementById('ptDisplay').classList.remove('active')
+    }
+
+    function ptOverlayClick(e) {
+        if (e.target === document.getElementById('ptKeypadOverlay')) closePtKeypad()
+    }
+
+    function ptKpPress(d) {
+        if (ptInput.length < 7) ptInput += d
+        syncPtKpUI()
+    }
+
+    function ptKpDel() {
+        ptInput = ptInput.slice(0, -1)
+        syncPtKpUI()
+    }
+
+    function ptKpClear() {
+        ptInput = ''
+        syncPtKpUI()
+    }
+
+    function ptKpConfirm() {
+        var val = parseInt(ptInput) || 0
+        document.getElementById('pointInput').value = val
+        var dv = document.getElementById('ptDisplayVal')
+        if (val > 0) {
+            dv.style.color = 'var(--text)'
+            dv.textContent = val.toLocaleString() + ' P'
+        } else {
+            dv.style.color = ''
+            dv.textContent = '사용할 포인트를 입력하세요'
+        }
+        closePtKeypad()
+    }
+
+    function syncPtKpUI() {
+        var val = parseInt(ptInput) || 0
+        document.getElementById('ptKpPreview').textContent = val.toLocaleString() + ' P'
+    }
+
+    function pdOpenPtKeypad(e) { e.preventDefault(); openPtKeypad(); }
+    function ptPdPress(e, d)   { e.preventDefault(); ptKpPress(d); }
+    function ptPdDel(e)        { e.preventDefault(); ptKpDel(); }
+    function ptPdClear(e)      { e.preventDefault(); ptKpClear(); }
+    function ptPdConfirm(e)    { e.preventDefault(); ptKpConfirm(); }
+
+    // 키보드 입력
+    document.addEventListener('keydown', function(e) {
+        if (!document.getElementById('ptKeypadOverlay').classList.contains('open')) return
+
+        if (e.key >= '0' && e.key <= '9') {
+            e.preventDefault(); ptKpPress(e.key)
+        } else if (e.key === 'Backspace') {
+            e.preventDefault(); ptKpDel()
+        } else if (e.key === 'Delete') {
+            e.preventDefault(); ptKpClear()
+        } else if (e.key === 'Enter' || e.key === 'Tab') {
+            e.preventDefault(); ptKpConfirm()
+        } else if (e.key === 'Escape') {
+            e.preventDefault(); closePtKeypad()
+        }
+    })
 </script>
 <script th:src="@{/js/customer/header.js}"></script>
+
+<!-- 결제 결과 모달 자동 오픈 (토스 리다이렉트 후) -->
+<th:block th:if="${payResult == 'complete'}">
+<script>
+    window.addEventListener('DOMContentLoaded', function () {
+        openPayCompleteModal('[[${orderId}]]', '[[${amount}]]')
+    })
+</script>
+</th:block>
+<th:block th:if="${payResult == 'fail'}">
+<script>
+    window.addEventListener('DOMContentLoaded', function () {
+        openPayFailModal('[[${message}]]', '[[${code}]]')
+    })
+</script>
+</th:block>
 </body>
 </html>
