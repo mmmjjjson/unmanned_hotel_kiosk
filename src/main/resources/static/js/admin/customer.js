@@ -4,10 +4,6 @@
 const customer = (() => {
     function search() {
         const keyword = document.querySelector('#cust-keyword')?.value.trim();
-        if (!keyword) {
-            alert("검색어를 입력하세요");
-            return;
-        }
         _ajax('GET', `/admin/customer/search`, { keyword }, (err, data) => {
             if (err) {
                 console.log(err)

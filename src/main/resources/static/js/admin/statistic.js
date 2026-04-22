@@ -91,11 +91,11 @@ const statistic = (() => {
 
         if (!roomRates || roomRates.length === 0) {
             container.innerHTML = `
-            <div class="legend-row">
-                <span class="legend-dot" style="background:#ccc"></span>
-                <span>-</span>
-                <span class="legend-val">0%</span>
-            </div>
+                <div class="legend-row">
+                    <span class="legend-dot" style="background:#ccc"></span>
+                    <span>조회된 정보를 찾을 수 없습니다</span>
+                    <span class="legend-val">-</span>
+                </div>
         `;
             return;
         }
@@ -130,6 +130,7 @@ const statistic = (() => {
             container.innerHTML = `
             <div class="bar-col">
                 <div class="bar-fill gold" style="height:0%"></div>
+                    <div>조회된 정보를 찾을 수 없습니다</div>
                 <div class="bar-lbl">-</div>
             </div>
         `;
@@ -161,6 +162,7 @@ const statistic = (() => {
             container.innerHTML = `
             <div class="bar-col">
                 <div class="bar-fill" style="height:0%"></div>
+                    <div>조회된 정보를 찾을 수 없습니다</div>
                 <div class="bar-lbl">-</div>
             </div>
         `;

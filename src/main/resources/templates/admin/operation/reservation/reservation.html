@@ -53,37 +53,41 @@
                 </thead>
                 <tbody id="tbody-reservations">
                 <!-- th:each 로 서버 데이터 초기 렌더 -->
-                <tr th:each="r : ${reservations}" onclick="selectRow(this)"
-                    th:data-id="${r.reservationId}">
-                    <td class="fw700" th:text="${r.reservationId}">R2026-000312</td>
-                    <td th:text="${r.memberName}">김민준</td>
-                    <td th:text="${r.roomNo}">1101</td>
-                    <td th:text="${r.checkinDate}">03/12</td>
-                    <td th:text="${r.checkoutDate}">03/14</td>
-                    <td>
-                      <span class="badge"
-                            th:classappend="${r.status == 'Reserved' ? 'badge-blue' :
-                               r.status == 'In' ? 'badge-yellow' :
-                               r.status == 'Out'  ? 'badge-orange' : 'badge-red'}"
-                            th:text="${r.status == 'Reserved' ? '예약' :
-                                 r.status == 'In' ? '체크인' :
-                                 r.status == 'Out'  ? '체크아웃' : '실패'}">확정
-                      </span>
-                    </td>
-                    <td>
-                        <button class="btn btn-ghost btn-xs"
-                                th:data-id="${r.reservationId}"
-                                onclick="reservation.loadDetail(this.dataset.id); event.stopPropagation()">
-                            상세
-                        </button>
-                    </td>
-                </tr>
+                <th:block th:if="${reservations.size() > 0}">
+                    <tr th:each="r : ${reservations}" onclick="selectRow(this)"
+                        th:data-id="${r.reservationId}">
+                        <td class="fw700" th:text="${r.reservationId}">R2026-000312</td>
+                        <td th:text="${r.memberName}">김민준</td>
+                        <td th:text="${r.roomNo}">1101</td>
+                        <td th:text="${r.checkinDate}">03/12</td>
+                        <td th:text="${r.checkoutDate}">03/14</td>
+                        <td>
+                          <span class="badge"
+                                th:classappend="${r.status == 'Reserved' ? 'badge-blue' :
+                                   r.status == 'In' ? 'badge-yellow' :
+                                   r.status == 'Out'  ? 'badge-orange' : 'badge-red'}"
+                                th:text="${r.status == 'Reserved' ? '예약' :
+                                     r.status == 'In' ? '체크인' :
+                                     r.status == 'Out'  ? '체크아웃' : '실패'}">확정
+                          </span>
+                        </td>
+                        <td>
+                            <button class="btn btn-ghost btn-xs"
+                                    th:data-id="${r.reservationId}"
+                                    onclick="reservation.loadDetail(this.dataset.id); event.stopPropagation()">
+                                상세
+                            </button>
+                        </td>
+                    </tr>
+                </th:block>
                 <!-- 데이터 없음 -->
-                <tr th:if="${#lists.isEmpty(reservations)}">
-                    <td colspan="7" style="text-align:center;padding:28px;color:var(--c-txt-3)">
-                        조회된 예약이 없습니다.
-                    </td>
-                </tr>
+                <th:block th:if="${reservations.size() < 0}">
+                    <tr>
+                        <td colspan="7" style="text-align:center;padding:28px;color:var(--c-txt-3)">
+                            조회된 예약이 없습니다.
+                        </td>
+                    </tr>
+                </th:block>
                 </tbody>
             </table>
         </div>

@@ -58,9 +58,7 @@ const reservation = (() => {
 
         if (keyword) params.keyword = keyword;
         if (date) params.date = date;
-        if (status) {
-            params.payStatus = status;
-        }
+        if (status) params.payStatus = status;
 
         try {
             const res = await axios.get('/admin/reservation/search', { params });
@@ -86,6 +84,8 @@ const reservation = (() => {
             if (err) return;
 
             currentStatus = data.payStatus;
+
+            if (currentStatus === 'Failed') showAlertModal('취소된 예약 항목입니다.');
 
             document.querySelector('#res-edit-checkin').value = data.checkinDate;
             document.querySelector('#res-edit-checkout').value = data.checkoutDate;
@@ -126,7 +126,7 @@ const reservation = (() => {
             openModal('modal-res-detail');
 
             loadRoomOptions(data.roomNo, () => {
-                updatePreviewPrice(); // 🔥 여기서 실행
+                updatePreviewPrice(); // 여기서 실행
             });
 
             bindPriceWatcher();
@@ -227,6 +227,17 @@ const reservation = (() => {
     function renderTable(list) {
         const tbody = document.getElementById('tbody-reservations');
         const thead = document.querySelector('.tbl thead tr');
+
+        if (!list || list.length === 0) {
+            tbody.innerHTML = `
+            <tr>
+                <td colspan="7" style="text-align:center;padding:28px;color:var(--c-txt-3)">
+                    조회된 예약이 없습니다.
+                </td>
+            </tr>
+        `;
+            return;
+        }
 
         if (currentTab === 'RESERVATION') {
 

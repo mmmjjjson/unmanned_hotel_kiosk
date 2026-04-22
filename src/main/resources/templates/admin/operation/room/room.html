@@ -160,10 +160,10 @@
                     </div>
                     <div>
                         <div class="lbl">객실명</div>
-                        <input class="mt-4" id="rd-name"></div>
+                        <input class="mt-4" id="rd-name" th:attr="readonly=${!#authorization.expression('hasRole(''SUPER'')')}"></div>
                     <div>
                         <div class="lbl">객실종류</div>
-                        <select class="mt-4" id="rd-type">
+                        <select class="mt-4" id="rd-type" th:attr="disabled=${!#authorization.expression('hasRole(''SUPER'')')}">
                             <option value="Standard">스탠다드</option>
                             <option value="Superior">슈페리어</option>
                             <option value="Deluxe">디럭스</option>
@@ -172,7 +172,7 @@
                         </select></div>
                     <div>
                         <div class="lbl">객실 뷰</div>
-                        <select class="mt-4" id="rd-view">
+                        <select class="mt-4" id="rd-view" th:attr="disabled=${!#authorization.expression('hasRole(''SUPER'')')}">
                             <option value="City">시티</option>
                             <option value="Ocean">오션</option>
                             <option value="Mountain">마운틴</option>
@@ -180,17 +180,17 @@
                         </select></div>
                     <div>
                         <div class="lbl">이용금액</div>
-                        <input type="number" class="fw700 mt-4" id="rd-price" style="color:var(--c-blue)"></div>
+                        <input type="number" class="fw700 mt-4" id="rd-price" style="color:var(--c-blue)" th:attr="readonly=${!#authorization.expression('hasRole(''SUPER'')')}"></div>
                     <div>
                         <div class="lbl">제한인원</div>
-                        <input type="number" class="mt-4" id="rd-people"></div>
+                        <input type="number" class="mt-4" id="rd-people" th:attr="readonly=${!#authorization.expression('hasRole(''SUPER'')')}"></div>
                     <div>
                         <div class="lbl">침대옵션</div>
-                        <input type="text" class="mt-4" id="rd-bed">
+                        <input type="text" class="mt-4" id="rd-bed" th:attr="readonly=${!#authorization.expression('hasRole(''SUPER'')')}">
                     </div>
                     <div>
                         <div class="lbl">객실면적</div>
-                        <input type="number" class="mt-4" id="rd-area"></div>
+                        <input type="number" class="mt-4" id="rd-area" th:attr="readonly=${!#authorization.expression('hasRole(''SUPER'')')}"></div>
                     <div>
                         <div class="lbl">상태</div>
                         <select class="mt-4" id="rd-status">

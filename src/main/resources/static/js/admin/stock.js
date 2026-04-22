@@ -48,6 +48,10 @@ const stock = (() => {
             minStock: document.querySelector('#inv-min')?.value,
         };
         _ajax('POST', '/admin/stock', payload, (err) => {
+            if (!payload.stockName || !payload.stockCount || !payload.minStock) {
+                showAlertModal('입력 칸이 비어 있습니다.');
+                return;
+            }
             if (err) { showAlertModal('등록이 실패되었습니다. 다시 시도해주세요.'); return; }
             document.querySelector('#inv-name').value = '';
             document.querySelector('#inv-qty').value = '';

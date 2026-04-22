@@ -62,11 +62,8 @@ public class ReservationController {
 
         if (keyword != null && !keyword.isBlank()) {
             List<ReservationsDTO> byName = reservationReadService.readAllByName(keyword);
-            if (byName != null && !byName.isEmpty()) {
-                result = result.stream()
-                        .filter(byName::contains)
-                        .toList();
-            }
+            result = result.stream().filter(byName::contains).toList();
+
         }
 
         // 3. 예약번호 검색 (숫자일 때)
@@ -106,20 +103,6 @@ public class ReservationController {
                 .toList());
     }
 
-    @PutMapping(value = "/{reservationId}/status")
-    @ResponseBody
-    public Map<String, String> modifyStatus(@PathVariable String reservationId,
-                                             @RequestBody ReservationsDTO dto) throws BindException {
-        log.info("Put Status....");
-        log.info(reservationId);;
-        log.info(dto.getStatus());
-
-        reservationReadService.modifyStatus(reservationId, dto.getStatus());
-        reservationReadService.modifyPayStatus(reservationId, dto.getPayStatus());
-
-        return Map.of(reservationId, dto.getStatus());
-    }
-
     @PutMapping(value = "/{reservationId}")
     @ResponseBody
     public ReservationsDTO modify(@PathVariable String reservationId,
@@ -128,10 +111,19 @@ public class ReservationController {
         log.info(reservationId);
         log.info(reservationDTO);
         log.info(reservationDTO.getPayStatus());
+        if (Objects.equals(reservationDTO.getPayStatus(), "Failed")) {
+            reservationDTO.setStatus("Cancelled");
+        } else {
+            reservationDTO.setStatus("Reserved");
+        }
+
+        log.info(reservationDTO.getStatus());
 
         reservationDTO.setReservationId(reservationId);
 
         reservationReadService.modify(reservationDTO);
+        reservationReadService.modifyStatus(reservationId, reservationDTO.getStatus());
+        reservationReadService.modifyPayStatus(reservationId, reservationDTO.getPayStatus());
 
         return reservationDTO;
     }
