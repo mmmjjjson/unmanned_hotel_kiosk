@@ -115,6 +115,7 @@ public class ReservationController {
         log.info(dto.getStatus());
 
         reservationReadService.modifyStatus(reservationId, dto.getStatus());
+        reservationReadService.modifyPayStatus(reservationId, dto.getPayStatus());
 
         return Map.of(reservationId, dto.getStatus());
     }
@@ -131,7 +132,6 @@ public class ReservationController {
         reservationDTO.setReservationId(reservationId);
 
         reservationReadService.modify(reservationDTO);
-        reservationReadService.modifyStatus(reservationId, reservationDTO.getPayStatus());
 
         return reservationDTO;
     }
