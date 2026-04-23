@@ -111,7 +111,7 @@ public class ReservationController {
         log.info(reservationId);
         log.info(reservationDTO);
         log.info(reservationDTO.getPayStatus());
-        if (Objects.equals(reservationDTO.getPayStatus(), "Failed")) {
+        if (Objects.equals(reservationDTO.getPayStatus(), "Refund")) {
             reservationDTO.setStatus("Cancelled");
         } else {
             reservationDTO.setStatus("Reserved");
