@@ -190,12 +190,11 @@ const statistic = (() => {
         fetch(`/admin/statistic/search?unit=${unit}&startDate=${startDate}&endDate=${endDate}`)
             .then(res => res.json())
             .then(data => {
-
                 renderPaymentChart(data.paymentRevenues);
 
                 // 필요 시 다른 차트도 같이 갱신 가능
-                // renderRoomChart(data.roomRates);
-                // renderOptionChart(data.optionRates);
+                renderRoomChart(data.roomRates);
+                renderOptionChart(data.optionRates);
 
             })
             .catch(err => console.error(err));
