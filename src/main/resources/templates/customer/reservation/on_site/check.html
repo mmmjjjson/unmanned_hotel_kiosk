@@ -277,18 +277,13 @@
   const checkoutDate = sessionStorage.getItem('checkoutDate')
   const period = (new Date(checkoutDate) - new Date(checkinDate)) / (1000 * 60 * 60 * 24)
   const guestInfo = sessionStorage.getItem('guestInfo')
-  console.log(period)
-  console.log(guestInfo)
 
-  console.log(checkinDate)
-  console.log(checkoutDate)
   /* 조건 상관없이 checking 화면에서 '이전으로' 누르면 무조건 selection 화면으로 가기 위함 */
   function goBackToSelection() {
     window.location.href = '/JHotel/onsite/selection'
   }
 
   const selectedRooms = JSON.parse(sessionStorage.getItem('selectedRooms'))
-  console.log('selectedRooms', selectedRooms)
 
   /* 고객이 선택한 예약 객실 목록 출력 */
   function renderSelectedRooms() {
@@ -310,7 +305,8 @@
       html += `
       <div class="room-card" id="room-${r.room.roomNo}">
     <div class="room-photo">
-        <span class="room-photo-label">객실 사진</span>
+        <img src="${r.room.imageUrl}" alt="${r.room.roomName}"
+         style="width:100%; height:100%; object-fit:cover; border-radius:1.5cqw;">
     </div>
     <div class="room-info-col">
         <div class="room-name-row">
@@ -353,7 +349,6 @@
     }
     sessionStorage.setItem('selectedRooms', JSON.stringify(selectedRooms)) // 세션에서 해당 객실 지우기
     document.getElementById(`room-${roomNo}`).remove() // 화면에서 해당 객실 지우기
-    console.log(selectedRooms)
   }
 
   /* room-card 옵션 수정 버튼 */
@@ -385,7 +380,6 @@
   /* 바로 예약 버튼 클릭 */
   function directReserve() {
     const regPeople = Number(sessionStorage.getItem('regPeople') || 0)
-    console.log(regPeople)
     let totalMaxPeople = 0
     for (let i = 0; i < selectedRooms.length; i++) {
       totalMaxPeople += Number(selectedRooms[i].room.maxPeople)
@@ -405,32 +399,6 @@
     }
     window.location.href = '/JHotel/onsite/checking_customer'
   }
-
-
-
-  /************* ai 생성 코드임! 객실 클릭했을 때 상세 페이지로 가야하는데 선택됨으로 뜸 수정 */
-  //
-  //   updateSummary();
-  // }
-  //
-  // function removeRoom(id) {
-  //   rooms = rooms.filter(r => r.id !== id);
-  //   renderRooms();
-  // }
-  //
-  // function editOption(id) {
-  //   alert(`객실 ${id} 옵션 수정 페이지로 이동`);
-  // }
-  //
-  // function updateSummary() {
-  //   const total = rooms.reduce((sum, r) => sum + r.basePrice, 0);
-  //   document.getElementById('optionAmt').textContent = '+0원';
-  //   document.getElementById('totalAmt').textContent = total.toLocaleString() + '원';
-  // }
-  //
-  // function directReserve() { alert('바로 예약 진행'); }
-  //
-  // renderRooms();
 </script>
 </body>
 </html>

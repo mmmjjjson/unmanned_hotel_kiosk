@@ -290,7 +290,6 @@
         }
 
         const reservationId = reservation1stId + '-' + reservation2ndId
-        console.log(reservationId)
 
         fetch('/JHotel/extended/check_info', {
             method: 'POST',
@@ -300,7 +299,6 @@
             .then(res => res.text()
             )
             .then(function(text) {
-                console.log(text)
                 if (!text) {
                     openModal('exceptionModal')
                     document.querySelector('.modal-msg').textContent = '해당 사항이 없는 정보입니다.'

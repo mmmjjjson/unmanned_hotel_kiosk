@@ -267,7 +267,6 @@
     function changeGuest(inputCount) {
         const guestCount = document.getElementById('guestCount');
         let currentCount = parseInt(guestCount.textContent);
-        // console.log(currentCount)
         let newCount = currentCount + inputCount;
 
         if (newCount < 1) {
@@ -289,9 +288,6 @@
             openModal('noDateModal');
             return;
         }
-        // console.log(checkinDate)
-        // console.log(checkoutDate)
-        // console.log(regPeople)
 
         fetch('/JHotel/onsite/rooms', {
             method: 'POST',
