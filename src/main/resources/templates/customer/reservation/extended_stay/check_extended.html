@@ -222,8 +222,6 @@
 
   const reservation = JSON.parse(sessionStorage.getItem('reservation'))
   const reservationId = reservation.reservationId
-  console.log(reservation)
-  console.log(reservationId)
 
   fetch('/JHotel/extended/available', {
     method: 'POST',
@@ -239,7 +237,6 @@
           .then(function(reservationDetail) {
             if (reservationDetail) {
               sessionStorage.setItem('reservationDetail', JSON.stringify(reservationDetail))
-              console.log(reservationDetail)
               renderRoom()
             } else {
 
@@ -253,7 +250,6 @@
 
     for (let i = 0; i < details.length; i++) {
       const detail = details[i]
-      console.log(detail)
       let phone = detail.memberPhone.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3');
 
       grid.innerHTML += `
@@ -310,7 +306,6 @@
   function confirmSelection() {
     if (!selectedRoomNo) return
 
-    console.log(selectedRoomNo)
     sessionStorage.setItem('selectedRoomNo', selectedRoomNo); // roomNo 저장
     window.location.href = '/JHotel/extended/set_checkoutDate';
   }

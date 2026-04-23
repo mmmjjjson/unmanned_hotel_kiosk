@@ -429,40 +429,6 @@
     /* 터치 키보드 */
     // todo!!
 
-    /* 생년월일 달력 */
-    // flatpickr('#guestBirth', {
-    //     mode: 'single',
-    //     locale: 'ko',
-    //     dateFormat: 'Y-m-d',
-    //     maxDate: 'today',
-    //     disableMobile: true,
-    //     onChange: function (selectedDates, dateStr) {
-    //         document.getElementById('guestBirth').value = dateStr
-    //     }
-    // })
-
-    // /* 연락처 중간 4자리 * 처리 */
-    // function handlePhoneMiddle(input) {
-    //     let raw = input.dataset.raw || ''; // 숨김 처리 될 실제 값
-    //
-    //     // 입력값에서 숫자만 추출
-    //     const digits = input.value.replace(/\*/g, '').replace(/[^0-9]/g, '');
-    //
-    //     // raw에 새 숫자 추가
-    //     raw = raw + digits;
-    //
-    //     // 4자리 제한
-    //     if (raw.length > 4) raw = raw.slice(0, 4);
-    //
-    //     // 저장하고 * 처리
-    //     input.dataset.raw = raw;
-    //     input.value = '*'.repeat(raw.length);
-    //
-    //     if (raw.length === 4) {
-    //         document.getElementById('phoneLast').focus();
-    //     }
-    // }
-
     /* 연락처 입력 */
     function handlePhone(input) {
         input.value = input.value.replace(/[^0-9]/g, '');
@@ -495,7 +461,6 @@
             guestPhone: guestPhone,
             guestBirth: birth
         })
-        console.log(guestInfo)
 
         sessionStorage.setItem('guestInfo', JSON.stringify(guestInfo))
 

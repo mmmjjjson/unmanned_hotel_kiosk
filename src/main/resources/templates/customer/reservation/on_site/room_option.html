@@ -488,21 +488,17 @@
         '1401': '" 최고의 전망과 최대 규모를 자랑하는\n단독 층의 럭셔리 오션 스위트 "'
     })
     const selectedRoom = JSON.parse(sessionStorage.getItem('selectedRoom'))
-    console.log('선택 객실 정보: ', selectedRoom)
     document.querySelector('.room-name').textContent = selectedRoom.roomName
     document.querySelector('.room-rating').textContent = selectedRoom.rating
 
     const generalPeriod = JSON.parse(sessionStorage.getItem('generalPeriod'))
-    console.log(generalPeriod)
 
     const preReservation = JSON.parse(sessionStorage.getItem('reservation'))
-    console.log('기존 예약 정보: ', preReservation)
     let period = 1
     if (preReservation) {
         const newCheckoutDate = sessionStorage.getItem('checkoutDate')
         const diffTime = new Date(newCheckoutDate) - new Date(preReservation.checkoutDate);
         period = Math.round(diffTime / (1000 * 60 * 60 * 24));
-        console.log('추가 숙박 기간: ' + period)
     }
 
     document.querySelector('.room-photo').innerHTML =
@@ -546,7 +542,6 @@
         .then(res => res.json())
         .then(function (data) {
             options = data;
-            console.log(options)
             renderOptions(options)
 
             // 기존 옵션 수량 복원 (checking에서 되돌아왔을 때)
@@ -580,7 +575,6 @@
         } else {
             // 옵션 내용 저장
             optionsQty[optionId] = {optionName: optionName, qty: currentQty, optionPrice: optionPrice}
-            // console.log('optionsQty: ', optionsQty)
         }
 
         updateSummary()
@@ -588,9 +582,6 @@
 
     /* 옵션가 포함 총 금액 계산 */
     function updateSummary() {
-        // const checkinDate = sessionStorage.getItem('checkinDate')
-        // const checkoutDate = sessionStorage.getItem('checkoutDate')
-        // const diffTime = new Date(checkoutDate) - new Date(checkinDate);
         const period = Number(sessionStorage.getItem('generalPeriod'))
 
         let optionTotal = 0
@@ -650,7 +641,6 @@
                 optionsQty: optionsQty
             })
         }
-        console.log(selectedRooms)
 
         const regPeople = Number(sessionStorage.getItem('regPeople') || 0)
         let totalMaxPeople = 0
@@ -669,12 +659,6 @@
         sessionStorage.setItem('selectedRooms', JSON.stringify(selectedRooms))
         window.location.replace('/JHotel/onsite/checking')
     }
-
-    // function addRoom()        { alert('객실 추가 후 목록으로 이동'); }
-    // function directReserve()  { alert('바로 예약 진행'); }
-    //
-    // renderOptions();
-    /************* ai 생성 코드임! 객실 클릭했을 때 상세 페이지로 가야하는데 선택됨으로 뜸 수정 */
 
 </script>
 </body>

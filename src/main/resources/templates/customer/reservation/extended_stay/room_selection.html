@@ -409,21 +409,6 @@
     document.getElementById('checkinDisplay').textContent = checkinDate;
     document.getElementById('checkoutDisplay').textContent = checkoutDate;
 
-    /* 캘린더 열고 닫기 */
-    // function toggleCalendar() {
-    //     const overlay = document.getElementById('calendarOverlay')
-    //     const dateBar = document.getElementById('dateBar')
-    //
-    //     if (overlay.style.display !== 'block') {
-    //         const rect = dateBar.getBoundingClientRect();
-    //         const kioskRect = document.querySelector('.kiosk').getBoundingClientRect();
-    //         overlay.style.top = (rect.bottom - kioskRect.top) + 'px';
-    //         overlay.style.display = 'block';
-    //     } else {
-    //         overlay.style.display = 'none';
-    //     }
-    // }
-
     /* 조회 조건 검사 */
     function checkRendering() {
         selectedRoomNos = [];
@@ -555,8 +540,6 @@
 
     /* 객실 옵션 추가 페이지 이동 */
     function selectRoom(roomNo) {
-        // console.log('선택 객실 번호 : ', roomNo)
-
         // 이미 선택된 객실(btnText = '✓ 선택 취소')일 경우 객실 추가 취소 처리
         const index = selectedRoomNos.indexOf(roomNo)
         if (index !== -1) {
@@ -567,7 +550,6 @@
 
             updateFooterColor()
             renderRooms()
-            console.log(selectedRooms)
             return
         }
 
@@ -579,12 +561,10 @@
             }
         }
         sessionStorage.setItem('selectedRoom', JSON.stringify(selectedRoom))
-        console.log('선택 객실 정보: ', selectedRoom)
 
         window.location.href ='/JHotel/onsite/option'
     }
 
-    console.log('선택 객실 목록: ', selectedRooms)
     document.getElementById('selectedCount').textContent = selectedRooms.length;
 
     /* '바로 예약하기' 버튼 색깔 활성화 */
@@ -602,7 +582,6 @@
         for (let i = 0; i < selectedRooms.length; i++) {
             maxPeople += Number(selectedRooms[i].room.maxPeople)
         }
-        // console.log(maxPeople)
 
         if (selectedRooms.length === 0) { // 선택한 객실이 없을 때
             openModal('noRoomsModal')
