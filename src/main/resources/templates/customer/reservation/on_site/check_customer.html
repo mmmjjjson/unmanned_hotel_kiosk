@@ -350,6 +350,14 @@
         </div>
     </div>
 
+    <!-- 터치 키보드 -->
+    <div id="hangul-kb" style="display:none; position:fixed; bottom:0; width:100%; z-index:999;">
+        <div class="hangul-kb-container"></div>
+    </div>
+    <div id="num-kb" style="display:none; position:fixed; bottom:0; width:100%; z-index:999;">
+        <div class="num-kb-container"></div>
+    </div>
+
     <!-- 알림 모달 -->
     <div class="modal-overlay hidden" id="checkModal">
         <div class="modal-box">
@@ -393,6 +401,7 @@
 <script th:src="@{/js/customer/header.js}"></script>
 <script th:src="@{/js/customer/modal.js}"></script>
 <script th:src="@{/js/customer/timeout.js}"></script>
+
 <script>
     /* 뒤로가기로 접근(BFCache 복원)시, 애니메이션 효과 재실행 */
     window.addEventListener('pageshow', function (event) {
@@ -416,7 +425,9 @@
     /* 이전 선택 정보 초기화 (세션에 저장된 정보 모두 초기화) */
     sessionStorage.removeItem('guestInfo')
 
-    // todo!!!!!!! 터치 키보드
+
+    /* 터치 키보드 */
+    // todo!!
 
     /* 생년월일 달력 */
     // flatpickr('#guestBirth', {
@@ -464,7 +475,7 @@
         const birthYear = document.getElementById('guestBirthYear').value
         const birthMonth = document.getElementById('guestBirthMonth').value
         const birthDay = document.getElementById('guestBirthDay').value
-        const birth = birthYear + birthMonth + birthDay
+        const birth = birthYear + '-' + birthMonth + '-' + birthDay
 
         const privacyAgree = document.getElementById('privacyAgree').checked
 
