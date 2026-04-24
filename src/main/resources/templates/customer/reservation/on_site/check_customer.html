@@ -91,6 +91,29 @@
             color: #bbb;
         }
 
+        .birth-input-wrap {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 1cqw;
+        }
+
+        .birth-input-wrap span {
+            font-size: 3cqw;
+            color: var(--text);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        #guestBirthYear,
+        #guestBirthMonth,
+        #guestBirthDay {
+            flex: 1;      /* 월/일은 좁게 */
+            min-width: 0;
+            text-align: center;
+            padding: 2.5cqw 1cqw;
+        }
+
         .input-field:focus {
             border-color: var(--green);
             box-shadow: 0 0 0 0.4cqw rgba(30, 77, 58, 0.1);
@@ -112,6 +135,63 @@
         .phone-middle, .phone-last {
             flex: 1;
             text-align: center;
+        }
+
+        .privacy-card {
+            flex-direction: row;
+            align-items: center;
+            gap: 2cqw;
+        }
+
+        .privacy-checkbox {
+            width: 3cqw;
+            height: 3cqw;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .privacy-label {
+            font-size: 2.8cqw;
+            color: var(--text);
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .btn-privacy {
+            font-size: 2.4cqw;
+            color: var(--text-sub);
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: 0.8cqw;
+            padding: 0.8cqw 1.5cqw;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+            margin-left: auto;
+        }
+
+        .btn-privacy:hover {
+            background: var(--bg);
+        }
+
+        .privacy-modal-box {
+            max-height: 70cqw;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .privacy-modal-title {
+            font-size: 3.5cqw;
+            font-weight: 600;
+            margin-bottom: 2cqw;
+        }
+
+        .privacy-modal-content {
+            font-size: 2.7cqw;
+            color: var(--text-sub);
+            line-height: 1.8;
+            overflow-y: auto;
+            flex: 1;
         }
 
         /* ── 하단 고정 ── */
@@ -241,15 +321,23 @@
             <!-- 예약자 생년월일 -->
             <div class="input-card">
                 <span class="input-label">예약자 생년월일</span>
-                <input class="input-field" id="guestBirth"
-                       type="text" placeholder="년도 – 월 - 일" readonly/>
+                <div class="birth-input-wrap" id="guestBirth">
+                    <input class="input-field" id="guestBirthYear"
+                           type="text" placeholder="YYYY" maxlength="4"/><span>년</span>
+                    <span class="reservation-dash"></span>
+                    <input class="input-field" id="guestBirthMonth"
+                           type="text" placeholder="MM" maxlength="2"/><span>월</span>
+                    <input class="input-field" id="guestBirthDay"
+                           type="text" placeholder="DD" maxlength="2"/><span>일</span>
+                </div>
             </div>
 
-            <div class="input-card" style="flex-direction:row; align-items:center; gap:2cqw;">
-                <input type="checkbox" id="privacyAgree" style="width:3cqw; height:3cqw; cursor:pointer; flex-shrink:0;">
-                <label for="privacyAgree" style="font-size:2.8cqw; color:var(--text); cursor:pointer;">
+            <div class="input-card privacy-card">
+                <input type="checkbox" id="privacyAgree" class="privacy-checkbox">
+                <label for="privacyAgree" class="privacy-label">
                     개인정보 수집 및 이용에 동의합니다.
                 </label>
+                <button class="btn-privacy" onclick="openModal('privacyModal')">전문 보기</button>
             </div>
         </div>
     </div>
@@ -260,6 +348,14 @@
             <button class="btn-prev" onclick="goBack()">이전으로</button>
             <button class="btn-direct-reserve" onclick="directReserve()">바로 예약</button>
         </div>
+    </div>
+
+    <!-- 터치 키보드 -->
+    <div id="hangul-kb" style="display:none; position:fixed; bottom:0; width:100%; z-index:999;">
+        <div class="hangul-kb-container"></div>
+    </div>
+    <div id="num-kb" style="display:none; position:fixed; bottom:0; width:100%; z-index:999;">
+        <div class="num-kb-container"></div>
     </div>
 
     <!-- 알림 모달 -->
@@ -282,11 +378,30 @@
             </div>
         </div>
     </div>
+
+    <!-- 개인정보 수집 동의 전문 -->
+    <div class="modal-overlay hidden" id="privacyModal">
+        <div class="modal-box privacy-modal-box">
+            <div class="privacy-modal-title">개인정보 수집 및 이용 동의</div>
+            <div class="privacy-modal-content">
+                <b>개인정보 보호법 제15조, 제22조 및 관련 법령</b>에 따라 <br>귀하의 개인정보를 수집ㆍ이용하고자 하며, 이에 대한 동의를 받고자 합니다.<br><br>
+                1. 수집 항목: <b>성명, 연락처, 생년월일</b><br>
+                2. 수집 목적: <b>J 호텔 예약 서비스 제공 및 본인 확인</b><br>
+                3. 보유 기간: <b>예약 종료 후 1년</b><br><br>
+                위 개인정보 수집·이용에 동의하지 않으실 수 있으나,
+                동의하지 않으실 경우 예약 서비스 이용이 제한될 수 있습니다.
+            </div>
+            <div class="modal-btns" style="grid-template-columns: 1fr;">
+                <button class="btn-modal-yes" onclick="closeModal('privacyModal')">확 인</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script th:src="@{/js/customer/header.js}"></script>
 <script th:src="@{/js/customer/modal.js}"></script>
 <script th:src="@{/js/customer/timeout.js}"></script>
+
 <script>
     /* 뒤로가기로 접근(BFCache 복원)시, 애니메이션 효과 재실행 */
     window.addEventListener('pageshow', function (event) {
@@ -310,41 +425,9 @@
     /* 이전 선택 정보 초기화 (세션에 저장된 정보 모두 초기화) */
     sessionStorage.removeItem('guestInfo')
 
-    // todo!!!!!!! 터치 키보드
 
-    /* 생년월일 달력 */
-    flatpickr('#guestBirth', {
-        mode: 'single',
-        locale: 'ko',
-        dateFormat: 'Y-m-d',
-        maxDate: 'today',
-        disableMobile: true,
-        onChange: function (selectedDates, dateStr) {
-            document.getElementById('guestBirth').value = dateStr
-        }
-    })
-
-    // /* 연락처 중간 4자리 * 처리 */
-    // function handlePhoneMiddle(input) {
-    //     let raw = input.dataset.raw || ''; // 숨김 처리 될 실제 값
-    //
-    //     // 입력값에서 숫자만 추출
-    //     const digits = input.value.replace(/\*/g, '').replace(/[^0-9]/g, '');
-    //
-    //     // raw에 새 숫자 추가
-    //     raw = raw + digits;
-    //
-    //     // 4자리 제한
-    //     if (raw.length > 4) raw = raw.slice(0, 4);
-    //
-    //     // 저장하고 * 처리
-    //     input.dataset.raw = raw;
-    //     input.value = '*'.repeat(raw.length);
-    //
-    //     if (raw.length === 4) {
-    //         document.getElementById('phoneLast').focus();
-    //     }
-    // }
+    /* 터치 키보드 */
+    // todo!!
 
     /* 연락처 입력 */
     function handlePhone(input) {
@@ -352,11 +435,15 @@
     }
 
     function directReserve() {
-        const guestName = document.getElementById('guestName').value.trim();
-        const phoneMiddle = document.getElementById('phoneMiddle').value || '';
-        const phoneLast = document.getElementById('phoneLast').value;
-        const birth = document.getElementById('guestBirth').value;
-        const privacyAgree = document.getElementById('privacyAgree').checked;
+        const guestName = document.getElementById('guestName').value.trim()
+        const phoneMiddle = document.getElementById('phoneMiddle').value || ''
+        const phoneLast = document.getElementById('phoneLast').value
+        const birthYear = document.getElementById('guestBirthYear').value
+        const birthMonth = document.getElementById('guestBirthMonth').value
+        const birthDay = document.getElementById('guestBirthDay').value
+        const birth = birthYear + '-' + birthMonth + '-' + birthDay
+
+        const privacyAgree = document.getElementById('privacyAgree').checked
 
         if (!guestName || phoneMiddle.length !== 4 || phoneLast.length !== 4 || !birth) {
             openModal('checkModal')
@@ -374,7 +461,6 @@
             guestPhone: guestPhone,
             guestBirth: birth
         })
-        console.log(guestInfo)
 
         sessionStorage.setItem('guestInfo', JSON.stringify(guestInfo))
 

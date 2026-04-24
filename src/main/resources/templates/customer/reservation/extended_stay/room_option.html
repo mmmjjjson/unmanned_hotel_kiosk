@@ -512,14 +512,13 @@
     const preReservation = JSON.parse(sessionStorage.getItem('reservation'))
     const guestInfo = JSON.parse(sessionStorage.getItem('guestInfo'))
     const newCheckoutDate = sessionStorage.getItem('newCheckoutDate')
-    console.log('선택 객실 정보: ', selectedRoom)
-    console.log('기존 예약 정보: ', preReservation)
-    console.log('예약자 정보: ', guestInfo)
-    console.log(newCheckoutDate)
 
     const diffTime = new Date(newCheckoutDate) - new Date(preReservation.checkoutDate);
     const period = Math.round(diffTime / (1000 * 60 * 60 * 24));
-    console.log(period)
+
+    document.querySelector('.room-photo').innerHTML =
+        `<img src="${selectedRoom.imageUrl}" alt="${selectedRoom.roomName}"
+          style="width:100%; height:100%; object-fit:cover; border-radius:1.5cqw;">`;
 
     document.querySelector('.room-name').textContent = selectedRoom.roomName
     document.querySelector('.room-rating').textContent = selectedRoom.rating
@@ -560,7 +559,6 @@
         .then(res => res.json())
         .then(function (data) {
             options = data;
-            console.log(options)
             renderOptions(options)
 
             // 기존 옵션 수량 복원 (checking에서 되돌아왔을 때)
@@ -591,7 +589,6 @@
 
         // 옵션 내용 저장
         optionsQty[optionId] = {optionName: optionName, qty : currentQty, optionPrice : optionPrice}
-        // console.log('optionsQty: ', optionsQty)
 
         updateSummary()
     }
@@ -619,19 +616,9 @@
         }
 
         sessionStorage.setItem('selectedRooms', JSON.stringify(selectedRooms))
-        console.log(selectedRooms)
 
         window.location.href = '/JHotel/pay'
     }
-
-    /************* ai 생성 코드임! 객실 클릭했을 때 상세 페이지로 가야하는데 선택됨으로 뜸 수정 */
-
-    //
-    // function addRoom()        { alert('객실 추가 후 목록으로 이동'); }
-    // function directReserve()  { alert('바로 예약 진행'); }
-    //
-    // renderOptions();
-    /************* ai 생성 코드임! 객실 클릭했을 때 상세 페이지로 가야하는데 선택됨으로 뜸 수정 */
 
 </script>
 </body>

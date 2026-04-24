@@ -255,11 +255,8 @@
     const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
 
     const reservation = JSON.parse(sessionStorage.getItem('reservation'))
-    console.log(reservation)
     const checkinDate = reservation.checkinDate
     const checkoutDate = reservation.checkoutDate
-    console.log(checkinDate)
-    console.log(checkoutDate)
 
     /* 숙박 기간 설정 달력 */
     document.getElementById('currentStay').textContent = '기존 숙박 기간 : ' + checkinDate + ' ~ ' + checkoutDate
@@ -272,7 +269,6 @@
         defaultDate: checkoutDate,
         minDate: new Date(checkoutDate).fp_incr(1),
         onChange: function (selectedDates, dateStr) {
-            console.log(dateStr)
             document.getElementById('newCheckoutDate').value = dateStr
             document.getElementById('changeStay').innerHTML =
                 `변경 숙박 기간 : ${checkinDate} ~ <span style="color:#ff3131; font-weight: bold;">${dateStr}</span>`
@@ -306,8 +302,6 @@
           status: reservation.status
     }
 
-        console.log(requestData)
-
         fetch('/JHotel/extended/set_checkoutDate', {
             method: 'POST',
             headers: {'Content-Type': 'application/json',  [csrfHeader]: csrfToken},
@@ -319,13 +313,11 @@
                   yesOrNoModal.querySelector('.modal-msg').textContent = '해당 기간에 예약이 불가능한 객실 정보입니다.\n다른 객실을 예약하시겠습니까?'
                   const yesBtn = yesOrNoModal.querySelector('.btn-modal-yes')
                   yesBtn.onclick = function () {
-                      console.log(data)
                       sessionStorage.setItem('checkinDate', checkoutDate)
                       sessionStorage.setItem('checkoutDate', newCheckoutDate)
                       sessionStorage.setItem('regPeople', JSON.stringify(reservation.regPeople))
                       sessionStorage.setItem('guestInfo', JSON.stringify(data.memberInfo))
 
-                      console.log('멤버 정보: ', data.memberInfo)
                       window.location.href = '/JHotel/extended/rooms'
                   }
                   yesOrNoModal.classList.remove('hidden')
@@ -349,7 +341,6 @@
                             sessionStorage.setItem('selectedRooms', JSON.stringify(selectedRoom))
                             sessionStorage.setItem('guestInfo', JSON.stringify(data.memberInfo))
 
-                            console.log(data.memberInfo)
                             window.location.href = '/JHotel/extended/option'
                         } else {
                             console.error("필요 데이터 누락")
