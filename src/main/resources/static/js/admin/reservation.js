@@ -85,7 +85,7 @@ const reservation = (() => {
 
             currentStatus = data.payStatus;
 
-            if (currentStatus === 'Failed') showAlertModal('취소된 예약 항목입니다.');
+            if (currentStatus === 'Refund') showAlertModal('취소된 예약 항목입니다.');
 
             document.querySelector('#res-edit-checkin').value = data.checkinDate;
             document.querySelector('#res-edit-checkout').value = data.checkoutDate;
@@ -202,7 +202,7 @@ const reservation = (() => {
             const newStatus = this.dataset.status;
 
 
-            if (currentStatus === 'Failed') {
+            if (currentStatus === 'Refund') {
                 showAlertModal('이미 취소된 예약은 상태 변경이 불가능합니다.');
                 return;
             }

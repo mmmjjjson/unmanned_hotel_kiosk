@@ -16,6 +16,7 @@ import org.springframework.validation.BindException;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
+import java.util.stream.Stream;
 
 @Controller
 @RequestMapping("/admin/reservation")
@@ -62,20 +63,11 @@ public class ReservationController {
 
         if (keyword != null && !keyword.isBlank()) {
             List<ReservationsDTO> byName = reservationReadService.readAllByName(keyword);
-            result = result.stream().filter(byName::contains).toList();
+            List<ReservationsDTO> byId = reservationReadService.readALLByNum(keyword);
 
-        }
-
-        // 3. 예약번호 검색 (숫자일 때)
-        if (keyword != null && !keyword.isBlank()) {
-            try {
-                List<ReservationsDTO> byId = reservationReadService.readALLByNum(keyword);
-                if(byId != null & !Objects.requireNonNull(byId).isEmpty()) {
-                    result = result.stream()
-                            .filter(byId::contains)
-                            .toList();
-                }
-            } catch (NumberFormatException ignored) {}
+            result = Stream.concat(byName.stream(), byId.stream())
+                    .distinct()
+                    .toList();
         }
 
         // 4. 날짜 검색

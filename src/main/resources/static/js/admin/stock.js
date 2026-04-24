@@ -42,16 +42,37 @@ const stock = (() => {
     }
 
     function register() {
+        const nameEl = document.querySelector('#inv-name');
+        const qtyEl = document.querySelector('#inv-qty');
+        const minEl = document.querySelector('#inv-min');
+
         const payload = {
-            stockName: document.querySelector('#inv-name')?.value,
-            stockCount: document.querySelector('#inv-qty')?.value,
-            minStock: document.querySelector('#inv-min')?.value,
+            stockName: nameEl?.value,
+            stockCount: qtyEl?.value,
+            minStock: minEl?.value,
         };
+        if (!payload.stockName || !payload.stockCount || !payload.minStock) {
+            showAlertModal('입력 칸이 비어 있습니다.');
+
+            const modal = document.getElementById('modal-alert');
+
+            const focusHandler = () => {
+                if (!payload.stockName) {
+                    nameEl.focus();
+                } else if (!payload.stockCount) {
+                    qtyEl.focus();
+                } else {
+                    minEl.focus();
+                }
+
+                modal.removeEventListener('transitionend', focusHandler);
+            };
+
+            modal.addEventListener('transitionend', focusHandler);
+
+            return;
+        }
         _ajax('POST', '/admin/stock', payload, (err) => {
-            if (!payload.stockName || !payload.stockCount || !payload.minStock) {
-                showAlertModal('입력 칸이 비어 있습니다.');
-                return;
-            }
             if (err) { showAlertModal('등록이 실패되었습니다. 다시 시도해주세요.'); return; }
             document.querySelector('#inv-name').value = '';
             document.querySelector('#inv-qty').value = '';
