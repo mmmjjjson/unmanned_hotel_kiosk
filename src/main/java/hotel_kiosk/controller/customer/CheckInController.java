@@ -64,7 +64,7 @@ public class CheckInController {
         return ResponseEntity.ok(data);
     }
 
-    // 체크인 처리 ("/checkin/do") 추가!
+    // 체크인 처리 ("/checkin/do")
     @PostMapping("/do")
     @ResponseBody
     public ResponseEntity<String> doCheckIn(
