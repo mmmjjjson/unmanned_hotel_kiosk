@@ -296,9 +296,14 @@ const reservation = (() => {
         if (!confirm('환불을 처리하시겠습니까?')) return;
 
         try {
-            await axios.put(`/admin/reservation/${id}/cancel`);
+            const res = await axios.put(`/admin/reservation/${id}/cancel`);
 
-            showAlertModal('환불 완료되었습니다.');
+            if (!res.data.success) {
+                showAlertModal(res.data.message);
+                return;
+            }
+
+            showAlertModal(res.data.message);
 
             // 모달 닫기
             closeModal('modal-res-detail');
@@ -310,13 +315,7 @@ const reservation = (() => {
             updateTitle();
             search();
         } catch (e) {
-            if (e.response?.status === 400) {
-                showAlertModal('이미 취소된 예약입니다.');
-            } else if (e.response?.status === 500) {
-                showAlertModal('서버 오류입니다.');
-            } else {
-                showAlertModal('환불 실패하였습니다.');
-            }
+            showAlertModal('서버 오류입니다.');
         }
     }
 
