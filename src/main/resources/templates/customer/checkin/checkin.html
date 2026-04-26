@@ -9,17 +9,19 @@
     <link rel="stylesheet" th:href="@{/css/customer/header_main.css}">
     <link rel="stylesheet" th:href="@{/css/customer/top_title.css}">
     <link rel="stylesheet" th:href="@{/css/customer/modal.css}">
+    <link rel="stylesheet" th:href="@{/css/customer/numKeyboard.css}">
+
     <style>
         .center-block {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 3cqw;
+            gap: 5cqw;
             padding: 4cqw 5cqw;
-            animation: fadeUp 0.4s ease both 0.25s;
-            opacity: 0;
+            margin-bottom: 20cqw;
         }
+
         .input-card {
             width: 100%;
             background: var(--surface);
@@ -29,93 +31,96 @@
             padding: 4cqw;
             display: flex;
             flex-direction: column;
-            gap: 2.5cqw;
+            gap: 3cqw;
         }
-        .input-label { font-size: 3.2cqw; font-weight: 500; color: var(--text); }
-        .input-sub-label { font-size: 2.2cqw; color: #999; margin-top: -1cqw; }
-        .reservation-id-row { display: flex; align-items: center; gap: 2cqw; }
-        .reservation-id-sep { font-size: 4cqw; font-weight: 700; color: var(--text); flex-shrink: 0; }
-        .input-display {
-            flex: 1;
-            font-family: 'Montserrat', sans-serif;
-            font-size: 3.5cqw; font-weight: 600;
-            color: var(--text); background: var(--bg);
-            border: 1.5px solid var(--border);
-            border-radius: 1.5cqw;
-            padding: 2.5cqw 2cqw; min-height: 7cqw;
-            display: flex; align-items: center; justify-content: center;
-            letter-spacing: 0.2em; cursor: pointer; user-select: none;
-            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
-        }
-        .input-display * { pointer-events: none; }
-        .input-display.active {
-            border-color: var(--green); background: var(--surface);
-            box-shadow: 0 0 0 0.5cqw rgba(30,77,58,0.12);
-        }
-        .input-display .ph { color: #ccc; font-weight: 400; font-size: 2.8cqw; letter-spacing: 0.05em; }
-        .btn-search {
-            width: 100%; font-size: 3.8cqw; font-weight: 600;
-            color: #fff; background: var(--green);
-            border: none; border-radius: 1.8cqw; padding: 3cqw;
-            cursor: pointer; letter-spacing: 0.08em;
-            box-shadow: 0 1cqw 3cqw rgba(30,77,58,0.25); transition: all 0.2s;
-        }
-        .btn-search:hover  { background: var(--green-light); }
-        .btn-search:active { transform: scale(0.99); }
 
-        /* 키패드 */
-        #keypadOverlay {
-            position: fixed;
-            display: none;
-            align-items: flex-end;
-            justify-content: center;
-            z-index: 9999;
-            background: rgba(0,0,0,0.45);
-        }
-        #keypadOverlay.open { display: flex; }
-        #keypadPanel {
-            width: 100%; background: var(--surface);
-            border-radius: 12px 12px 0 0;
-            padding: 10px 12px 14px;
-            display: flex; flex-direction: column; gap: 6px;
-            box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
-        }
-        .kp-header {
-            display: flex; align-items: center; justify-content: space-between;
-            padding-bottom: 8px; border-bottom: 1px solid var(--border);
-        }
-        .kp-step-wrap { display: flex; flex-direction: column; gap: 1px; }
-        .kp-step-label { font-size: 9px; font-weight: 500; color: #aaa; letter-spacing: 0.05em; }
-        .kp-title { font-size: 12px; font-weight: 700; color: var(--text); }
-        .kp-preview {
-            display: flex; align-items: center; gap: 4px;
+        .input-label {
             font-family: 'Montserrat', sans-serif;
-            font-size: 13px; font-weight: 700; letter-spacing: 0.1em;
+            font-size: 3.2cqw;
+            font-weight: 500;
+            color: var(--text);
+            letter-spacing: 0.02em;
         }
-        .kp-preview .part       { color: #ccc; transition: color 0.2s; }
-        .kp-preview .part.done  { color: var(--text); }
-        .kp-preview .part.on    { color: var(--green); }
-        .kp-preview .sep        { color: #bbb; font-weight: 400; }
-        .kp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
-        .kp-btn {
+
+        /* ── 텍스트 입력 ── */
+        .input-field {
+            width: 100%;
             font-family: 'Montserrat', sans-serif;
-            font-size: 16px; font-weight: 600;
-            color: var(--text); background: var(--bg);
-            border: 1px solid var(--border); border-radius: 7px;
-            padding: 9px 0; cursor: pointer;
-            transition: background 0.1s, transform 0.08s;
-            text-align: center; user-select: none;
+            font-size: 3.2cqw;
+            font-weight: 500;
+            color: var(--text);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 1.5cqw;
+            padding: 2.5cqw 3cqw;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            letter-spacing: 0.05em;
         }
-        .kp-btn:active { background: #ddd; transform: scale(0.94); }
-        .kp-btn.zero  { grid-column: 2; }
-        .kp-btn.del   { background: #f4f4f4; font-size: 11px; color: #666; }
-        .kp-btn.del:active { background: #e0e0e0; }
-        .kp-btn.confirm {
-            grid-column: 1 / -1; background: var(--green); color: #fff;
-            font-size: 13px; border: none; border-radius: 7px;
-            padding: 10px 0; letter-spacing: 0.06em;
+
+        .input-field::placeholder {
+            color: #bbb;
+            font-weight: 400;
         }
-        .kp-btn.confirm:active { background: var(--green-light); }
+
+        .input-field:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 0.4cqw rgba(30,77,58,0.1);
+            background: var(--surface);
+        }
+
+        .reservation-input-wrap {
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--border);
+            border-radius: 1.5cqw;
+            background: var(--bg);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .reservation-input-wrap:focus-within {
+            border-color: var(--green);
+            box-shadow: 0 0 0 0.4cqw rgba(30,77,58,0.1);
+            background: var(--surface);
+        }
+
+        .reservation-front, .reservation-back {
+            border: none;
+            background: transparent;
+            box-shadow: none;
+            flex: 1;
+            text-align: center;
+        }
+
+        .reservation-front:focus, .reservation-back:focus {
+            border: none;
+            box-shadow: none;
+            background: transparent;
+        }
+
+        .reservation-dash {
+            font-size: 3.2cqw;
+            color: var(--text);
+        }
+
+        /* ── 예약 조회 버튼 ── */
+        .btn-search {
+            width: 100%;
+            font-size: 4cqw;
+            font-weight: 500;
+            color: #fff;
+            background: #2e2e2e;
+            border: none;
+            border-radius: 1.8cqw;
+            padding: 3cqw;
+            cursor: pointer;
+            letter-spacing: 0.06em;
+            box-shadow: 0 1cqw 3cqw rgba(0,0,0,0.18);
+            transition: all 0.2s ease;
+        }
+
+        .btn-search:hover  { background: #1a1a1a; box-shadow: 0 1.5cqw 4cqw rgba(0,0,0,0.28); }
+        .btn-search:active { transform: scale(0.99); }
 
         @keyframes fadeUp {
             from { opacity:0; transform:translateY(2cqw); }
@@ -147,23 +152,24 @@
             <div class="page-title-en">CHECK-IN</div>
         </div>
         <div class="input-card">
-            <span class="input-label">예약 번호를 입력해 주세요</span>
-            <p class="input-sub-label">아래 칸을 터치하면 번호를 입력할 수 있습니다.</p>
-            <div class="reservation-id-row">
-                <div class="input-display" id="frontDisplay" onclick="openKeypad()">
-                    <span class="ph" id="frontPH">● ● ● ● ● ●</span>
-                    <span id="frontVal" style="display:none;"></span>
-                </div>
-                <span class="reservation-id-sep">-</span>
-                <div class="input-display" id="backDisplay" onclick="openKeypad()">
-                    <span class="ph" id="backPH">● ● ● ● ● ●</span>
-                    <span id="backVal" style="display:none;"></span>
-                </div>
+            <span class="input-label">예약 번호를 입력해 주세요.</span>
+            <div class="reservation-input-wrap">
+                <input class="input-field reservation-front" id="reservationFront"
+                       type="text" maxlength="6"
+                       data-numpad
+                       data-numpad-group="resv"
+                       data-numpad-part="front"
+                       data-numpad-next="reservationBack"
+                       readonly />
+                <span class="reservation-dash">-</span>
+                <input class="input-field reservation-back" id="reservationBack"
+                       type="text" maxlength="6"
+                       data-numpad
+                       data-numpad-group="resv"
+                       data-numpad-part="back"
+                       readonly />
             </div>
-            <form method="post" id="reservationBtn" th:action="@{/JHotel/checkin/reservation_detail}">
-                <input type="hidden" id="hiddenReservationId" name="reservationId">
-                <button type="button" class="btn-search" onclick="searchReservation()">예약 조회</button>
-            </form>
+            <button class="btn-search" onclick="searchReservation()">예약 조회</button>
         </div>
     </div>
 
@@ -187,223 +193,41 @@
     </div>
 </div>
 
-<!-- 키패드 -->
-<div id="keypadOverlay" onclick="overlayClick(event)">
-    <div id="keypadPanel">
-        <div class="kp-header">
-            <div class="kp-step-wrap">
-                <span class="kp-step-label" id="kpStepLabel">STEP 1 / 2</span>
-                <span class="kp-title" id="kpTitle">앞 6자리 입력</span>
-            </div>
-            <div class="kp-preview">
-                <span class="part" id="pvFront">——————</span>
-                <span class="sep">-</span>
-                <span class="part" id="pvBack">——————</span>
-            </div>
-        </div>
-        <div class="kp-grid">
-            <button class="kp-btn" onpointerdown="pdPress(event,'1')">1</button>
-            <button class="kp-btn" onpointerdown="pdPress(event,'2')">2</button>
-            <button class="kp-btn" onpointerdown="pdPress(event,'3')">3</button>
-            <button class="kp-btn" onpointerdown="pdPress(event,'4')">4</button>
-            <button class="kp-btn" onpointerdown="pdPress(event,'5')">5</button>
-            <button class="kp-btn" onpointerdown="pdPress(event,'6')">6</button>
-            <button class="kp-btn" onpointerdown="pdPress(event,'7')">7</button>
-            <button class="kp-btn" onpointerdown="pdPress(event,'8')">8</button>
-            <button class="kp-btn" onpointerdown="pdPress(event,'9')">9</button>
-            <button class="kp-btn del" onpointerdown="pdDel(event)">⌫</button>
-            <button class="kp-btn zero" onpointerdown="pdPress(event,'0')">0</button>
-            <button class="kp-btn del" onpointerdown="pdClear(event)">전체삭제</button>
-            <button class="kp-btn confirm" id="kpConfirm" onpointerdown="pdConfirm(event)">다음 →</button>
-        </div>
-    </div>
-</div>
+<script th:src="@{/js/customer/numKeyboard.js}"></script>
 
 <script>
-    var step = 0;
-    var frontInput = '';
-    var backInput  = '';
-
-    /* 키패드 열기 / 닫기 */
-    function openKeypad() {
-        step = 0;
-        frontInput = '';
-        backInput  = '';
-        syncBoxes();
-
-        var r  = document.querySelector('.kiosk').getBoundingClientRect();
-        var ov = document.getElementById('keypadOverlay');
-        ov.style.left   = r.left   + 'px';
-        ov.style.top    = r.top    + 'px';
-        ov.style.width  = r.width  + 'px';
-        ov.style.height = r.height + 'px';
-        ov.classList.add('open');
-        syncKpUI();
-    }
-
-    function overlayClick(e) {
-        if (e.target === document.getElementById('keypadOverlay')) closeKeypad();
-    }
-
-    function closeKeypad() {
-        document.getElementById('keypadOverlay').classList.remove('open');
-        document.getElementById('frontDisplay').classList.remove('active');
-        document.getElementById('backDisplay').classList.remove('active');
-    }
-
-    /* 숫자 입력 / 삭제 / 초기화 (터치 & 키보드 공통) */
-    function kpPress(d) {
-        if (step === 0) {
-            if (frontInput.length < 6) frontInput += d;
-            if (frontInput.length === 6) setTimeout(function() { step = 1; syncKpUI(); }, 150);
-        } else {
-            if (backInput.length < 6) backInput += d;
-        }
-        syncKpUI();
-        syncBoxes();
-    }
-
-    function kpDel() {
-        if (step === 0) {
-            frontInput = frontInput.slice(0, -1);
-        } else {
-            if (backInput.length > 0) {
-                backInput = backInput.slice(0, -1);
-            } else {
-                step = 0;
-                frontInput = frontInput.slice(0, -1);
-            }
-        }
-        syncKpUI(); syncBoxes();
-    }
-
-    function kpClear() {
-        if (step === 0) {
-            frontInput = '';
-        } else {
-            if (backInput.length > 0) {
-                backInput = '';
-            } else {
-                step = 0;
-                frontInput = '';
-            }
-        }
-        syncKpUI(); syncBoxes();
-    }
-
-    function kpConfirm() {
-        if (step === 0) {
-            if (frontInput.length !== 6) { showKpAlert('앞 6자리를 모두 입력해 주세요.'); return; }
-            step = 1; syncKpUI();
-        } else {
-            if (backInput.length !== 6) { showKpAlert('뒤 6자리를 모두 입력해 주세요.'); return; }
-            closeKeypad();
-        }
-    }
-
-    function showKpAlert(msg) {
-        document.getElementById('kpAlertMsg').textContent = msg;
-        document.getElementById('kpAlertModal').classList.remove('hidden');
-    }
-
-    function closeKpAlert() {
-        document.getElementById('kpAlertModal').classList.add('hidden');
-    }
-
-    /* pointerdown (터치/마우스 통합) */
-    function pdPress(e, d) { e.preventDefault(); kpPress(d); }
-    function pdDel(e)      { e.preventDefault(); kpDel(); }
-    function pdClear(e)    { e.preventDefault(); kpClear(); }
-    function pdConfirm(e)  { e.preventDefault(); kpConfirm(); }
-
-    /* UI 동기화 */
-    function syncKpUI() {
-        var s0 = (step === 0);
-        document.getElementById('kpStepLabel').textContent = s0 ? 'STEP 1 / 2' : 'STEP 2 / 2';
-        document.getElementById('kpTitle').textContent     = s0 ? '앞 6자리 입력' : '뒤 6자리 입력';
-        document.getElementById('kpConfirm').textContent   = s0 ? '다음 →' : '완 료';
-
-        var pf = document.getElementById('pvFront');
-        var pb = document.getElementById('pvBack');
-        pf.textContent = pad6(frontInput);
-        pf.className   = 'part' + (frontInput.length === 6 ? ' done' : (s0 ? ' on' : ''));
-        pb.textContent = pad6(backInput);
-        pb.className   = 'part' + (backInput.length  === 6 ? ' done' : (!s0 ? ' on' : ''));
-
-        document.getElementById('frontDisplay').classList.toggle('active', s0);
-        document.getElementById('backDisplay').classList.toggle('active', !s0);
-    }
-
-    function pad6(s) {
-        var out = s;
-        for (var i = s.length; i < 6; i++) out += '—';
-        return out;
-    }
-
-    function syncBoxes() {
-        setBox('frontPH', 'frontVal', frontInput);
-        setBox('backPH',  'backVal',  backInput);
-    }
-
-    function setBox(phId, valId, val) {
-        var ph = document.getElementById(phId);
-        var el = document.getElementById(valId);
-        if (val.length > 0) {
-            ph.style.display = 'none';
-            el.style.display = '';
-            el.textContent   = val;
-        } else {
-            ph.style.display = '';
-            el.style.display = 'none';
-        }
-    }
 
     /* 예약 조회 */
     function searchReservation() {
-        if (frontInput.length !== 6 || backInput.length !== 6) { openKeypad(); return; }
-        var reservationId = frontInput + '-' + backInput;
+        const front = document.getElementById('reservationFront').value
+        const back  = document.getElementById('reservationBack').value
+
+        if (front.length !== 6 || back.length !== 6) {
+            document.getElementById('kpAlertMsg').textContent = '예약 번호 앞뒤 6자리를 모두 입력해 주세요.'
+            document.getElementById('kpAlertModal').classList.remove('hidden')
+            return
+        }
+
+        const reservationId = front + '-' + back
+
         fetch('/JHotel/checkin/search?reservationId=' + reservationId)
-            .then(function(r) { return r.json(); })
-            .then(function(data) {
+            .then(r => r.json())
+            .then(data => {
                 if (!data || Object.keys(data).length === 0) {
-                    document.getElementById('noReservationModal').classList.remove('hidden');
+                    document.getElementById('noReservationModal').classList.remove('hidden')
                 } else {
-                    document.getElementById('hiddenReservationId').value = reservationId;
-                    document.getElementById('reservationBtn').submit();
+                    document.getElementById('hiddenReservationId').value = reservationId
+                    document.getElementById('reservationBtn').submit()
                 }
             })
-            .catch(function() {
-                document.getElementById('noReservationModal').classList.remove('hidden');
-            });
+            .catch(() => {
+                document.getElementById('noReservationModal').classList.remove('hidden')
+            })
     }
 
-    function closeModal() {
-        document.getElementById('noReservationModal').classList.add('hidden');
-    }
+    function closeModal()   { document.getElementById('noReservationModal').classList.add('hidden') }
+    function closeKpAlert() { document.getElementById('kpAlertModal').classList.add('hidden') }
 
-    /* 키오스크 키보드 입력 처리 */
-    document.addEventListener('DOMContentLoaded', function() {
-        document.addEventListener('keydown', function(e) {
-            if (!document.getElementById('keypadOverlay').classList.contains('open')) return;
-
-            if (e.key >= '0' && e.key <= '9') {
-                e.preventDefault();
-                kpPress(e.key);
-            } else if (e.key === 'Backspace') {
-                e.preventDefault();
-                kpDel();
-            } else if (e.key === 'Delete') {
-                e.preventDefault();
-                kpClear();
-            } else if (e.key === 'Enter' || e.key === 'Tab') {
-                e.preventDefault();
-                kpConfirm();
-            } else if (e.key === 'Escape') {
-                e.preventDefault();
-                closeKeypad();
-            }
-        });
-    });
 </script>
 <script th:src="@{/js/customer/header.js}"></script>
 </body>

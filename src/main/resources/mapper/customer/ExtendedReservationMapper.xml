@@ -43,4 +43,8 @@
         SELECT total_charge FROM payments WHERE reservation_id = #{reservationId} AND pay_status = 'Success';
     </select>
 
+    <!-- 해당 객실 숙박 연장 처리 (체크아웃 날짜 변경) -->
+    <update id="updateCheckoutDate">
+        UPDATE reservations SET checkout_date = #{newCheckoutDate} WHERE reservation_id = #{reservationId};
+    </update>
 </mapper>
