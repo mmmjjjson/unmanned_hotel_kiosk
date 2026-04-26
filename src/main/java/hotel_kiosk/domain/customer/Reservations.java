@@ -1,5 +1,6 @@
 package hotel_kiosk.domain.customer;
 
+import hotel_kiosk.domain.admin.RoomOptionsSummary;
 import lombok.*;
 
 import java.time.LocalDate;
@@ -27,5 +28,13 @@ public class Reservations {
     private String payStatus;         // 결제 여부 ('Success', 'Waiting', 'Refund', 'Failed')
     private String smsStatus;         // 예약 완료 문자 발송 여부 ('Success', 'Sending', 'Failed')
 
-    private String memberName;
+    // 예약자 정보
+    private String memberName;        // 고객명
+    private String memberPhone;       // 고객 연락처
+
+    // 객실명
+    private String roomName;
+
+    // 옵션 정보
+    private RoomOptionsSummary options;
 }

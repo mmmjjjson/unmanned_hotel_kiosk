@@ -31,21 +31,16 @@ public class CheckInController {
     // 예약 조회 API (fetch 요청)
     @GetMapping("/search")
     @ResponseBody
-    public ResponseEntity<Object> searchReservation(@RequestParam String reservationId) {
-        Optional<ReservationsDTO> result = reservationIdService.getOneReservation(reservationId);
-        if (result.isPresent()) {
-            return ResponseEntity.ok(result.get());
-        }
-        return ResponseEntity.ok(Collections.emptyMap());
+    public ResponseEntity<ReservationsDTO> searchReservation(@RequestParam String reservationId) {
+        ReservationsDTO result = reservationIdService.getOneReservation(reservationId);
+        return ResponseEntity.ok().body(result);
     }
 
     // 예약 상세 페이지
     @GetMapping("/reservation_detail")
     public String reservationDetail(@ModelAttribute("reservationId") String reservationId, Model model) {
-        Optional<ReservationsDTO> result = reservationIdService.getOneReservation(reservationId);
-        if (result.isPresent()) {
-            model.addAttribute("reservation", result.get());
-        }
+        ReservationsDTO result = reservationIdService.getOneReservation(reservationId);
+        model.addAttribute("reservation", result);
         return "customer/checkin/reservation_detail";
     }
 
