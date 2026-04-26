@@ -1,6 +1,7 @@
 package hotel_kiosk.config;
 
 import hotel_kiosk.domain.admin.Admin;
+import hotel_kiosk.mapper.admin.AdminMapper;
 import hotel_kiosk.security.AdminDetailsService;
 import hotel_kiosk.security.AuthMapper;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +33,7 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfiguration {
     private final AdminDetailsService adminDetailsService;
     private final AuthMapper authMapper;
+    private final AdminMapper adminMapper;
 
     /* 계정 잠금 임계값 */
     private static final int MAX_FAIL_COUNT = 5;
@@ -95,6 +97,17 @@ public class SecurityConfiguration {
 
                             // 로그인 성공 시 DB 로그인 실패 횟수 초기화
                             authMapper.resetFailCount(username);
+
+                            // 로그인 IP
+                            String ip = request.getRemoteAddr();
+
+                            // 로그인 IP 업데이트
+                            Admin admin = Admin.builder()
+                                    .adminId(username)
+                                    .lastLoginIp(ip)
+                                    .build();
+
+                            adminMapper.update(admin);
 
                             // 로그인 세션 제거
                             request.getSession().removeAttribute(SESSION_LAST_ID);

@@ -99,32 +99,6 @@ public class AdminAuthController {
         return "admin/management/auth/login";   // templates/admin/login.html
     }
 
-//    @PostMapping("/admin/login")
-//    public String loginFail(
-//            @RequestParam String username,
-//            RedirectAttributes redirectAttributes,
-//            HttpSession session
-//    ) {
-//        session.setAttribute(SESSION_LAST_ID, username);
-//
-//        // 로그인 실패 횟수 증가
-//        authMapper.increaseFailCount(username);
-//
-//        // 로그인 실패 횟수 조회
-//        int failCount = authMapper.findFailCount(username);
-//
-//        // 로그인 실패 횟수 5회 이상 시 계정 잠금
-//        if (failCount >= 5) {
-//            authMapper.lockAdmin(username);
-//            redirectAttributes.addFlashAttribute("locked", true);
-//        }
-//
-//        redirectAttributes.addFlashAttribute("failCount", failCount);
-//        redirectAttributes.addFlashAttribute("errorMsg", "아이디 또는 비밀번호가 올바르지 않습니다. (" + failCount + "/5)");
-//
-//        return "redirect:/admin/login";
-//    }
-
     /* ═══════════════════════════════════════════════════
        2. 이메일 인증번호 발송 (POST /api/admin/email/verify)
     ═══════════════════════════════════════════════════ */
