@@ -85,8 +85,6 @@ const reservation = (() => {
 
             currentStatus = data.payStatus;
 
-            if (currentStatus === 'Refund') showAlertModal('취소된 예약 항목입니다.');
-
             document.querySelector('#res-edit-checkin').value = data.checkinDate;
             document.querySelector('#res-edit-checkout').value = data.checkoutDate;
 
