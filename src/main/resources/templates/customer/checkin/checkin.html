@@ -191,6 +191,10 @@
             </div>
         </div>
     </div>
+
+    <form method="post" id="reservationBtn" th:action="@{/JHotel/checkin/reservation_detail}">
+        <input type="hidden" id="hiddenReservationId" name="reservationId">
+    </form>
 </div>
 
 <script th:src="@{/js/customer/numKeyboard.js}"></script>
