@@ -16,12 +16,8 @@ class ReservationIdServiceImplTest {
 
     @Test
     void getOneReservation() {
-        String reservationId = "260210-468031";
-        Optional<ReservationsDTO> result = reservationIdService.getOneReservation(reservationId);
-        if (result.isPresent()) {
-            log.info(result.get());
-        } else {
-            log.info("예약 없음: {}", reservationId);
-        }
+        String reservationId = "260421-400731";
+        ReservationsDTO result = reservationIdService.getOneReservation(reservationId);
+        log.info(result);
     }
 }

@@ -1,10 +1,12 @@
 package hotel_kiosk.service.customer;
 
 import hotel_kiosk.domain.customer.Members;
+import hotel_kiosk.domain.customer.Reservations;
 import hotel_kiosk.dto.customer.ReservationsDTO;
 import hotel_kiosk.mapper.customer.CustomerMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 
 import java.time.temporal.ChronoUnit;
@@ -18,37 +20,42 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class ReservationIdServiceImpl implements ReservationIdService {
     private final CustomerMapper customerMapper;
+    private final ModelMapper modelMapper;
 
     // todo(JHL) Optional을 안쓰고 set으로 변환 하기
     @Override
-    public Optional<ReservationsDTO> getOneReservation(String reservationId) {
-        ReservationsDTO reservationsDTO = customerMapper.selectOneReservation(reservationId);
-        log.info("예약 조회 결과: {}", reservationsDTO);
+    public ReservationsDTO getOneReservation(String reservationId) {
+        Reservations reservations = customerMapper.selectOneReservation(reservationId);
+        log.info("예약 조회 결과: {}", reservations);
 
-        if (reservationsDTO == null) {
-            return Optional.empty();
+        if (reservations == null) {
+            log.info("예약 없음: {}", reservationId);
+            return null;
         }
 
-        Members members = customerMapper.selectOneMember(reservationsDTO.getMemberNo());
+        Members members = customerMapper.selectOneMember(reservations.getMemberNo());
         log.info("회원 조회 결과: {}", members);
 
-        return Optional.of(ReservationsDTO.builder()
-                .reservationId(reservationsDTO.getReservationId())
-                .roomNo(reservationsDTO.getRoomNo())
-                .memberNo(reservationsDTO.getMemberNo())
-                .status(reservationsDTO.getStatus())
-                .checkinDate(reservationsDTO.getCheckinDate())
-                .checkoutDate(reservationsDTO.getCheckoutDate())
-                .checkInAt(reservationsDTO.getCheckInAt())
-                .checkOutAt(reservationsDTO.getCheckOutAt())
-                .regPeople(reservationsDTO.getRegPeople())
-                .parkingNum(reservationsDTO.getParkingNum())
-                .addOption(reservationsDTO.getAddOption())
-                .payStatus(reservationsDTO.getPayStatus())
-                .smsStatus(reservationsDTO.getSmsStatus())
+        Reservations build = Reservations.builder()
+                .reservationId(reservations.getReservationId())
+                .roomNo(reservations.getRoomNo())
+                .memberNo(reservations.getMemberNo())
+                .status(reservations.getStatus())
+                .checkinDate(reservations.getCheckinDate())
+                .checkoutDate(reservations.getCheckoutDate())
+                .checkInAt(reservations.getCheckInAt())
+                .checkOutAt(reservations.getCheckOutAt())
+                .regPeople(reservations.getRegPeople())
+                .parkingNum(reservations.getParkingNum())
+                .addOption(reservations.getAddOption())
+                .payStatus(reservations.getPayStatus())
+                .smsStatus(reservations.getSmsStatus())
                 .memberName(members.getMemberName())
                 .memberPhone(members.getMemberPhone())
-                .roomName(reservationsDTO.getRoomName()).build());
+                .roomName(reservations.getRoomName())
+                .build();
+
+        return modelMapper.map(build, ReservationsDTO.class);
     }
 
     @Override
@@ -58,7 +65,7 @@ public class ReservationIdServiceImpl implements ReservationIdService {
 
     @Override
     public Map<String, Object> getRepayInfo(String reservationId) {
-        ReservationsDTO reservation = customerMapper.selectOneReservation(reservationId);
+        Reservations reservation = customerMapper.selectOneReservation(reservationId);
         Members member = customerMapper.selectOneMember(reservation.getMemberNo());
 
         int roomPrice    = customerMapper.selectRoomPriceByReservationId(reservationId);
@@ -68,7 +75,7 @@ public class ReservationIdServiceImpl implements ReservationIdService {
         int basePrice = nights > 0 ? roomPrice / (int) nights : roomPrice;
 
         Map<String, Object> roomObj = new HashMap<>();
-        roomObj.put("roomName",  reservation.getRoomName());
+//        roomObj.put("roomName",  reservation.getRoomName());
         roomObj.put("basePrice", basePrice);
 
         // optionCharge가 있으면 qty=1, optionPrice=optionCharge 로 가상 옵션 구성

@@ -362,6 +362,16 @@
             </div>
         </div>
     </div>
+
+    <!-- 체크인 완료 알림 모달 -->
+    <div class="modal-overlay hidden" id="checkinCompleteModal">
+        <div class="modal-box">
+            <span class="modal-msg" style="white-space: pre-line;">체크인이 완료되었습니다.</span>
+            <div class="modal-btns" style="grid-template-columns: 1fr;">
+                <button class="btn-modal-yes" onclick="goToMain()">확 인</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script th:inline="javascript">
@@ -460,7 +470,7 @@
         .then(function(res) { return res.text(); })
         .then(function(result) {
             if (result === "success") {
-                window.location.href = "/JHotel/main";
+                document.getElementById('checkinCompleteModal').classList.remove('hidden');
             } else {
                 openRepayErrorModal("오류가 발생했습니다. 관리자에게 문의 해주세요.");
             }
@@ -468,6 +478,10 @@
         .catch(function() {
             openRepayErrorModal("오류가 발생했습니다. 관리자에게 문의 해주세요.");
         });
+    }
+
+    function goToMain() {
+        window.location.href = "/JHotel/main";
     }
 
     function closeRepayErrorModal() {

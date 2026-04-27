@@ -3,7 +3,7 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="hotel_kiosk.mapper.customer.CustomerMapper">
-     <resultMap id="reservationName" type="hotel_kiosk.dto.customer.ReservationsDTO" autoMapping="true">
+     <resultMap id="reservationName" type="hotel_kiosk.domain.customer.Reservations" autoMapping="true">
          <id property="idx" column="idx"/>
          <result property="roomNo" column="ron"/>
          <result property="roomName" column="rn"/>
@@ -11,8 +11,12 @@
          <result property="memberPhone" column="rn"/>
      </resultMap>
     <select id="selectOneReservation" resultMap="reservationName">
-        select s.*, r.room_name as rn, r.room_no as ron from reservations s join room_master r on s.room_no = r.room_no
-        where reservation_id = #{reservationId} and status = 'Reserved';
+        select
+            s.*, r.room_name as rn,
+            r.room_no as ron
+        from reservations s
+            join room_master r on s.room_no = r.room_no
+        where reservation_id = #{reservationId} and status = 'Reserved' and checkout_date &gt;= now();
     </select>
 
     <!-- 호텔 안내 가져오기 -->

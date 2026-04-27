@@ -479,7 +479,7 @@
         </div>
         <div class="summary-row">
             <span class="summary-total-label">최종 결제 금액</span>
-            <span class="summary-total-value" id="totalAmt">370,000원</span>
+            <span class="summary-total-value" id="totalAmt"></span>
         </div>
         <div class="footer-btns">
             <button class="btn-prev" onclick="goBack()">이전으로</button>
@@ -584,6 +584,17 @@
             <div class="modal-btns">
                 <button class="btn-modal-yes" style="grid-column: 1 / -1;"
                         onclick="goHomeFromReceipt()">확인</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 결제 완료 알림 모달 (영수증 아니오 선택 시) -->
+    <div class="modal-overlay hidden" id="payDoneModal">
+        <div class="modal-box">
+            <span class="modal-msg" style="white-space: pre-line;">결제가 완료되었습니다.</span>
+            <div class="modal-btns" style="grid-template-columns: 1fr;">
+                <button class="btn-modal-yes" onclick="goHomeFromDone()">확 인</button>
             </div>
         </div>
     </div>
@@ -909,7 +920,12 @@
     // 아니오 바로 홈으로
     function skipReceipt() {
         document.getElementById('receiptConfirmModal').classList.add('hidden')
-        window.location.href = getAfterPayUrl();
+        document.getElementById('payDoneModal').classList.remove('hidden')
+    }
+
+    function goHomeFromDone() {
+        document.getElementById('payDoneModal').classList.add('hidden')
+        window.location.href = getAfterPayUrl()
     }
 
     // 예 -> 영수증 모달

@@ -18,8 +18,8 @@ class CustomerMapperTest {
 
     @Test
     void selectAllCustomer() {
-        ReservationsDTO reservationsDTO = customerMapper.selectOneReservation("260620-912990");
-        log.info("reservationsDTO: " + reservationsDTO);
+        Reservations reservations = customerMapper.selectOneReservation("260620-912990");
+        log.info("reservations: " + reservations);
     }
 
 }
