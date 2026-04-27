@@ -1,0 +1,155 @@
+/* 숫자 키보드 css */
+/* ── numpad.css ── */
+
+.np-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    background: rgba(0,0,0,0.25);
+    display: none;
+    pointer-events: none;
+}
+.np-overlay.np-open {
+    display: block;
+    pointer-events: auto;
+}
+
+.np-panel {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%) translateY(100%);
+    transition: transform 0.26s cubic-bezier(0.32, 0, 0.08, 1);
+    z-index: 901;
+    width: min(100vw, 100dvh * 9 / 16);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-radius: 2.5cqw 2.5cqw 0 0;
+    box-shadow: 0 -0.5cqw 4cqw var(--shadow);
+    padding: 0 3cqw 2.5cqw;
+    user-select: none;
+}
+.np-panel.np-open {
+    transform: translateX(-50%) translateY(0);
+}
+
+.np-handle {
+    width: 7cqw;
+    height: 0.6cqw;
+    background: var(--border);
+    border-radius: 99px;
+    margin: 1.5cqw auto;
+}
+
+/* ── 입력값 미러 바 ── */
+.np-input-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2cqw;
+    padding: 1.5cqw 1cqw 2cqw;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.5cqw;
+}
+
+.np-val {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 3.3cqw;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    color: var(--text);
+    width: 18cqw;           /* 고정 너비 */
+    height: 6.5cqw;
+    white-space: nowrap;    /* 한 줄 강제 */
+    overflow: hidden;       /* 넘침 숨김 */
+    text-align: center;
+    padding: 1cqw 1.5cqw;
+    border-radius: 1.2cqw;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    transition: border-color 0.15s, background 0.15s;
+}
+.np-val.np-active {
+    border-color: var(--green);
+    background: #f0f5f2;
+}
+
+.np-cursor {
+    display: inline-block;
+    width: 1.5px;
+    height: 3.8cqw;
+    background: var(--green);
+    vertical-align: middle;
+    margin-left: 1px;
+    border-radius: 1px;
+    animation: np-blink 1s step-end infinite;
+}
+@keyframes np-blink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0; }
+}
+
+.np-dash {
+    font-size: 4cqw;
+    color: var(--text-sub);
+    flex-shrink: 0;
+}
+
+/* ── 숫자 그리드 ── */
+.np-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5cqw;
+    margin-bottom: 1.5cqw;
+}
+
+.np-key {
+    height: 7.5cqw;
+    border-radius: 1.2cqw;
+    border: 1px solid var(--border);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 3.8cqw;
+    font-weight: 500;
+    color: var(--text);
+    background: var(--bg);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.1s ease, transform 0.07s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+.np-key:active {
+    transform: scale(0.91);
+    background: #e0ddd8;
+}
+
+.np-aux {
+    background: var(--surface);
+    color: var(--text-sub);
+    font-size: 2.4cqw;
+    font-weight: 400;
+    line-height: 1.3;
+}
+.np-aux:active { background: #ebe8e3; }
+
+/* ── 확인 버튼 ── */
+.np-confirm {
+    width: 100%;
+    height: 7cqw;
+    border: none;
+    border-radius: 1.2cqw;
+    background: var(--green);
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 3.4cqw;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+.np-confirm:active {
+    background: var(--green-light);
+    transform: scale(0.99);
+}

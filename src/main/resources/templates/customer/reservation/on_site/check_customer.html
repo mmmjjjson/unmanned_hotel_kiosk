@@ -9,6 +9,8 @@
     <link rel="stylesheet" th:href="@{/css/customer/header_main.css}"> <!-- 메인 헤더 css -->
     <link rel="stylesheet" th:href="@{/css/customer/top_title.css}"> <!-- 최상단 타이틀 css -->
     <link rel="stylesheet" th:href="@{/css/customer/modal.css}">
+    <link rel="stylesheet" th:href="@{/css/customer/numKeyboard.css}">
+    <link rel="stylesheet" th:href="@{/css/customer/korKeyboard.css}">
 
     <!-- flatpickr 라이브러리 -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
@@ -300,7 +302,7 @@
             <div class="input-card">
                 <span class="input-label">예약자 명</span>
                 <input class="input-field" id="guestName"
-                       type="text" placeholder="홍길동" maxlength="20"/>
+                       type="text" placeholder="홍길동" maxlength="20" data-hangul/>
             </div>
 
             <!-- 예약자 연락처 -->
@@ -310,11 +312,11 @@
                     <span class="phone-prefix">010 - </span>
                     <input class="input-field phone-middle" id="phoneMiddle"
                            type="tel" placeholder="0000" maxlength="4"
-                           oninput="handlePhone(this)">
+                           data-numpad data-numpad-next="phoneLast">
                     <span class="phone-dash"> - </span>
                     <input class="input-field phone-last" id="phoneLast"
                            type="tel" placeholder="0000" maxlength="4"
-                           oninput="handlePhone(this)">
+                           data-numpad>
                 </div>
             </div>
 
@@ -323,12 +325,19 @@
                 <span class="input-label">예약자 생년월일</span>
                 <div class="birth-input-wrap" id="guestBirth">
                     <input class="input-field" id="guestBirthYear"
-                           type="text" placeholder="YYYY" maxlength="4"/><span>년</span>
-                    <span class="reservation-dash"></span>
+                           type="text" placeholder="YYYY" maxlength="4"
+                           data-numpad data-numpad-next="guestBirthMonth"/>
+                    <span>년</span>
+
                     <input class="input-field" id="guestBirthMonth"
-                           type="text" placeholder="MM" maxlength="2"/><span>월</span>
+                           type="text" placeholder="MM" maxlength="2"
+                           data-numpad data-numpad-next="guestBirthDay"/>
+                    <span>월</span>
+
                     <input class="input-field" id="guestBirthDay"
-                           type="text" placeholder="DD" maxlength="2"/><span>일</span>
+                           type="text" placeholder="DD" maxlength="2"
+                           data-numpad/>
+                    <span>일</span>
                 </div>
             </div>
 
@@ -400,6 +409,9 @@
 
 <script th:src="@{/js/customer/header.js}"></script>
 <script th:src="@{/js/customer/modal.js}"></script>
+<script th:src="@{/js/customer/numKeyboard.js}"></script>
+<script th:src="@{/js/customer/korKeyboard.js}"></script>
+<script src="https://unpkg.com/hangul-js"></script>
 <script th:src="@{/js/customer/timeout.js}"></script>
 
 <script>

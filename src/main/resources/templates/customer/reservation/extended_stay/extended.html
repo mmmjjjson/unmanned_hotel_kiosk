@@ -12,6 +12,7 @@
     <link rel="stylesheet" th:href="@{/css/customer/header_main.css}">
     <link rel="stylesheet" th:href="@{/css/customer/top_title.css}">
     <link rel="stylesheet" th:href="@{/css/customer/modal.css}">
+    <link rel="stylesheet" th:href="@{/css/customer/numKeyboard.css}">
 
     <style>
         /* ── CENTER: 호텔명 + 버튼 + 설명 바 ── */
@@ -204,10 +205,20 @@
             <span class="input-label">예약 번호를 입력해 주세요.</span>
             <div class="reservation-input-wrap">
                 <input class="input-field reservation-front" id="reservationFront"
-                       type="text" placeholder="YYMMDD" maxlength="6"/>
+                       type="text" maxlength="6"
+                       data-numpad
+                       data-numpad-group="resv"
+                       data-numpad-part="front"
+                       data-numpad-next="reservationBack"
+                       readonly />
                 <span class="reservation-dash">-</span>
                 <input class="input-field reservation-back" id="reservationBack"
-                       type="text" placeholder="000000" maxlength="6"/>
+                       type="text" maxlength="6"
+                       data-numpad
+                       data-numpad-group="resv"
+                       data-numpad-part="back"
+                       data-numpad-confirm="searchReservation"
+                       readonly />
             </div>
             <button class="btn-search" onclick="searchReservation()">예약 조회</button>
         </div>
@@ -241,6 +252,7 @@
 
 <script th:src="@{/js/customer/header.js}"></script>
 <script th:src="@{/js/customer/2actionBtns.js}"></script>
+<script th:src="@{/js/customer/numKeyboard.js}"></script>
 <script th:src="@{/js/customer/modal.js}"></script>
 <script th:src="@{/js/customer/timeout.js}"></script>
 <script>

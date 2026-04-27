@@ -9,28 +9,33 @@ document.addEventListener('DOMContentLoaded', function () {
         monthSelectorType: "static",
 
         // 날짜 선택될 때마다 콜백 실행
-        onChange: function(selectedDates, dateStr, instance) {
+        onChange: function (selectedDates, dateStr, instance) {
+            // 체크인, 체크아웃 날짜 저장
+            const checkinInput = document.getElementById('checkinDate');
+            const checkoutInput = document.getElementById('checkoutDate');
+
             if (selectedDates.length === 2) {
-                // 체크인, 체크아웃 날짜 저장
+                // 1. 체크인, 체크아웃 날짜가 모두 선택된 경우
                 const checkinDate = instance.formatDate(selectedDates[0], "Y-m-d");
                 const checkoutDate = instance.formatDate(selectedDates[1], "Y-m-d");
 
-                document.getElementById('checkinDate').value = checkinDate
-                document.getElementById('checkoutDate').value = checkoutDate
+                checkinInput.value = checkinDate;
+                checkoutInput.value = checkoutDate;
 
-                console.log("선택 숙박 기간: ", checkinDate, " ~ ", checkoutDate)
-
-                // 페이지가 /onsite/selection일 경우
+                // 페이지가 /onsite/selection일 경우 (객실 선택 페이지 대응)
                 if (document.getElementById('calendarOverlay')) {
-                    // room_selection 날짜 바 업데이트
-                    document.getElementById('checkinDisplay').textContent = checkinDate
-                    document.getElementById('checkoutDisplay').textContent = checkoutDate
-
-                    document.getElementById('calendarOverlay').style.display = 'none'
-                    fetchRooms(checkinDate, checkoutDate)
+                    document.getElementById('checkinDisplay').textContent = checkinDate;
+                    document.getElementById('checkoutDisplay').textContent = checkoutDate;
+                    document.getElementById('calendarOverlay').style.display = 'none';
+                    fetchRooms(checkinDate, checkoutDate);
                 }
+            } else {
+                // 2. 날짜가 하나만 선택되었거나 다시 클릭해서 초기화된 경우
+                checkinInput.value = "";
+                checkoutInput.value = "";
             }
         }
+
     })
 
     function fetchRooms(checkinDate, checkoutDate) {
@@ -43,8 +48,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
         fetch('/JHotel/onsite/rooms', {
             method: 'POST',
-            headers: {'Content-Type': 'application/json',
-                [csrfHeader]: csrfToken},
+            headers: {
+                'Content-Type': 'application/json',
+                [csrfHeader]: csrfToken
+            },
             body: JSON.stringify({
                 checkinDate: checkinDate,
                 checkoutDate: checkoutDate,
@@ -52,7 +59,7 @@ document.addEventListener('DOMContentLoaded', function () {
             })
         })
             .then(res => res.json())
-            .then(function(newRooms) {
+            .then(function (newRooms) {
                 sessionStorage.setItem('rooms', JSON.stringify(newRooms));
                 sessionStorage.setItem('checkinDate', checkinDate);
                 sessionStorage.setItem('checkoutDate', checkoutDate);

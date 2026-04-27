@@ -1,6 +1,7 @@
 package hotel_kiosk.controller.customer;
 
 import hotel_kiosk.domain.customer.Members;
+import hotel_kiosk.service.customer.ExtendedReservationService;
 import hotel_kiosk.service.customer.PayService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -23,6 +24,7 @@ public class PayController {
     // pay로 넘어올 예정인 페이지들 : /onsite/final_check, /checkin (미정), /extended_stay (미정)
 
     private final PayService payService;
+    private final ExtendedReservationService extendedReservationService;
 
     @GetMapping
     public String pay(@RequestParam(required = false) String payResult,
@@ -63,11 +65,21 @@ public class PayController {
                               @RequestParam int roomPrice, @RequestParam int optionCharge,
                               @RequestParam int pointAmount,
                               @RequestParam(required = false, defaultValue = "") String memberPhone,
+                              @RequestParam(required = false) String paySource, // 결제 경로 추가
+                              @RequestParam(required = false) LocalDate newCheckoutDate, // 연장 날짜 추가
                               RedirectAttributes redirectAttributes) {
         log.info("toss success - paymentKey={}, orderId={}, amount={}", paymentKey, orderId, amount);
 
         try {
+            // 1. 결제 정보 저장
             payService.confirmTossPayment(paymentKey, orderId, amount, reservationId, roomPrice, optionCharge, pointAmount, memberPhone);
+
+            // 2. 결제 경로가 연장일 경우, 숙박 날짜 업데이트
+            if ("extended".equals(paySource) && newCheckoutDate != null) {
+                extendedReservationService.reviseCheckoutDate(reservationId, newCheckoutDate);
+                log.info("숙박 연장 처리 완료: reservationId={}, newDate={}", reservationId, newCheckoutDate);
+            }
+
             redirectAttributes.addAttribute("payResult", "complete");
             redirectAttributes.addAttribute("orderId", orderId);
             redirectAttributes.addAttribute("amount", amount);
