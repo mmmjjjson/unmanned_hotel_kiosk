@@ -2,12 +2,12 @@
 /* ── numpad.css ── */
 
 .np-overlay {
-    position: fixed;
+    position: absolute; /* fixed 대신 absolute */
     inset: 0;
     z-index: 900;
     background: rgba(0,0,0,0.25);
     display: none;
-    pointer-events: none;
+    border-radius: inherit;
 }
 .np-overlay.np-open {
     display: block;
@@ -15,22 +15,20 @@
 }
 
 .np-panel {
-    position: fixed;
+    position: absolute; /* fixed -> absolute로 변경 */
     bottom: 0;
-    left: 50%;
-    transform: translateX(-50%) translateY(100%);
+    left: 0;           /* 50%와 translateX 조합 대신 왼쪽 0 고정 */
+    width: 100cqw;      /* 키오스크 너비에 100% 맞춤 */
+    transform: translateY(100%); /* 아래로 숨김 */
     transition: transform 0.26s cubic-bezier(0.32, 0, 0.08, 1);
     z-index: 901;
-    width: min(100vw, 100dvh * 9 / 16);
     background: var(--surface);
     border-top: 1px solid var(--border);
     border-radius: 2.5cqw 2.5cqw 0 0;
-    box-shadow: 0 -0.5cqw 4cqw var(--shadow);
     padding: 0 3cqw 2.5cqw;
-    user-select: none;
 }
 .np-panel.np-open {
-    transform: translateX(-50%) translateY(0);
+    transform: translateY(0); /* 열릴 때 위로 슬라이드 */
 }
 
 .np-handle {

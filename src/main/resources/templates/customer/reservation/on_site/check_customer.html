@@ -378,6 +378,17 @@
         </div>
     </div>
 
+    <!-- 생년월일 입력값 확인 모달 -->
+    <div class="modal-overlay hidden" id="checkBirth">
+        <div class="modal-box">
+            <span class="modal-msg" style="white-space: pre-line;">생년월일을 알맞은 형식으로 입력해 주세요.</span>
+            <div class="modal-btns" style="grid-template-columns: 1fr;">
+                <button class="btn-modal-yes" onclick="closeModal('checkBirth')">확 인</button>
+                <!--// -->
+            </div>
+        </div>
+    </div>
+
     <!-- 타임아웃 모달 -->
     <div class="modal-overlay hidden" id="timeoutModal">
         <div class="modal-box">
@@ -437,10 +448,6 @@
     /* 이전 선택 정보 초기화 (세션에 저장된 정보 모두 초기화) */
     sessionStorage.removeItem('guestInfo')
 
-
-    /* 터치 키보드 */
-    // todo!!
-
     /* 연락처 입력 */
     function handlePhone(input) {
         input.value = input.value.replace(/[^0-9]/g, '');
@@ -453,19 +460,43 @@
         const birthYear = document.getElementById('guestBirthYear').value
         const birthMonth = document.getElementById('guestBirthMonth').value
         const birthDay = document.getElementById('guestBirthDay').value
-        const birth = birthYear + '-' + birthMonth + '-' + birthDay
-
         const privacyAgree = document.getElementById('privacyAgree').checked
 
-        if (!guestName || phoneMiddle.length !== 4 || phoneLast.length !== 4 || !birth) {
+        // 필수 입력값 공란 확인
+        if (!guestName || phoneMiddle.length !== 4 || phoneLast.length !== 4 || !birthYear || !birthMonth || !birthDay) {
             openModal('checkModal')
             return
-        } else if (!privacyAgree) {
+        }
+
+        // 개인정보 수집 동의라나 체크 확인
+        if (!privacyAgree) {
             openModal('checkModal')
             document.querySelector('.modal-msg').textContent = '개인정보 수집 동의란에 체크해주세요.'
             return
         }
 
+        // 생년월일 입력 형식 값 확인
+        const year = parseInt(birthYear);
+        const month = parseInt(birthMonth);
+        const day = parseInt(birthDay);
+        const currentYear = new Date().getFullYear();
+
+        // 1) 연도 4자리 확인 & 미래 여부 확인 & 월 범위(1~12) 확인
+        if (birthYear.length !== 4 || year > currentYear || month < 1 || month > 12) {
+            openModal('checkBirth');
+            return;
+        }
+
+        // 2) 입력값과 변한값 비교해 유효한 날짜인지 검사
+        const dateCheck = new Date(year, month - 1, day);
+        if (dateCheck.getFullYear() !== year ||
+            dateCheck.getMonth() !== month - 1 ||
+            dateCheck.getDate() !== day) {
+            openModal('checkBirth');
+            return;
+        }
+
+        const birth = birthYear + '-' + birthMonth + '-' + birthDay
         const guestPhone = '010' + phoneMiddle + phoneLast;
 
         const guestInfo = ({

@@ -194,6 +194,10 @@
             </div>
         </div>
     </div>
+
+    <form method="post" id="reservationBtn" th:action="@{/JHotel/checkin/reservation_detail}">
+        <input type="hidden" id="hiddenReservationId" name="reservationId">
+    </form>
 </div>
 
 <script th:src="@{/js/customer/numKeyboard.js}"></script>
@@ -202,6 +206,9 @@
 
     /* 예약 조회 */
     function searchReservation() {
+        const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+
         const front = document.getElementById('reservationFront').value
         const back  = document.getElementById('reservationBack').value
 

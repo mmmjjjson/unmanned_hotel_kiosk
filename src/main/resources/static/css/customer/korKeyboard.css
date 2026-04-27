@@ -2,43 +2,80 @@
 
 /* 키패드 판넬 (숫자 패드와 동일한 스타일) */
 .kb-panel {
-    position: fixed;
+    position: absolute;
     bottom: 0;
-    left: 50%;
-    transform: translateX(-50%) translateY(100%);
-    transition: transform 0.26s cubic-bezier(0.32, 0, 0.08, 1);
-    z-index: 1001;
-    width: min(100vw, 100dvh * 9 / 16);
+    left: 0;
+    width: 100cqw;
     background: var(--surface);
     border-top: 1px solid var(--border);
     border-radius: 2.5cqw 2.5cqw 0 0;
-    padding: 2cqw 2cqw 4cqw;
-    user-select: none;
+    padding: 2cqw 1cqw 4cqw; /* 패딩 살짝 조정 */
+    transform: translateY(100%);
+    transition: transform 0.26s cubic-bezier(0.32, 0, 0.08, 1);
+    z-index: 1001;
+    box-sizing: border-box;
 }
-.kb-panel.kb-open { transform: translateX(-50%) translateY(0); }
+.kb-panel.kb-open { transform: translateY(0); }
 
 /* 한글 자판 그리드 - 5열로 구성 (숫자 패드는 3열이었음) */
 .kb-grid {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 1.2cqw;
-    margin-top: 2cqw;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5cqw; /* 줄 간격 */
+    width: 100%;
+}
+
+.kb-row {
+    display: flex;
+    justify-content: center; /* 키들을 가로 중앙 정렬 */
+    gap: 1cqw; /* 키 사이 간격 */
+    width: 100%;
 }
 
 .kb-key {
-    height: 9cqw; /* 손가락 터치하기 편한 높이 */
-    border-radius: 1cqw;
-    border: 1px solid var(--border);
-    font-size: 3.5cqw;
+    flex: 1;
+    min-width: 0; /* flex 안에서 깨지지 않게 방지 */
+    height: 11cqw; /* 높이를 조금 더 키움 */
     background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 1.2cqw;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 3.5cqw;
+    font-weight: 500;
     color: var(--text);
     display: flex;
     align-items: center;
     justify-content: center;
+    cursor: pointer;
+    transition: background 0.1s;
 }
 
-.kb-key:active { transform: scale(0.95); background: #eee; }
+/* 특수 버튼 스타일 및 크기 조절 */
+.kb-key.kb-func {
+    flex: 1.5; /* 자판 키보다 약간 더 넓게 */
+    background: #e0e0e0;
+    font-size: 2.8cqw;
+}
 
-/* 지우기/확인 버튼 등 특수 버튼 색상 */
-.kb-key.kb-func { background: #e0e0e0; font-size: 2.8cqw; }
-.kb-key.kb-confirm { grid-column: span 2; background: var(--green); color: #fff; }
+.kb-key.kb-space {
+    grid-column: span 6; /* 스페이스바는 넓게 */
+    background: var(--surface);
+}
+
+.kb-key.kb-confirm {
+    flex: 3; /* 확인 버튼은 확실히 길게 */
+    background: var(--green);
+    color: #fff;
+    font-weight: 600;
+}
+
+.kb-key:active { background: #ddd;
+    transform: scale(0.96); }
+
+.np-handle {
+    width: 8cqw;
+    height: 0.8cqw;
+    background: #ccc;
+    border-radius: 1cqw;
+    margin: 0 auto 2cqw;
+}

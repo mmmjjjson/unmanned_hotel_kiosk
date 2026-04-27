@@ -1039,6 +1039,13 @@
         const pointAmount = parseInt(document.getElementById('pointInput').value || '0')
         const totalCharge = getTotalAmountRaw()
         const memberPhone = guestInfo?.guestPhone || guestInfo?.memberPhone || ''
+        const paySource = sessionStorage.getItem('paySource') || 'onsite'
+
+        const dateObj = new Date(newCheckoutDate);
+        const year = dateObj.getFullYear();
+        const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const day = String(dateObj.getDate()).padStart(2, '0');
+        const newDate = `${year}-${month}-${day}`;
 
         fetch('/JHotel/pay/card', {
             method: 'POST',
@@ -1048,7 +1055,7 @@
             },
             body: JSON.stringify({
                 reservationId, roomPrice, optionCharge,
-                pointAmount, totalCharge, memberPhone
+                pointAmount, totalCharge, memberPhone, paySource, newCheckoutDate: newDate
             })
         })
             .then(res => res.text())

@@ -30,8 +30,11 @@
         <button class="np-confirm" data-a="confirm">확 인</button>
     `
 
-    document.body.appendChild(overlay)
-    document.body.appendChild(panel)
+    const kioskFrame = document.querySelector('.kiosk'); // 키오스크 프레임 선택
+    if (kioskFrame) {
+        kioskFrame.appendChild(panel)
+        kioskFrame.appendChild(overlay)
+    }
 
     const npInputBar = panel.querySelector('#npInputBar')
 
