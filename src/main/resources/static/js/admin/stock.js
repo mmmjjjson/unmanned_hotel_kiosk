@@ -52,24 +52,18 @@ const stock = (() => {
             minStock: minEl?.value,
         };
         if (!payload.stockName || !payload.stockCount || !payload.minStock) {
-            showAlertModal('입력 칸이 비어 있습니다.');
-
-            const modal = document.getElementById('modal-alert');
-
-            const focusHandler = () => {
+            showAlertStockModal('입력 칸이 비어 있습니다.', () => {
                 if (!payload.stockName) {
+                    console.log("확인2")
                     nameEl.focus();
                 } else if (!payload.stockCount) {
+                    console.log("확인3")
                     qtyEl.focus();
                 } else {
+                    console.log("확인4")
                     minEl.focus();
                 }
-
-                modal.removeEventListener('transitionend', focusHandler);
-            };
-
-            modal.addEventListener('transitionend', focusHandler);
-
+            });
             return;
         }
         _ajax('POST', '/admin/stock', payload, (err) => {
@@ -81,6 +75,26 @@ const stock = (() => {
             load();
         });
     }
+
+    function showAlertStockModal(message, onClose) {
+        const msgEl = document.getElementById('modal-stock-alert-msg');
+        msgEl.innerHTML = message;
+
+        window.__alertCloseCallback = onClose;
+
+        openModal('modal-stock-alert');
+    }
+
+    window.closeStockModal = function(id) {
+        const modal = document.getElementById(id);
+
+        modal.classList.remove('open');
+
+        if (window.__alertCloseCallback) {
+            setTimeout(window.__alertCloseCallback, 0);
+            window.__alertCloseCallback = null;
+        }
+    };
 
     function update() {
         const id = document.querySelector('#inv-edit-id')?.value;
@@ -174,7 +188,8 @@ const stock = (() => {
         register,
         update,
         search,
-        openEditFromBtn
+        openEditFromBtn,
+        closeStockModal
     };
 })();
 
