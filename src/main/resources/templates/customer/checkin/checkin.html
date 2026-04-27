@@ -199,6 +199,9 @@
 
     /* 예약 조회 */
     function searchReservation() {
+        const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+
         const front = document.getElementById('reservationFront').value
         const back  = document.getElementById('reservationBack').value
 

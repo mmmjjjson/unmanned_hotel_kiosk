@@ -115,8 +115,17 @@ public class PayController {
         int pointAmount  = ((Number) request.get("pointAmount")).intValue();
         int totalCharge  = ((Number) request.get("totalCharge")).intValue();
         String memberPhone = (String) request.getOrDefault("memberPhone", "");
+        String paySource = (String) request.get("paySource");
+        String dateStr = (String) request.get("newCheckoutDate");
+        LocalDate newCheckoutDate = (dateStr != null) ? LocalDate.parse(dateStr) : null;
 
         payService.cardPayment(reservationId, roomPrice, optionCharge, pointAmount, totalCharge, memberPhone);
+
+        // 2. 결제 경로가 연장일 경우, 숙박 날짜 업데이트
+        if ("extended".equals(paySource) && newCheckoutDate != null) {
+            extendedReservationService.reviseCheckoutDate(reservationId, newCheckoutDate);
+            log.info("숙박 연장 처리 완료: reservationId={}, newDate={}", reservationId, newCheckoutDate);
+        }
         return ResponseEntity.ok("success");
     }
 }

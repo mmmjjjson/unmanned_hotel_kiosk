@@ -283,8 +283,7 @@
         const regPeople = document.getElementById('guestCount').textContent;
 
         // 숙박 기간 미설정 시
-        if (!checkinDate || !checkoutDate) {
-            // alert('숙박 기간을 선택해 주세요.')
+        if (!checkinDate || !checkoutDate || checkinDate === checkoutDate) {
             openModal('noDateModal');
             return;
         }
