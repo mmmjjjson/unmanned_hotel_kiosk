@@ -169,6 +169,9 @@
                        data-numpad-part="back"
                        readonly />
             </div>
+            <form method="post" id="reservationBtn" th:action="@{/JHotel/checkin/reservation_detail}">
+                <input type="hidden" id="hiddenReservationId" name="reservationId">
+            </form>
             <button class="btn-search" onclick="searchReservation()">예약 조회</button>
         </div>
     </div>
