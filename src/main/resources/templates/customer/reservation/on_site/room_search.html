@@ -12,6 +12,7 @@
     <link rel="stylesheet" th:href="@{/css/customer/top_title.css}">
     <link rel="stylesheet" th:href="@{/css/customer/flatpickrCalendar.css}">
     <link rel="stylesheet" th:href="@{/css/customer/modal.css}">
+    <link rel="stylesheet" th:href="@{/css/customer/numKeyboard.css}">
 
     <!-- flatpickr 라이브러리 -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
@@ -78,6 +79,11 @@
             color: var(--text);
             min-width: 8cqw;
             text-align: center;
+            border: none;
+            background: transparent;
+            outline: none;
+            width: 12cqw;
+            caret-color: transparent;
         }
 
         .btn-guest {
@@ -195,7 +201,13 @@
             <div class="card-title">인원</div>
             <div class="guest-row">
                 <button class="btn-guest" onclick="changeGuest(-1)">−</button>
-                <span class="guest-count" id="guestCount">2</span>
+                <input type="text"
+                       class="guest-count"
+                       id="guestCount"
+                       value="2"
+                       readonly
+                       data-numpad
+                       maxlength="2">
                 <button class="btn-guest" onclick="changeGuest(1)">+</button>
             </div>
         </div>
@@ -232,6 +244,7 @@
 <script th:src="@{/js/customer/flatpickrCalendar.js}"></script>
 <script th:src="@{/js/customer/modal.js}"></script>
 <script th:src="@{/js/customer/timeout.js}"></script>
+<script th:src="@{/js/customer/numKeyboard.js}"></script>
 <script>
     /* 뒤로가기로 접근(BFCache 복원)시, 애니메이션 효과 재실행 */
     window.addEventListener('pageshow', function (event) {
@@ -266,21 +279,21 @@
     /* 인원 설정 */
     function changeGuest(inputCount) {
         const guestCount = document.getElementById('guestCount');
-        let currentCount = parseInt(guestCount.textContent);
+        let currentCount = parseInt(guestCount.value);
         let newCount = currentCount + inputCount;
 
         if (newCount < 1) {
             return;
         }
 
-        guestCount.textContent = newCount;
+        guestCount.value = newCount;
     }
 
     /* <객실 확인> 버튼 눌렀을 때 room_selection 화면에 정보 전달 */
     function confirmRoom() {
         const checkinDate = document.getElementById('checkinDate').value;
         const checkoutDate = document.getElementById('checkoutDate').value;
-        const regPeople = document.getElementById('guestCount').textContent;
+        const regPeople = document.getElementById('guestCount').value;
 
         // 숙박 기간 미설정 시
         if (!checkinDate || !checkoutDate || checkinDate === checkoutDate) {
