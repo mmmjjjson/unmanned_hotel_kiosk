@@ -22,7 +22,10 @@
     --blue-price:  #1565c0;
     --gold:       #b8972e;
     --gold-light: #f5f0d8;
-    --light-green: #55BA90FF
+    --light-green: #55BA90FF;
+    --icon-size: 9cqw;
+    --icon-gap:  2cqw;
+    --btn-px:    4cqw;
 }
 
 * {
