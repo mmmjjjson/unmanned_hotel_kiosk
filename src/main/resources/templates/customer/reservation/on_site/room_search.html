@@ -282,7 +282,7 @@
         let currentCount = parseInt(guestCount.value);
         let newCount = currentCount + inputCount;
 
-        if (newCount < 1) {
+        if (newCount < 1 || newCount > 99) {
             return;
         }
 

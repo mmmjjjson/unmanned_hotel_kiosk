@@ -726,17 +726,6 @@
             </div>
         </div>
     </div>
-
-
-    <!-- 결제 완료 알림 모달 (영수증 아니오 선택 시) -->
-    <div class="modal-overlay hidden" id="payDoneModal">
-        <div class="modal-box">
-            <span class="modal-msg" style="white-space: pre-line;">결제가 완료되었습니다.</span>
-            <div class="modal-btns" style="grid-template-columns: 1fr;">
-                <button class="btn-modal-yes" onclick="goHomeFromDone()">확 인</button>
-            </div>
-        </div>
-    </div>
 </div>
 
 <!-- 포인트 키패드 -->
@@ -810,9 +799,6 @@
     const selectedRooms = JSON.parse(sessionStorage.getItem('selectedRooms'))
     const guestInfo = JSON.parse(sessionStorage.getItem('guestInfo'))
     const preReservation = JSON.parse(sessionStorage.getItem('reservation'))
-    console.log(selectedRooms)
-    console.log(guestInfo)
-    console.log(preReservation)
 
     fetch('/JHotel/pay', {
         method: 'POST',
@@ -829,7 +815,6 @@
             return null
         })
         .then(function (member) {
-            console.log('회원 정보: ', member)
             if (member) {
                 document.getElementById('availPoint').textContent = member.memberPoint.toLocaleString()
                 document.getElementById('pointInput').max = member.memberPoint
@@ -971,8 +956,6 @@
             // 숙박 연장일 경우 (새 체크아웃 날짜 - 기존 체크아웃 날짜)
             const diffMs = new Date(newCheckoutDate) - new Date(preReservation.checkoutDate)
             period = Math.round(diffMs / (1000 * 60 * 60 * 24))
-            console.log(preReservation.checkoutDate, newCheckoutDate)
-            console.log(period)
         } else {
             // 일반 예약일 경우 (체크아웃 날짜 - 체크인 날짜)
             period = (new Date(checkoutDate) - new Date(checkinDate)) / (1000 * 60 * 60 * 24)
@@ -1022,7 +1005,6 @@
         }
 
         billRows.innerHTML = html
-
         document.getElementById('totalAmt').textContent = totalSum.toLocaleString() + '원'
 
         sessionStorage.setItem('roomPrice', totalRoomPrice)
@@ -1090,12 +1072,7 @@
     // 아니오 바로 홈으로
     function skipReceipt() {
         document.getElementById('receiptConfirmModal').classList.add('hidden')
-        document.getElementById('payDoneModal').classList.remove('hidden')
-    }
-
-    function goHomeFromDone() {
-        document.getElementById('payDoneModal').classList.add('hidden')
-        window.location.href = getAfterPayUrl()
+        window.location.href = getAfterPayUrl();
     }
 
     // 예 -> 영수증 모달

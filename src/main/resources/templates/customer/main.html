@@ -8,6 +8,7 @@
     <link rel="stylesheet" th:href="@{/css/customer/kiosk.css}"> <!-- 공통 css -->
     <link rel="stylesheet" th:href="@{/css/customer/header_language.css}"> <!-- 언어 헤더 css -->
     <link rel="stylesheet" th:href="@{/css/customer/2action_btns.css}"> <!-- 메인 버튼 2개 css -->
+    <link rel="stylesheet" th:href="@{/css/customer/modal.css}">
 
     <style>
         /* ── CENTER: 호텔명 + 버튼 + 설명 바 ── */
@@ -183,15 +184,21 @@
 
     </div>
 
+    <!-- 웨이크 워드 활성화 모달 -->
+    <div class="modal-overlay hidden" id="aiWakeWord">
+        <div class="modal-box">
+<!--            <img th:src="@{/img/mike_icon.png}" class="wake-modal-icon" alt="마이크">-->
+            <div class="voice-bars" id="voiceBars">
+                <span></span><span></span><span></span>
+                <span></span><span></span><span></span>
+                <span></span><span></span><span></span>
+            </div>
+            <span class="modal-msg" style="white-space: pre-line;">듣고 있습니다. 궁금하신 점을 말씀해주세요!</span>
+        </div>
+    </div>
+
     <div class="bottom-spacer"></div>
 
-    <!-- 웨이크 워드 활성화 모달 -->
-    <!--    <div class="modal-overlay hidden" id="aiWakeWord">-->
-    <!--        <div class="modal-box">-->
-    <!--            <img th:src="@{/img/mike_icon.png}" class="wake-modal-icon" alt="마이크">-->
-    <!--            <span class="modal-msg" style="white-space: pre-line;">듣고 있습니다. 궁금하신 점을 말씀해주세요!</span>-->
-    <!--        </div>-->
-    <!--    </div>-->
 </div>
 
 <div id="testNotice">
@@ -204,6 +211,8 @@
     </div>
 </div>
 
+<script th:src="@{/js/customer/2actionBtns.js}"></script>
+<script th:src="@{/js/customer/ai_service/springai.js}"></script>
 <script>
     /* 뒤로가기로 접근(BFCache 복원)시, 애니메이션 효과 재실행 */
     window.addEventListener('pageshow', function (event) {
@@ -225,6 +234,11 @@
             })
         }
     })
+
+    /* 페이지 로딩 시, 웨이크워드 감지 시작 */
+    window.addEventListener('load', function () {
+        springAi.wake.start();
+    });
 
     const btnCheckin = document.querySelector('.btn-left')
     const btnReservation = document.querySelector('.btn-right')
@@ -272,6 +286,5 @@
         document.getElementById('status-text').textContent = s.status;
     }
 </script>
-<script th:src="@{/js/customer/2actionBtns.js}"></script>
 </body>
 </html>

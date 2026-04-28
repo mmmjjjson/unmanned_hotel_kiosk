@@ -6,8 +6,8 @@ let remaining = 10 // 카운트다운 타이머의 남은 시간
 /* 유휴 시간 리셋 : 활동이 감지되면 유휴 시간 초기화 */
 function resetIdleTimer() {
     clearTimeout(idleTimer) // 돌고있는 타이머 취소
-    idleTimer = setTimeout(showTimeoutModal, 60 * 1000)  // 1분 후 타임아웃 모달 표시 (setTimeout : 딱 한 번)
-    // idleTimer = setTimeout(showTimeoutModal, 10 * 1000) // 타임아웃 테스트용
+    // idleTimer = setTimeout(showTimeoutModal, 60 * 1000)  // 1분 후 타임아웃 모달 표시 (setTimeout : 딱 한 번)
+    idleTimer = setTimeout(showTimeoutModal, 10 * 1000) // 타임아웃 테스트용
 }
 
 /* 타임아웃 시(1분 경과), 모달 열기 + 카운트다운 */
