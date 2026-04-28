@@ -482,7 +482,7 @@
         const currentYear = new Date().getFullYear();
 
         // 1) 연도 4자리 확인 & 미래 여부 확인 & 월 범위(1~12) 확인
-        if (birthYear.length !== 4 || year > currentYear || month < 1 || month > 12) {
+        if (birthYear.length !== 4 || year > currentYear || year < 1900 || month < 1 || month > 12) {
             openModal('checkBirth');
             return;
         }

@@ -27,7 +27,9 @@
 
     <!-- 예약 결제 상태 업데이트 -->
     <update id="updateReservationStatus">
-        update hotel_kiosk.reservations set pay_status = #{payStatus} where idx = #{idx}
+        update hotel_kiosk.reservations
+        set pay_status = #{payStatus}
+        where idx = #{idx}
     </update>
 
     <!-- 예약 SMS 발송 상태 업데이트 -->
@@ -47,25 +49,34 @@
 
     <!-- 회원 포인트 차감 -->
     <update id="updateMemberPoint">
-        update hotel_kiosk.members set member_point = member_point - #{pointAmount} where member_phone = #{memberPhone}
+        update hotel_kiosk.members
+        set member_point = member_point - #{pointAmount}
+        where member_phone = #{memberPhone}
     </update>
 
     <!-- 멤버 조회 -->
     <select id="selectMemberNoByPhone" resultType="java.lang.Long">
-        select member_no from hotel_kiosk.members where member_phone = #{memberPhone} LIMIT 1
+        select member_no
+        from hotel_kiosk.members
+        where member_phone = #{memberPhone}
+        LIMIT 1
     </select>
 
     <!-- 포인트 내역 -->
     <insert id="insertMemberPoint">
-        insert into hotel_kiosk.members_point (member_no, idx, earning, using_point, change_date) values (#{memberNo}, #{idx}, #{earning}, #{usingPoint}, NOW())
+        insert into hotel_kiosk.members_point (member_no, idx, earning, using_point, change_date)
+        values (#{memberNo}, #{idx}, #{earning}, #{usingPoint}, NOW())
     </insert>
 
     <!-- 객실호실, 객실명 조회 -->
     <resultMap id="roomNoName" type="hotel_kiosk.dto.admin.RoomMasterDTO" autoMapping="true">
-        <id property="roomNo" column="ro" />
-        <result property="roomName" column="rn" />
+        <id property="roomNo" column="ro"/>
+        <result property="roomName" column="rn"/>
     </resultMap>
     <select id="selectRoomNameByReservationId" resultMap="roomNoName">
-        select rm.room_name as rn, rm.room_no as ro from hotel_kiosk.reservations r join hotel_kiosk.room_master rm on r.room_no = rm.room_no where r.reservation_id = #{reservationId}
+        select rm.room_name as rn, rm.room_no as ro
+        from hotel_kiosk.reservations r
+                 join hotel_kiosk.room_master rm on r.room_no = rm.room_no
+        where r.reservation_id = #{reservationId}
     </select>
 </mapper>
