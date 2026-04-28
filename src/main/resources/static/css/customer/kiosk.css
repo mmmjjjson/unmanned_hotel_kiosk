@@ -63,3 +63,39 @@ html, body {
     container-type: size;
     container-name: kiosk;
 }
+
+
+
+/* 테스트 공지 박스 (키오스크 화면 외부) */
+#testNotice {
+    position: fixed;
+    left: calc(50% + (min(100vw, 100dvh * 9 / 16) / 2) + 40px);
+    top: 50px;
+    width: 280px;
+    background: #ffffff;
+    border: 2px solid #1e4d3a;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    z-index: 9999;
+    display: block !important;
+}
+
+/* 리스트 스타일 */
+#testNotice h3 {
+    font-size: 18px;
+    color: #1e4d3a;
+    margin: 0 0 12px 0;
+}
+
+#testNotice ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+#testNotice li {
+    font-size: 14px;
+    margin-bottom: 8px;
+    color: #333;
+}
