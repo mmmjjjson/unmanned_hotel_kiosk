@@ -1,6 +1,11 @@
 package hotel_kiosk.controller.admin;
 
+import hotel_kiosk.dto.admin.CustomerPageRequestDTO;
+import hotel_kiosk.dto.admin.CustomerPageResponseDTO;
+import hotel_kiosk.dto.admin.PageRequestDTO;
+import hotel_kiosk.dto.admin.PageResponseDTO;
 import hotel_kiosk.dto.customer.MemberDTO;
+import hotel_kiosk.dto.customer.ReservationsDTO;
 import hotel_kiosk.service.admin.MemberReadService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -9,9 +14,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 @Controller
 @RequestMapping("/admin/customer")
@@ -21,9 +24,9 @@ public class CustomerController {
     private final MemberReadService memberReadService;
 
     @GetMapping
-    public String member(Model model) {
+    public String member(CustomerPageRequestDTO pageRequestDTO, Model model) {
         log.info("member...");
-        List<MemberDTO> memberDTOList = memberReadService.read();
+        CustomerPageResponseDTO<MemberDTO> memberDTOList = memberReadService.read(pageRequestDTO);
         log.info(memberDTOList);
         model.addAttribute("customers", memberDTOList);
         return "admin/operation/customer/customer";
@@ -42,11 +45,22 @@ public class CustomerController {
 
     @GetMapping("/search")
     @ResponseBody
-    public ResponseEntity<List<MemberDTO>> searchCustomer(@RequestParam String keyword) {
+    public ResponseEntity<CustomerPageResponseDTO<MemberDTO>> searchCustomer(
+            CustomerPageRequestDTO pageRequestDTO,
+            @RequestParam String keyword) {
 
         log.info("검색 keyword: {}", keyword);
 
-        List<MemberDTO> result = new ArrayList<>();
+        List<MemberDTO> result = memberReadService.readAll();
+
+
+        Map<Integer, MemberDTO> uniqueMap = new LinkedHashMap<>();
+
+        for (MemberDTO dto : result) {
+            uniqueMap.putIfAbsent(dto.getMemberNo(), dto);
+        }
+
+        List<MemberDTO> uniqueList = new ArrayList<>(uniqueMap.values());
 
         String normalized = keyword.replaceAll("[^0-9]", "");
 
@@ -68,6 +82,22 @@ public class CustomerController {
             }
         }
 
-        return ResponseEntity.ok(result.stream().distinct().toList());
+        int total = uniqueList.size();
+
+        int start = (pageRequestDTO.getPage() - 1) * pageRequestDTO.getSize();
+        int end = Math.min(start + pageRequestDTO.getSize(), total);
+
+        List<MemberDTO> pageList =
+                (start >= total) ? List.of() : uniqueList.subList(start, end);
+
+// 3. 반환
+        CustomerPageResponseDTO<MemberDTO> response =
+                CustomerPageResponseDTO.<MemberDTO>withAll()
+                        .pageRequestDTO(pageRequestDTO)
+                        .total(total)
+                        .dtoList(pageList)
+                        .build();
+
+        return ResponseEntity.ok(response);
     }
 }

@@ -1,6 +1,8 @@
 package hotel_kiosk.controller.admin;
 
 import hotel_kiosk.domain.admin.RoomOptionsSummary;
+import hotel_kiosk.dto.admin.PageRequestDTO;
+import hotel_kiosk.dto.admin.PageResponseDTO;
 import hotel_kiosk.dto.admin.PricePreviewDTO;
 import hotel_kiosk.dto.customer.ReservationsDTO;
 import hotel_kiosk.mapper.admin.ReservationReadMapper;
@@ -27,11 +29,11 @@ public class ReservationController {
     private final ReservationReadMapper reservationReadMapper;
 
     @GetMapping
-    public String reservation(Model model) {
+    public String reservation(PageRequestDTO pageRequestDTO, Model model) {
         log.info("reservation...");
-        List<ReservationsDTO> reservationDTOList = reservationReadService.read();
-        log.info(reservationDTOList);
-        model.addAttribute("reservations", reservationDTOList);
+        PageResponseDTO<ReservationsDTO> pageResponseDTO = reservationReadService.read(pageRequestDTO);
+
+        model.addAttribute("reservations", pageResponseDTO);
         return "admin/operation/reservation/reservation";
     }
 
@@ -50,7 +52,8 @@ public class ReservationController {
 
     @GetMapping("/search")
     @ResponseBody
-    public ResponseEntity<List<ReservationsDTO>> searchCustomer(
+    public ResponseEntity<PageResponseDTO<ReservationsDTO>> searchCustomer(
+            PageRequestDTO pageRequestDTO,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String date,
             @RequestParam(required = false) String payStatus) {
@@ -59,8 +62,7 @@ public class ReservationController {
         log.info("검색 date: " + date);
         log.info("검색 status: " + payStatus);
 
-        List<ReservationsDTO> result = reservationReadService.read();
-
+        List<ReservationsDTO> result = reservationReadService.readAll();
         if (keyword != null && !keyword.isBlank()) {
             List<ReservationsDTO> byName = reservationReadService.readAllByName(keyword);
             List<ReservationsDTO> byId = reservationReadService.readALLByNum(keyword);
@@ -88,11 +90,22 @@ public class ReservationController {
                     .toList();
         }
 
-        log.info(result);
+        int total = result.size();
 
-        return ResponseEntity.ok(result.stream()
-                .distinct()
-                .toList());
+        int start = (pageRequestDTO.getPage() - 1) * pageRequestDTO.getSize();
+        int end = Math.min(start + pageRequestDTO.getSize(), total);
+
+        List<ReservationsDTO> pageList =
+                (start >= total) ? List.of() : result.subList(start, end);
+
+        PageResponseDTO<ReservationsDTO> finalResponse =
+                PageResponseDTO.<ReservationsDTO>withAll()
+                        .pageRequestDTO(pageRequestDTO)
+                        .total(total)
+                        .dtoList(pageList)
+                        .build();
+
+        return ResponseEntity.ok(finalResponse);
     }
 
     @PutMapping(value = "/{reservationId}")
@@ -128,11 +141,9 @@ public class ReservationController {
 
     @GetMapping("/list")
     @ResponseBody
-    public List<ReservationsDTO> getReservationList() {
-        return reservationReadService.read();
+    public PageResponseDTO<ReservationsDTO> getReservationList(PageRequestDTO pageRequestDTO) {
+        return reservationReadService.read(pageRequestDTO);
     }
-
-
 
     /* 결제 취소 및 환불 승인 */
     @PutMapping("/{reservationId}/cancel")

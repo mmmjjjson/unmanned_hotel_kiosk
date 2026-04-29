@@ -1,7 +1,13 @@
 package hotel_kiosk.service.admin;
 
 import hotel_kiosk.domain.customer.Members;
+import hotel_kiosk.domain.customer.Reservations;
+import hotel_kiosk.dto.admin.CustomerPageRequestDTO;
+import hotel_kiosk.dto.admin.CustomerPageResponseDTO;
+import hotel_kiosk.dto.admin.PageRequestDTO;
+import hotel_kiosk.dto.admin.PageResponseDTO;
 import hotel_kiosk.dto.customer.MemberDTO;
+import hotel_kiosk.dto.customer.ReservationsDTO;
 import hotel_kiosk.mapper.admin.MemberReadMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -21,8 +27,22 @@ public class MemberReadServiceImpl implements MemberReadService{
     private final ModelMapper modelMapper;
 
     @Override
-    public List<MemberDTO> read() {
-        List<Members> membersList = memberReadMapper.findAllCustomer();
+    public CustomerPageResponseDTO<MemberDTO> read(CustomerPageRequestDTO pageRequestDTO) {
+        int offset = (pageRequestDTO.getPage() - 1) * pageRequestDTO.getSize();
+        List<Members> membersList = memberReadMapper.findAllCustomer(pageRequestDTO.getSize(), offset);
+        int total = memberReadMapper.countCustomer();
+        List<MemberDTO> dtoList = membersList.stream()
+                .map(members -> modelMapper.map(members, MemberDTO.class)).toList();
+        return CustomerPageResponseDTO.<MemberDTO>withAll()
+                .pageRequestDTO(pageRequestDTO)
+                .total(total)
+                .dtoList(dtoList)
+                .build();
+    }
+
+    @Override
+    public List<MemberDTO> readAll() {
+        List<Members> membersList = memberReadMapper.findCustomerPage();
         List<MemberDTO> dtoList = new ArrayList<>();
         for (Members members : membersList) {
             dtoList.add(modelMapper.map(members, MemberDTO.class));

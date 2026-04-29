@@ -10,6 +10,16 @@
         ON m.member_no = r.member_no
         GROUP BY m.member_no
         ORDER BY m.member_no
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+    <select id="findCustomerPage" resultType="hotel_kiosk.domain.customer.Members">
+        SELECT *
+        FROM members
+        ORDER BY member_no
+    </select>
+    <select id="countCustomer">
+        SELECT COUNT(*)
+        FROM members
     </select>
 
     <select id="findCustomer" resultType="hotel_kiosk.domain.customer.Members">

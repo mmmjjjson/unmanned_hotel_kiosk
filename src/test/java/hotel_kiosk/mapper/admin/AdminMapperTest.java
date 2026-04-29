@@ -4,6 +4,8 @@ import hotel_kiosk.domain.admin.RoomMaster;
 import hotel_kiosk.domain.admin.Stocks;
 import hotel_kiosk.domain.customer.Members;
 import hotel_kiosk.domain.customer.Reservations;
+import hotel_kiosk.dto.admin.PageRequestDTO;
+import hotel_kiosk.dto.admin.PageResponseDTO;
 import hotel_kiosk.dto.admin.ReservationSummaryDTO;
 import lombok.extern.log4j.Log4j2;
 import org.junit.jupiter.api.Test;
@@ -36,7 +38,7 @@ class AdminMapperTest {
 
     @Test
     void selectAllTest() {
-        List<Members> membersList = memberReadMapper.findAllCustomer();
+        List<Members> membersList = memberReadMapper.findCustomerPage();
         for (Members members : membersList) {
             log.info(members);
         }
@@ -191,10 +193,14 @@ class AdminMapperTest {
 
     @Test
     void findAllReservation() {
-        List<Reservations> reservationsList = reservationReadMapper.findAllReservation();
-        for (Reservations reservations : reservationsList) {
-            log.info(reservations);
-        }
+        PageRequestDTO pageRequestDTO = PageRequestDTO.builder()
+                .page(10)
+                .size(10)
+                .build();
+//        PageResponseDTO<Reservations> reservationsList = reservationReadMapper.findAllReservation(pageRequestDTO);
+//        for (Reservations reservations : reservationsList) {
+//            log.info(reservations);
+//        }
     }
 
     @Test

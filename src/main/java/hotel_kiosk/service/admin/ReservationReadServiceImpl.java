@@ -2,6 +2,8 @@ package hotel_kiosk.service.admin;
 
 import hotel_kiosk.domain.admin.RoomOptionsSummary;
 import hotel_kiosk.domain.customer.Reservations;
+import hotel_kiosk.dto.admin.PageRequestDTO;
+import hotel_kiosk.dto.admin.PageResponseDTO;
 import hotel_kiosk.dto.customer.ReservationsDTO;
 import hotel_kiosk.mapper.admin.*;
 import lombok.RequiredArgsConstructor;
@@ -27,8 +29,22 @@ public class ReservationReadServiceImpl implements ReservationReadService {
     private final OptionMapper optionMapper;
 
     @Override
-    public List<ReservationsDTO> read() {
-        List<Reservations> reservationsList = reservationReadMapper.findAllReservation();
+    public PageResponseDTO<ReservationsDTO> read(PageRequestDTO pageRequestDTO) {
+        int offset = (pageRequestDTO.getPage() - 1) * pageRequestDTO.getSize();
+        List<Reservations> reservationsList = reservationReadMapper.findAllReservation(pageRequestDTO.getSize(), offset);
+        int total = reservationReadMapper.countReservation();
+        List<ReservationsDTO> dtoList = reservationsList.stream()
+                .map(res -> modelMapper.map(res, ReservationsDTO.class)).toList();
+        return PageResponseDTO.<ReservationsDTO>withAll()
+                .pageRequestDTO(pageRequestDTO)
+                .total(total)
+                .dtoList(dtoList)
+                .build();
+    }
+
+    @Override
+    public List<ReservationsDTO> readAll() {
+        List<Reservations> reservationsList = reservationReadMapper.findReservation();
         List<ReservationsDTO> dtoList = new ArrayList<>();
         for (Reservations reservations : reservationsList) {
             dtoList.add(modelMapper.map(reservations, ReservationsDTO.class));

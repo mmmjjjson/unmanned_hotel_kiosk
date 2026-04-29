@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════════════
    reservation.js
 ══════════════════════════════════════════════════════ */
-const reservation = (() => {
+window.reservation = (() => {
 
     function STATUS_MAP(status) {
         const map = {
@@ -48,13 +48,17 @@ const reservation = (() => {
         }
     }
 
+    window.movePage = function(page) {
+        reservation.search(page)
+    }
+
     /** 예약 목록 조회 */
-    async function search() {
+    async function search(page = 1) {
         const keyword = document.querySelector('#res-keyword')?.value.trim();
         const date    = document.querySelector('#res-date')?.value;
         const status  = document.querySelector('#res-status')?.value;
 
-        const params = {};
+        const params = {page};
 
         if (keyword) params.keyword = keyword;
         if (date) params.date = date;
@@ -63,17 +67,39 @@ const reservation = (() => {
         try {
             const res = await axios.get('/admin/reservation/search', { params });
 
-            let list = res.data;
+            const data = res.data;
 
-            if (currentTab === 'REFUND') {
-                list = list.filter(r => r.payStatus === 'Refund');
-            }
-
-            renderTable(list);
+            renderTable(data.dtoList);
+            renderPagination(data)
 
         } catch (e) {
             console.error(e);
         }
+    }
+
+    function renderPagination(pageData) {
+        const container = document.querySelector('.pagination');
+
+        let html = '';
+
+        if (pageData.prev) {
+            html += `<a onclick="movePage(${pageData.start - 1})">이전</a>`;
+        }
+
+        for (let i = pageData.start; i <= pageData.end; i++) {
+            html += `
+            <a onclick="movePage(${i})"
+               class="${i === pageData.page ? 'active' : ''}">
+               ${i}
+            </a>
+        `;
+        }
+
+        if (pageData.next) {
+            html += `<a onclick="movePage(${pageData.end + 1})">다음</a>`;
+        }
+
+        container.innerHTML = html;
     }
 
     /** 예약 상세 로드 → 모달 */
@@ -349,11 +375,11 @@ const reservation = (() => {
         init,
         updateTitle,
         changeTab,
-        renderModeUI,
         search,
         cancel,
         loadDetail,
-        save
+        save,
+        movePage
     };
 })();
 

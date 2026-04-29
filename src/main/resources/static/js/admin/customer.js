@@ -1,16 +1,57 @@
 /* ══════════════════════════════════════════════════════
    customer.js
 ══════════════════════════════════════════════════════ */
-const customer = (() => {
-    function search() {
+window.customer = (() => {
+    window.movePage = function(page) {
+        customer.search(page)
+    }
+
+    function search(page = 1) {
         const keyword = document.querySelector('#cust-keyword')?.value.trim();
-        _ajax('GET', `/admin/customer/search`, { keyword }, (err, data) => {
+
+        _ajax('GET', `/admin/customer/search`, { page, keyword }, (err, cum) => {
             if (err) {
-                console.log(err)
+                console.log(err);
                 return;
             }
-            renderList(data);
+
+            console.log(cum); // 반드시 확인
+
+            const data = cum?.data ?? cum;
+
+            if (!data || !data.dtoList) {
+                console.error('응답 구조 이상', cum);
+                return;
+            }
+
+            renderList(data.dtoList);
+            renderPagination(data);
         });
+    }
+
+    function renderPagination(pageData) {
+        const container = document.querySelector('.pagination');
+
+        let html = '';
+
+        if (pageData.prev) {
+            html += `<a onclick="movePage(${pageData.start - 1})">이전</a>`;
+        }
+
+        for (let i = pageData.start; i <= pageData.end; i++) {
+            html += `
+            <a onclick="movePage(${i})"
+               class="${i === pageData.page ? 'active' : ''}">
+               ${i}
+            </a>
+        `;
+        }
+
+        if (pageData.next) {
+            html += `<a onclick="movePage(${pageData.end + 1})">다음</a>`;
+        }
+
+        container.innerHTML = html;
     }
 
     function loadDetail(id) {
@@ -69,7 +110,8 @@ const customer = (() => {
     return {
         init,
         search,
-        loadDetail
+        loadDetail,
+        movePage
     };
 })();
 

@@ -9,6 +9,17 @@
         FROM hotel_kiosk.reservations r JOIN hotel_kiosk.members m
         ON r.member_no = m.member_no
         ORDER BY r.reservation_id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+    <select id="findReservation" resultType="hotel_kiosk.domain.customer.Reservations">
+        SELECT *
+        FROM hotel_kiosk.reservations r JOIN hotel_kiosk.members m
+        ON r.member_no = m.member_no
+        ORDER BY r.reservation_id DESC
+    </select>
+    <select id="countReservation">
+        SELECT COUNT(*)
+        FROM reservations
     </select>
 
     <!-- 예약 조회 -->

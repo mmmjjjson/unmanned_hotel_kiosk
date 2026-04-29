@@ -2,6 +2,8 @@ package hotel_kiosk.service.admin;
 
 import hotel_kiosk.domain.admin.RoomOptionsSummary;
 import hotel_kiosk.domain.customer.Reservations;
+import hotel_kiosk.dto.admin.PageRequestDTO;
+import hotel_kiosk.dto.admin.PageResponseDTO;
 import hotel_kiosk.dto.customer.ReservationsDTO;
 import org.springframework.data.repository.query.Param;
 
@@ -9,7 +11,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface ReservationReadService {
-    List<ReservationsDTO> read();
+    PageResponseDTO<ReservationsDTO> read(PageRequestDTO pageRequestDTO);
+    List<ReservationsDTO> readAll();
 
     List<ReservationsDTO> readByCheckIn(String checkIn); // 체크인 날짜 검색
     List<ReservationsDTO> readByStatus(String status);   // 상태 검색

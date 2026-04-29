@@ -1,7 +1,9 @@
 package hotel_kiosk.mapper.admin;
 
 import hotel_kiosk.domain.customer.Members;
+import hotel_kiosk.domain.customer.Reservations;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.time.LocalDate;
 import java.util.Date;
@@ -10,7 +12,9 @@ import java.util.List;
 @Mapper
 public interface MemberReadMapper {
     /* 고객 목록 */
-    List<Members> findAllCustomer();
+    List<Members> findAllCustomer(@Param("size") int size, @Param("offset") int offset);
+    List<Members> findCustomerPage();
+    int countCustomer();
 
     /* 고객 상세 조회 */
     Members findCustomer(int id);

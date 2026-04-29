@@ -25,7 +25,7 @@
         <table class="tbl">
           <thead><tr><th>고객명</th><th>연락처</th><th>예약</th></tr></thead>
           <tbody id="tbody-customers">
-          <tr th:each="c, stat : ${customers}"
+          <tr th:each="c, stat : ${customers.dtoList}"
               th:classappend="${stat.first} ? 'row-selected'"
               th:onclick="'selectRow(this);customer.loadDetail(\'' + ${c.memberNo} + '\')'"
               th:data-id="${c.memberNo}">
@@ -78,6 +78,20 @@
       </div>
     </div>
 
+  </div>
+  <div class="pagination">
+    <a th:if="${customers.prev}"
+       th:href="@{/admin/reservation(page=${customers.start - 1})}">이전</a>
+
+    <span th:each="i : ${#numbers.sequence(customers.start, customers.end)}">
+        <a href="javascript:void(0)"
+           th:attr="onclick=|movePage(${i})|"
+           th:text="${i}"
+           th:classappend="${i == customers.page} ? 'active' : ''"></a>
+    </span>
+
+    <a th:if="${customers.next}"
+       th:href="@{/admin/customer(page=${customers.end + 1})}">다음</a>
   </div>
 
 </main>

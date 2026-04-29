@@ -2,14 +2,19 @@ package hotel_kiosk.mapper.admin;
 
 import hotel_kiosk.domain.admin.RoomOptionsSummary;
 import hotel_kiosk.domain.customer.Reservations;
+import hotel_kiosk.dto.admin.PageRequestDTO;
+import hotel_kiosk.dto.admin.PageResponseDTO;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
 @Mapper
 public interface ReservationReadMapper {
     /* 예약 목록 */
-    List<Reservations> findAllReservation();
+    List<Reservations> findAllReservation(@Param("size") int size, @Param("offset") int offset);
+    List<Reservations> findReservation();
+    int countReservation();
 
     /* 예약 조회 */
     List<Reservations> findReservationByCheckin(String checkIn);    // 체크인 날짜

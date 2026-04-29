@@ -53,8 +53,8 @@
                 </thead>
                 <tbody id="tbody-reservations">
                 <!-- th:each 로 서버 데이터 초기 렌더 -->
-                <th:block th:if="${reservations.size() > 0}">
-                    <tr th:each="r : ${reservations}" onclick="selectRow(this)"
+                <th:block th:if="${#lists.isEmpty(reservations.dtoList)}">
+                    <tr th:each="r : ${reservations.dtoList}" onclick="selectRow(this)"
                         th:data-id="${r.reservationId}">
                         <td class="fw700" th:text="${r.reservationId}">R2026-000312</td>
                         <td th:text="${r.memberName}">김민준</td>
@@ -81,7 +81,7 @@
                     </tr>
                 </th:block>
                 <!-- 데이터 없음 -->
-                <th:block th:if="${reservations.size() < 0}">
+                <th:block th:if="${#lists.isEmpty(reservations.dtoList)}">
                     <tr>
                         <td colspan="7" style="text-align:center;padding:28px;color:var(--c-txt-3)">
                             조회된 예약이 없습니다.
@@ -91,6 +91,20 @@
                 </tbody>
             </table>
         </div>
+    </div>
+    <div class="pagination">
+        <a th:if="${reservations.prev}"
+           th:href="@{/admin/reservation(page=${reservations.start - 1})}">이전</a>
+
+        <span th:each="i : ${#numbers.sequence(reservations.start, reservations.end)}">
+        <a href="javascript:void(0)"
+           th:attr="onclick=|movePage(${i})|"
+           th:text="${i}"
+           th:classappend="${i == reservations.page} ? 'active' : ''"></a>
+    </span>
+
+        <a th:if="${reservations.next}"
+           th:href="@{/admin/reservation(page=${reservations.end + 1})}">다음</a>
     </div>
 
     <!-- ══ 예약 상세 모달 ══ -->
@@ -192,6 +206,7 @@
             }
         });
     </script>
+    <script type="module" src="/js/admin/reservation.js"></script>
 
 </main>
 </body>
