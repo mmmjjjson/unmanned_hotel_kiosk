@@ -875,7 +875,7 @@
         appliedPoint = 0
         ptInput = ''
         document.getElementById('pointInput').value = ''
-        var dv = document.getElementById('ptDisplayVal')
+        let dv = document.getElementById('ptDisplayVal')
         dv.style.color = '';
         dv.textContent = '사용할 포인트를 입력해 주세요'
         document.getElementById('ptDisplay').classList.remove('active')
@@ -1128,16 +1128,16 @@
     }
 
     // 포인트 키패드
-    var ptInput = ''
+    let ptInput = ''
 
     function openPtKeypad() {
         ptInput = ''
         syncPtKpUI()
 
-        var avail = document.getElementById('availPoint').textContent
+        let avail = document.getElementById('availPoint').textContent
         // document.getElementById('ptKpTitle').textContent = '사용 가능 포인트 : ' + avail
-        var r = document.querySelector('.kiosk').getBoundingClientRect()
-        var ov = document.getElementById('ptKeypadOverlay')
+        let r = document.querySelector('.kiosk').getBoundingClientRect()
+        let ov = document.getElementById('ptKeypadOverlay')
         ov.style.left = r.left + 'px'
         ov.style.top = r.top + 'px'
         ov.style.width = r.width + 'px'
@@ -1171,9 +1171,9 @@
     }
 
     function ptKpConfirm() {
-        var val = parseInt(ptInput) || 0
+        let val = parseInt(ptInput) || 0
         document.getElementById('pointInput').value = val
-        var dv = document.getElementById('ptDisplayVal')
+        let dv = document.getElementById('ptDisplayVal')
         if (val > 0) {
             dv.style.color = 'var(--text)'
             dv.textContent = val.toLocaleString() + ' P'
@@ -1185,7 +1185,7 @@
     }
 
     function syncPtKpUI() {
-        var val = parseInt(ptInput) || 0
+        let val = parseInt(ptInput) || 0
         document.getElementById('ptKpPreview').textContent = val.toLocaleString() + ' P'
     }
 

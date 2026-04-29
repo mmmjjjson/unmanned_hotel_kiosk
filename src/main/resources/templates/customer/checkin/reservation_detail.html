@@ -384,14 +384,14 @@
 
     function setState(s) {
         ['A','B','C'].forEach(function(x) {
-            var stateEl = document.getElementById('state' + x);
-            var btnEl   = document.getElementById('btn'   + x);
+            let stateEl = document.getElementById('state' + x);
+            let btnEl   = document.getElementById('btn'   + x);
             if (stateEl) stateEl.classList.add('hidden');
             if (btnEl)   btnEl.classList.remove('on');
         });
 
-        var activeState = document.getElementById('state' + s.toUpperCase());
-        var activeBtn   = document.getElementById('btn' + s);
+        let activeState = document.getElementById('state' + s.toUpperCase());
+        let activeBtn   = document.getElementById('btn' + s);
         if (activeState) activeState.classList.remove('hidden');
         if (activeBtn)   activeBtn.classList.add('on');
     }
@@ -456,7 +456,7 @@
     }
 
     function submitCheckin() {
-        var parkingNum = document.getElementById('parkingNumInput').value.trim();
+        let parkingNum = document.getElementById('parkingNumInput').value.trim();
         document.getElementById('parkingInputModal').classList.add('hidden');
         processCheckin(parkingNum);
     }
