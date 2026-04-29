@@ -42,17 +42,17 @@ public class PgVectorConfig {
         return new DataSourceTransactionManager(pgVectorDataSource);
     }
 
-//    @Bean
-//    public VectorStore vectorStore(@Qualifier("pgVectorJdbcTemplate") JdbcTemplate pgVectorJdbcTemplate,
-//                                   EmbeddingModel embeddingModel) {
-//        /* 벡터 스토어 빈 생성 -> pgVectorJdbcTemplate과 임베딩 모델을 사용하여 pgVectorStore 생성
-//        * (OpenAI text-embedding-3-small 기준 1536)
-//        * distanceType: 벡터 간 유사도 계산 방식 (코사인 거리)
-//        * initializeSchema: true로 설정하면 테이블과 인덱스를 자동으로 생성 */
-//        return PgVectorStore.builder(pgVectorJdbcTemplate, embeddingModel)
-//                .dimensions(1536) // OpenAI text-embedding-3-small 기준 1536
-//                .distanceType(PgVectorStore.PgDistanceType.COSINE_DISTANCE)
-//                .initializeSchema(true) // 테이블•인덱스를 자동으로 생성
-//                .build();
-//    }
+    @Bean(name = "pgVectorStore")
+    public VectorStore vectorStore(@Qualifier("pgVectorJdbcTemplate") JdbcTemplate pgVectorJdbcTemplate,
+                                   EmbeddingModel embeddingModel) {
+        /* 벡터 스토어 빈 생성 -> pgVectorJdbcTemplate과 임베딩 모델을 사용하여 pgVectorStore 생성
+        * (OpenAI text-embedding-3-small 기준 1536)
+        * distanceType: 벡터 간 유사도 계산 방식 (코사인 거리)
+        * initializeSchema: true로 설정하면 테이블과 인덱스를 자동으로 생성 */
+        return PgVectorStore.builder(pgVectorJdbcTemplate, embeddingModel)
+                .dimensions(1536) // OpenAI text-embedding-3-small 기준 1536
+                .distanceType(PgVectorStore.PgDistanceType.COSINE_DISTANCE)
+                .initializeSchema(true) // 테이블•인덱스를 자동으로 생성
+                .build();
+    }
 }

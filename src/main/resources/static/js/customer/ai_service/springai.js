@@ -465,17 +465,23 @@ springAi.wake.start = function () {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const recognition = new SpeechRecognition();
 
+    recognition.lang = 'ko-KR'; // 한국어 감지
+    recognition.continuous = true; // 계속해서 듣기
+    recognition.interimResults = true;
+
     recognition.onstart = function () {
         console.log('웨이크워드 인식 실제 시작됨');
     };
 
+    let hasError = false;
     recognition.onerror = function (event) {
         console.log('웨이크워드 에러:', event.error);
+        if (event.error === 'not-allowed') {
+            hasError = true;
+            // 웹 확인용
+            alert("마이크 권한을 허용해 주세요!");
+        }
     };
-
-    recognition.lang = 'ko-KR'; // 한국어 감지
-    recognition.continuous = true; // 계속해서 듣기
-    recognition.interimResults = true;
 
     // 음성이 텍스트로 변환될 때 자동 실행될 함수
     recognition.onresult = function (event) {
@@ -495,9 +501,14 @@ springAi.wake.start = function () {
 
     // 듣기가 끊겼을 때 자동 실행될 함수
     recognition.onend = function () {
-        // 모달이 떠 있지 않을 때만 재시작
-        if (document.getElementById('aiWakeWord').classList.contains('hidden')) {
-            recognition.start();
+        // 에러(마이크 허용x) 없고 모달이 떠 있지 않을 때만 재시작
+        const modal = document.getElementById('aiWakeWord');
+        if (!hasError && modal && modal.classList.contains('hidden')) {
+            setTimeout(() => {
+                try {
+                    recognition.start();
+                } catch (e) {}
+            }, 1000);
         }
     };
 
