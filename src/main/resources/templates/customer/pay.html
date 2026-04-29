@@ -481,11 +481,11 @@
             <span class="card-title">포인트 사용</span>
             <span class="point-avail">사용 가능 포인트 : <strong id="availPoint">2,600</strong>P</span>
             <div class="point-input-row">
-                <div class="point-display" id="ptDisplay">
-                    <!--                    <span class="ph" id="ptDisplayVal">사용할 포인트를 입력해 주세요</span>-->
+                <div class="point-display" id="ptDisplay"
+                     onclick="document.getElementById('ptDisplayVal').focus()">
                     <input class="input-field" id="ptDisplayVal"
                            type="text" placeholder="사용할 포인트를 입력해 주세요"
-                           data-numpad readonly/>
+                           data-numpad readonly tabindex="0" maxlength="7"/>
                 </div>
                 <input type="hidden" id="pointInput" min="0" max="0"/>
                 <button class="btn-point-use" onclick="usePoint()">사용</button>
