@@ -39,11 +39,6 @@ public class DashboardServiceImpl implements DashboardService {
     }
 
     @Override
-    public int countTodayReservation() {
-        return dashboardMapper.countReservationToday();
-    }
-
-    @Override
     public ReservationSummaryDTO countReservation() {
         return dashboardMapper.countReservation();
     }

@@ -20,11 +20,6 @@ public interface StockMapper {
     List<Stocks> findStockByStatus(String stockStatus);
 
     /* 재고 수량 수정 */
-    void updateStockUp(int stockId);    // 재고 충당
-    void updateStockDown(int stockId);  // 재고 소비
     void updateStock(StocksDTO stocksDTO);      // 재고 수정
     void updateStockStatus();           // 상태
-
-    /* 재고 삭제 */
-    void deleteStock(int stockId);
 }

@@ -22,12 +22,6 @@ public interface MemberReadService {
 
     List<MemberDTO> readByPhone(String phone);
 
-    /* 포인트 복구 */
-    void addPoint(Long memberNo, int usedPoint);
-
-    /* 포인트 회수 */
-    void usePoint(Long memberNo, int earnedPoint);
-
     int getAllSumPayment(int id);
 
     LocalDate getRecentDate(int id);
