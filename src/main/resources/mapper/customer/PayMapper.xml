@@ -79,4 +79,9 @@
                  join hotel_kiosk.room_master rm on r.room_no = rm.room_no
         where r.reservation_id = #{reservationId}
     </select>
+
+    <!-- 10분 이상 지난 Waiting 예약 삭제 -->
+    <delete id="deleteWaitingReservations">
+        delete from hotel_kiosk.reservations where pay_status = 'Waiting' and created_at &lt; now() - interval 10 minute
+    </delete>
 </mapper>

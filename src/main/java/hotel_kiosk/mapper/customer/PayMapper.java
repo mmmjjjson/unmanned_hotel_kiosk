@@ -39,4 +39,7 @@ public interface PayMapper {
 
     /* 객실호실, 객실명 조회 */
     RoomMasterDTO selectRoomNameByReservationId(@Param("reservationId") String reservationId);
+
+    /* 만료된 Waiting 예약 삭제 */
+    int deleteWaitingReservations();
 }
