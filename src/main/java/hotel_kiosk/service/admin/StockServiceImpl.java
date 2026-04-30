@@ -70,8 +70,30 @@ public class StockServiceImpl implements StockService {
     }
 
     @Override
+    public void stockUp(int stockId) {
+        stockMapper.updateStockUp(stockId);
+        stockMapper.updateStockStatus();
+    }
+
+    @Override
+    public void stockDown(int stockId) {
+        stockMapper.updateStockDown(stockId);
+        stockMapper.updateStockStatus();
+    }
+
+    @Override
     public void modifyStock(StocksDTO stocksDTO) {
         stockMapper.updateStock(stocksDTO);
         stockMapper.updateStockStatus();
+    }
+
+    @Override
+    public void modifyAllStock() {
+        stockMapper.updateStockStatus();
+    }
+
+    @Override
+    public void remove(int stockId) {
+        stockMapper.deleteStock(stockId);
     }
 }

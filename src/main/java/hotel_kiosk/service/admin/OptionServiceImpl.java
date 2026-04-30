@@ -48,6 +48,18 @@ public class OptionServiceImpl implements OptionService {
         return optionsMasterDTOList;
     }
 
+    /* 옵션 정책 조회 */
+    @Override
+    public OptionsMasterDTO getOne(Long optionId) {
+        OptionsMaster optionsMaster = optionMapper.selectOne(optionId);
+
+        OptionsMasterDTO optionsMasterDTO = modelMapper.map(optionsMaster, OptionsMasterDTO.class);
+
+        log.info("OptionsMasterDTO: {}", optionsMasterDTO);
+
+        return optionsMasterDTO;
+    }
+
     /* 옵션 정책 수정 */
     @Override
     public void modify(OptionsMasterDTO optionsMasterDTO) {

@@ -18,6 +18,9 @@ public interface DashboardMapper {
     /* 오늘 체크인 수 */
     int countCheckinToday();
 
+    /* 오늘 체크인 예정 수 */
+    int countReservationToday();
+
     /* 예약 현황 수 */
     ReservationSummaryDTO countReservation();
 

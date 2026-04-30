@@ -134,6 +134,16 @@ public class ReservationReadServiceImpl implements ReservationReadService {
         reservationReadMapper.updatePayStatus(reservationId, payStatus);
     }
 
+    /* 예약 Index 조회 */
+    @Override
+    public Long getReservationIdx(String reservationId) {
+        Long idx = reservationReadMapper.findReservationIdx(reservationId);
+        if (idx != null) {
+            return idx;
+        }
+        return null;
+    }
+
     /* 포인트 환불 */
     @Override
     public void processRefund(String reservationId) {
@@ -192,6 +202,22 @@ public class ReservationReadServiceImpl implements ReservationReadService {
     @Override
     public List<Integer> getAllRoomNumbers() {
         return reservationReadMapper.findAllRoomNos();
+    }
+
+    @Override
+    public ReservationsDTO getRoomOptions(String reservationId) {
+        Reservations reservations = reservationReadMapper.findReservationByNum(reservationId);
+
+        if (reservations == null) {
+            throw new RuntimeException("예약이 존재하지 않습니다. reservationId=" + reservationId);
+        }
+
+        ReservationsDTO reservationsDTO = modelMapper.map(reservations, ReservationsDTO.class);
+        RoomOptionsSummary roomOptionsSummary = reservationReadMapper.findRoomOptions(reservationId);
+        reservationsDTO.setOptions(roomOptionsSummary);
+        log.info(reservationsDTO);
+
+        return reservationsDTO;
     }
 
     @Override

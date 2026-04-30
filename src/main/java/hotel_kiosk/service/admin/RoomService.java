@@ -18,6 +18,7 @@ public interface RoomService {
     RoomDTO readOneByNo(Integer no, int floor);          // 이름 기준
 
     void modify(RoomDTO roomMasterDTO);       // 객실 수정
+    void modifyByCurrentStatus(RoomDTO roomMasterDTO);    // 객실 상태 수정
 
     void remove(int roomNum);                       // 객실 삭제
 }

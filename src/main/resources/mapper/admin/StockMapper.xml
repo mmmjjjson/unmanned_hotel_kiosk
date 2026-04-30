@@ -38,6 +38,16 @@
     </select>
 
     <!-- 재고 수량 수정 -->
+    <update id="updateStockUp">
+        UPDATE hotel_kiosk.stocks
+        SET stock_count = (stock_count + 1)
+        WHERE stock_id = #{stockId}
+    </update>
+    <update id="updateStockDown">
+        UPDATE hotel_kiosk.stocks
+        SET stock_count = (stock_count - 1)
+        WHERE stock_id = #{stockId}
+    </update>
     <update id="updateStock">
         UPDATE hotel_kiosk.stocks
         SET stock_count = #{stockCount}, min_stock = #{minStock}
@@ -52,4 +62,10 @@
         WHEN min_stock > stock_count THEN 'Shortage'        -- 부족
         END;
     </update>
+
+    <!-- 재고 삭제 -->
+    <delete id="deleteStock">
+        DELETE FROM hotel_kiosk.stocks
+        WHERE stock_id = #{stockId}
+    </delete>
 </mapper>

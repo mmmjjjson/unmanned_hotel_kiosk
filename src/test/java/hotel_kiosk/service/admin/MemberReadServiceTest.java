@@ -18,7 +18,7 @@ class MemberReadServiceTest {
 
     @Test
     void read() {
-        List<MemberDTO> memberDTOS = memberReadService.readAll();
+        List<MemberDTO> memberDTOS = memberReadService.read();
         for (MemberDTO memberDTO : memberDTOS) {
             log.info(memberDTO);
         }

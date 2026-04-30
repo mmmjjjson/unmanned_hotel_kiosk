@@ -13,6 +13,11 @@ public interface StockService {
     List<StocksDTO> readByName(String stockName);
     List<StocksDTO> readByStatus(String stockStatus);
 
+    void stockUp(int stockId);
+    void stockDown(int stockId);
     void modifyStock(StocksDTO stocksDTO);
+    void modifyAllStock();
+
+    void remove(int stockId);
 
 }

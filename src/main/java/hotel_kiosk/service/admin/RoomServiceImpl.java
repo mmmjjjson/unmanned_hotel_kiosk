@@ -97,6 +97,16 @@ public class RoomServiceImpl implements RoomService {
     }
 
     @Override
+    public void modifyByCurrentStatus(RoomDTO roomMasterDTO) {
+        log.info(roomMasterDTO);
+
+        RoomMaster roomMaster = modelMapper.map(roomMasterDTO, RoomMaster.class);
+        log.info(roomMaster);
+
+        roomMapper.updateRoomCurrentStatus(roomMaster);
+    }
+
+    @Override
     public void remove(int roomNum) {
         roomMapper.deleteRoomStatus(roomNum);
         roomMapper.deleteRoomMaster(roomNum);

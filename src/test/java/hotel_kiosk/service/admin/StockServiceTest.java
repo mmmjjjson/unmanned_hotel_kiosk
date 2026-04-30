@@ -25,6 +25,7 @@ class StockServiceTest {
                 .minStock(4)
                 .build();
         stockService.addStock(stocksDTO);
+        stockService.modifyAllStock();
     }
 
     @Test
@@ -41,5 +42,25 @@ class StockServiceTest {
         for (StocksDTO stocksDTO : stocksDTOList) {
             log.info(stocksDTO);
         }
+    }
+
+    @Test
+    void stockUP() {
+        int stockId = 3;
+        stockService.stockUp(stockId);
+        stockService.modifyAllStock();
+    }
+
+    @Test
+    void stockDown() {
+        int stockId = 5;
+        stockService.stockDown(stockId);
+        stockService.modifyAllStock();
+    }
+
+    @Test
+    void remove() {
+        int stockId = 3;
+        stockService.remove(stockId);
     }
 }

@@ -84,6 +84,15 @@ class RoomServiceTest {
     }
 
     @Test
+    void modifyByStatus() {
+        RoomDTO roomMasterDTO = RoomDTO.builder()
+                .roomNo(1000)
+                .currentStatus("Cleaning")
+                .build();
+        roomService.modifyByCurrentStatus(roomMasterDTO);
+    }
+
+    @Test
     void remove() {
         int roomNum = 200;
         roomService.remove(roomNum);

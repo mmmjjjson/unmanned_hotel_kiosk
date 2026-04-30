@@ -14,6 +14,8 @@ public interface DashboardService {
 
     int countTodayCheckin();
 
+    int countTodayReservation();
+
     ReservationSummaryDTO countReservation();
 
     /* 재고 경고 목록 */

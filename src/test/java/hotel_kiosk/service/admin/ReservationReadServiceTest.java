@@ -19,7 +19,7 @@ class ReservationReadServiceTest {
 
     @Test
     void read() {
-        List<ReservationsDTO> reservationDTOS = reservationReadService.readAll();
+        List<ReservationsDTO> reservationDTOS = reservationReadService.read();
         for (ReservationsDTO reservationDTO : reservationDTOS) {
             log.info(reservationDTO);
         }
@@ -67,5 +67,12 @@ class ReservationReadServiceTest {
                 .roomNo(1000)
                 .build();
         reservationReadService.modify(reservationDTO);
+    }
+
+    @Test
+    void testOption() {
+        String id = "260330-733406";
+        ReservationsDTO reservationDTO = reservationReadService.getRoomOptions(id);
+        log.info(reservationDTO);
     }
 }

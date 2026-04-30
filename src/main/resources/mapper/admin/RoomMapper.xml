@@ -67,6 +67,13 @@
         WHERE m.room_no = #{roomNo}
     </update>
 
+    <!-- 객실 상태 수정 -->
+    <update id="updateRoomCurrentStatus">
+        UPDATE hotel_kiosk.room_status s join hotel_kiosk.room_master m ON s.room_no = m.room_no
+        SET current_status = #{currentStatus}, s.updated_at = localtime, m.updated_at = localtime
+        WHERE s.room_no = #{roomNo}
+    </update>
+
     <!-- 객실 삭제 -->
     <delete id="deleteRoomMaster">
         DELETE FROM hotel_kiosk.room_master

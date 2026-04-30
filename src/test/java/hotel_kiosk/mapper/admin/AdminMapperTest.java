@@ -129,6 +129,15 @@ class AdminMapperTest {
     }
 
     @Test
+    void updateCurrentRoom() {
+        RoomMaster roomMaster = RoomMaster.builder()
+                .roomNo(1001)
+                .roomStatus("Maintenance")
+                .build();
+        roomMapper.updateRoomCurrentStatus(roomMaster);
+    }
+
+    @Test
     void deleteRoom() {
         int roomNo = 1000;
         roomMapper.deleteRoomStatus(roomNo);
@@ -155,11 +164,31 @@ class AdminMapperTest {
     }
 
     @Test
+    void updateStockUp() {
+        int stockId = 1;
+        stockMapper.updateStockUp(stockId);
+        stockMapper.updateStockStatus();
+    }
+
+    @Test
+    void updateStockDown() {
+        int stockId = 1;
+        stockMapper.updateStockDown(stockId);
+        stockMapper.updateStockStatus();
+    }
+
+    @Test
     void findStockByWarning() {
         List<Stocks> stocksList = stockMapper.findStockByWarning();
         for (Stocks stocks : stocksList) {
             log.info(stocks);
         }
+    }
+
+    @Test
+    void deleteStock() {
+        int stockId = 1;
+        stockMapper.deleteStock(stockId);
     }
 
     @Test
@@ -237,6 +266,12 @@ class AdminMapperTest {
     void countCheckinToday() {
         int todayCheckin = dashboardMapper.countCheckinToday();
         log.info(todayCheckin);
+    }
+
+    @Test
+    void countReservationToday() {
+        int reservation = dashboardMapper.countReservationToday();
+        log.info(reservation);
     }
 
     @Test

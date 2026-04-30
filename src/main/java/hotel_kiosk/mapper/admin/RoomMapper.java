@@ -27,6 +27,9 @@ public interface RoomMapper {
     /* 객실 갱신 */
     void updateRoomMaster(RoomMaster roomMaster);
 
+    /* 객실 현재 상태 변경 */
+    void updateRoomCurrentStatus(RoomMaster roomMaster);
+
     /* 객실 삭제 */
     void deleteRoomMaster(int roomNum);
     void deleteRoomStatus(int roomNum);

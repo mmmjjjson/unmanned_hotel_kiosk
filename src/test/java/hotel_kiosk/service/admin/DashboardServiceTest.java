@@ -35,6 +35,12 @@ class DashboardServiceTest {
     }
 
     @Test
+    void countTodayReservation() {
+        int result = dashboardService.countTodayReservation();
+        log.info(result);
+    }
+
+    @Test
     void countWaringStock() {
         int result = dashboardService.countWaringStock();
         log.info(result);
