@@ -302,7 +302,7 @@ springAi.voice.checkSilence = function () {
     }
 
     // 침묵이 지속되는지 계속 체크: 재귀 호출
-    requestAnimationFrame(springAi.voice.checkSilence);
+    springAi.voice.animationId = requestAnimationFrame(springAi.voice.checkSilence);
 };
 
 /* WebM Blob을 MP3 Blob으로 변환하는 메서드 */
@@ -444,8 +444,6 @@ springAi.voice.controlSpeakerAnimation = function (speakerId, flag) {
 };
 
 
-
-
 /********************
  3. 웨이크워드 감지
  ********************/
@@ -509,7 +507,10 @@ springAi.wake.start = function () {
             } catch (e) {
                 // 재시작 실패하면 100ms 후 재시도
                 setTimeout(() => {
-                    try { recognition.start(); } catch (e2) {}
+                    try {
+                        recognition.start();
+                    } catch (e2) {
+                    }
                 }, 100);
             }
         }
@@ -524,7 +525,8 @@ springAi.wake.showModal = function (recognition) {
     document.getElementById('aiWakeWord').classList.remove('hidden');
     setTimeout(() => {
         springAi.wake.listenQuestion(recognition);
-    }, 500);};
+    }, 500);
+};
 
 /* 웨이크워드 모달 닫기 */
 springAi.wake.closeModal = function (recognition) {
@@ -602,7 +604,8 @@ springAi.wake.listenQuestion = function (recognition) {
 
             try {
                 qRecognition.stop();
-            } catch (e) {}
+            } catch (e) {
+            }
 
             setTimeout(() => {
                 qRecognition.start();
@@ -611,4 +614,27 @@ springAi.wake.listenQuestion = function (recognition) {
     };
 
     qRecognition.start();
+};
+
+/* 모든 마이크 및 인식 자원을 중단하는 함수 */
+springAi.voice.stopAll = function () {
+    // 1. 미디어 레코더 중지
+    if (springAi.voice.mediaRecorder && springAi.voice.mediaRecorder.state !== 'inactive') {
+        springAi.voice.mediaRecorder.stop();
+    }
+    // 2. 음성 인식 중지
+    if (springAi.voice.recognition) {
+        springAi.voice.recognition.onend = null; // 재시작 방지
+        springAi.voice.recognition.stop();
+    }
+    // 3. 마이크 스트림 트랙 닫기 (마이크 표시등 끄기)
+    if (springAi.voice.stream) {
+        springAi.voice.stream.getTracks().forEach(track => track.stop());
+    }
+    // 4. 애니메이션 프레임 중단 (checkSilence 중단)
+    if (springAi.voice.animationId) {
+        cancelAnimationFrame(springAi.voice.animationId);
+    }
+
+    console.log("기존 음성 자원 정리 완료");
 };
