@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.resource.ResourceResolver;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -30,27 +31,40 @@ public class OnSiteReservationService {
         return onSiteReservationMapper.selectAllOptions();
     }
 
-    /* 결제 전 예약 임시 등록 (pay_status = 'Waiting') → reservationId 반환 */
+    /* 결제 전 예약 임시 등록 (여러 룸, pay_status = 'Waiting') → reservationId 리스트 반환 */
     @Transactional
-    public String preRegisterReservation(Members members, Reservations reservations) {
+    public List<String> preRegisterReservation(Members members, Reservations reservations, List<Integer> roomNos) {
         // 1. 회원 등록 시도 (이미 존재하면 INSERT 무시됨)
         onSiteReservationMapper.insertNewMember(members);
 
-        // 2. memberNo 확보: INSERT 후 세팅됐으면 사용, 없으면 전화번호로 조회
+        // 2. memberNo 확보
         Long memberNo = members.getMemberNo();
         if (memberNo == null) {
             Members existing = onSiteReservationMapper.selectMemberByPhone(members.getMemberPhone());
             if (existing != null) memberNo = existing.getMemberNo();
         }
 
-        // 3. 예약 임시 등록
-        reservations.setMemberNo(memberNo);
-        onSiteReservationMapper.insertReservationPending(reservations);
+        // 3. 룸마다 예약 임시 등록
+        List<String> reservationIds = new ArrayList<>();
 
-        // 4. 트리거로 생성된 reservation_id를 idx로 조회해서 반환
-        Long idx = reservations.getIdx();
-        String reservationId = onSiteReservationMapper.selectReservationIdByIdx(idx);
-        return reservationId;
+        for (Integer roomNo : roomNos) {
+            Reservations res = new Reservations();
+            res.setMemberNo(memberNo);
+            res.setRoomNo(roomNo);
+            res.setCheckinDate(reservations.getCheckinDate());
+            res.setCheckoutDate(reservations.getCheckoutDate());
+            res.setRegPeople(reservations.getRegPeople());
+            res.setAddOption(reservations.getAddOption());
+
+            // 4. 룸별 INSERT
+            onSiteReservationMapper.insertReservationsPending(res);
+
+            // 5. 트리거로 생성된 reservation_id를 idx로 조회해서 수집
+            String reservationId = onSiteReservationMapper.selectReservationIdByIdx(res.getIdx());
+            reservationIds.add(reservationId);
+        }
+
+        return reservationIds;
     }
 
     /******* 주의!!! 결제가 완료된 후에 실행되어야 함 *******/

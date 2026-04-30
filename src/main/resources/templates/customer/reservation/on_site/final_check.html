@@ -452,14 +452,16 @@
       const csrfToken = document.querySelector('meta[name="_csrf"]') ? document.querySelector('meta[name="_csrf"]').content : ''
       const csrfHeader = document.querySelector('meta[name="_csrf_header"]') ? document.querySelector('meta[name="_csrf_header"]').content : 'X-CSRF-TOKEN'
 
-      const room = selectedRooms[0].room
-      const hasOption = Object.values(selectedRooms[0].optionsQty || {}).some(o => o.qty > 0)
+      const roomNos = selectedRooms.map(item => item.room.roomNo)
+      const hasOption = selectedRooms.some(item =>
+        Object.values(item.optionsQty || {}).some(o => o.qty > 0)
+      )
 
       const payload = {
         memberName:   guestInfo.guestName   || guestInfo.memberName,
         memberPhone:  guestInfo.guestPhone  || guestInfo.memberPhone,
         memberBirth:  guestInfo.guestBirth  || guestInfo.memberBirth,
-        roomNo:       room.roomNo,
+        roomNos:      roomNos,
         checkinDate:  checkinDate,
         checkoutDate: checkoutDate,
         regPeople:    parseInt(sessionStorage.getItem('regPeople') || '1'),
@@ -480,7 +482,7 @@
         return res.json()
       })
       .then(data => {
-        const reservationObj = { reservationId: data.reservationId }
+        const reservationObj = { reservationIds: data.reservationIds }
         sessionStorage.setItem('reservation', JSON.stringify(reservationObj))
         sessionStorage.setItem('paySource', '/onsite/final_check')
         window.location.href = '/JHotel/pay'

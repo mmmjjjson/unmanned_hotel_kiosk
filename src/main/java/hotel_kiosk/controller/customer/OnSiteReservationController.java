@@ -111,10 +111,10 @@ public class OnSiteReservationController {
         onSiteReservationService.processOnSiteReservation(members, reservations, payments);
     }
 
-    /* 결제 전 예약 임시 등록 → reservationId 반환 */
+    /* 결제 전 예약 임시 등록 → reservationId 리스트 반환 */
     @PostMapping("/pre-reserve")
     @ResponseBody
-    public Map<String, String> preReserve(@RequestBody PreReserveRequestDTO dto) {
+    public Map<String, Object> preReserve(@RequestBody PreReserveRequestDTO dto) {
         log.info("pre-reserve 요청: {}", dto);
         Members members = Members.builder()
                 .memberName(dto.getMemberName())
@@ -123,13 +123,15 @@ public class OnSiteReservationController {
                 .build();
 
         Reservations reservations = new Reservations();
-        reservations.setRoomNo(dto.getRoomNo());
         reservations.setCheckinDate(java.time.LocalDate.parse(dto.getCheckinDate()));
         reservations.setCheckoutDate(java.time.LocalDate.parse(dto.getCheckoutDate()));
         reservations.setRegPeople(dto.getRegPeople());
         reservations.setAddOption(dto.getAddOption());
 
-        String reservationId = onSiteReservationService.preRegisterReservation(members, reservations);
-        return Map.of("reservationId", reservationId);
+        List<String> reservationIds = onSiteReservationService.preRegisterReservation(
+                members, reservations, dto.getRoomNos()
+        );
+
+        return Map.of("reservationIds", reservationIds);
     }
 }

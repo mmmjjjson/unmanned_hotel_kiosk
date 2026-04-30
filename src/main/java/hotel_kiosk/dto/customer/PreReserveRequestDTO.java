@@ -4,6 +4,8 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 
+import java.util.List;
+
 @Getter
 @Setter
 @ToString
@@ -11,7 +13,7 @@ public class PreReserveRequestDTO {
     private String memberName;
     private String memberPhone;
     private String memberBirth;
-    private int roomNo;
+    private List<Integer> roomNos;
     private String checkinDate;
     private String checkoutDate;
     private int regPeople;

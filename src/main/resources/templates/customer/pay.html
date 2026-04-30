@@ -916,7 +916,8 @@
 
     async function requestTossPay() {
         const amount = getTotalAmountRaw()
-        const reservationId = preReservation?.reservationId || ''
+        const reservationIds = preReservation?.reservationIds || []
+        const reservationId = reservationIds.join(',')
         const roomPrice = parseInt(sessionStorage.getItem('roomPrice') || '0') // *** 객실 요금 저장
         const optionCharge = parseInt(sessionStorage.getItem('optionCharge') || '0') // *** 옵션 요금 저장
         const pointAmount = parseInt(document.getElementById('pointInput').value || '0')
@@ -937,7 +938,7 @@
                 customerName: guestInfo?.guestName || '고객',
                 successUrl: window.location.origin
                     + '/JHotel/pay/toss/success'
-                    + '?reservationId=' + reservationId
+                    + '?reservationId=' + encodeURIComponent(reservationId)
                     + '&roomPrice=' + roomPrice
                     + '&optionCharge=' + optionCharge
                     + '&pointAmount=' + pointAmount
@@ -1046,7 +1047,8 @@
 
     // 카드 결제 fetch -> 서버 저장 -> 영수증 모달
     function doCardPay() {
-        const reservationId = preReservation?.reservationId || ''
+        const reservationIds = preReservation?.reservationIds || []
+        const reservationId = reservationIds.join(',')
         const roomPrice = parseInt(sessionStorage.getItem('roomPrice') || '0')
         const optionCharge = parseInt(sessionStorage.getItem('optionCharge') || '0')
         const pointAmount = parseInt(document.getElementById('pointInput').value || '0')
@@ -1102,7 +1104,8 @@
     function showReceipt() {
         document.getElementById('receiptConfirmModal').classList.add('hidden')
 
-        const reservationId = preReservation?.reservationId || '-'
+        const reservationIds = preReservation?.reservationIds || []
+        const reservationId = reservationIds.join('\n') || '-'
         const roomName = selectedRooms?.[0]?.room?.roomName || '-'
         const payMethod = document.querySelector('.pay-method-btn.active')?.textContent.trim() || '-'
         const roomPrice = parseInt(sessionStorage.getItem('roomPrice') || '0')

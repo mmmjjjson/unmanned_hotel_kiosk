@@ -10,7 +10,6 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 @Log4j2
 public class WaitingCleanupScheduler {
-
     private final PayMapper payMapper;
 
     // 1분마다 실행

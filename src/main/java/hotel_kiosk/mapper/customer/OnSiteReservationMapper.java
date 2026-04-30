@@ -44,4 +44,7 @@ public interface OnSiteReservationMapper {
     /* 예약 기간 객실 가격(payments > room_price) 조회 */
     int selectRoomPrice(@Param("checkinDate") LocalDate checkinDate,
                         @Param("roomNo") int roomNo);
+
+    /* 예약 임식 등록 (여러 룸 선택, 결제 전) */
+    void insertReservationsPending(Reservations reservations);
 }
