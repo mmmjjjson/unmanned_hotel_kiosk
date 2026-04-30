@@ -189,7 +189,6 @@
     </div>
 
     <!-- 화면 1: 의도 확인 -->
-    <!-- todo!!!! 라고 되어 있는 부분 자바스크립트로 빼서 연동하면 됩니다 -->
     <div class="screen active" id="screen-confirm">
         <div class="chat-body">
             <div class="msg-block">
@@ -198,9 +197,8 @@
                         <div class="bubble">
                             안녕하세요. 반갑습니다!<br>
 
-                            <!-- todo!!!! 질문이 들어와야 할 공간 -->
+                            <!-- 질문이 들어와야 할 공간 -->
                             <span class="intent" id="questionText"></span><br>
-                            <!-- todo!!!! 질문이 들어와야 할 공간 -->
 
                             위 내용을 요청하신 게 맞으신가요?
                         </div>
@@ -227,7 +225,7 @@
                 </div>
             </div>
 
-            <!-- todo!!!! 일정 시간 사용자 발화 없을 시 나타날 채팅창 (계속 떠있는 거 아님 xx) -->
+            <!-- 일정 시간 사용자 발화 없을 시 나타날 채팅창 (계속 떠있는 거 아님 xx) -->
             <div class="msg-block delay-2">
                 <div class="msg-row">
                     <div class="bubble-wrap">
@@ -238,15 +236,13 @@
                     <img class="bot-icon" th:src="@{/img/chatbot.png}" src="/img/chatbot.jpeg" alt="챗봇">
                 </div>
             </div>
-            <!-- todo!!!! 일정 시간 사용자 발화 없을 시 나타날 채팅창 (계속 떠있는 거 아님 xx) -->
 
         </div>
 
-        <!-- todo!!!! '듣고 있어요! ~ ' 나올 때 같이 뜰 채팅 종료 버튼 -->
+        <!-- '듣고 있어요! ~ ' 나올 때 같이 뜰 채팅 종료 버튼 -->
         <div class="btn-end-wrap delay-3">
             <button class="btn-end" onclick="endChat()">채팅 종료</button>
         </div>
-        <!-- todo!!!! '듣고 있어요! ~ ' 나올 때 같이 뜰 채팅 종료 버튼 -->
 
     </div>
 
@@ -256,10 +252,9 @@
             <div class="msg-block">
                 <div class="msg-row">
                     <div class="bubble-wrap">
-                        <!-- todo!!!! 사용자 질문에 대한 AI 답변 -->
+                        <!-- 사용자 질문에 대한 AI 답변 -->
                         <div class="bubble" id="answerBox">
                         </div>
-                        <!-- todo!!!! 사용자 질문에 대한 AI 답변 -->
                     </div>
                     <img class="bot-icon" th:src="@{/img/chatbot.png}" alt="챗봇">
                 </div>
@@ -273,14 +268,13 @@
                     <img class="bot-icon" th:src="@{/img/chatbot.png}" alt="챗봇">
                 </div>
 
-                <!-- todo!!!! 추가 예상 질문 버튼 -->
+                <!-- 추가 예상 질문 버튼 -->
                 <div class="btn-group vertical delay-2" id="suggestBox">
-                    <button class="btn-choice" onclick="alert('수영장 이용 수칙 안내')"></button>
-                    <button class="btn-choice" onclick="alert('수영장 물품 대여 안내')"></button>
-                    <button class="btn-choice" onclick="alert('수영장 내부 시설 안내')"></button>
-                    <button class="btn-choice" onclick="alert('기타 문의')">기타 문의</button>
+                    <button class="btn-choice"></button>
+                    <button class="btn-choice"></button>
+                    <button class="btn-choice"></button>
+                    <button class="btn-choice"></button>
                 </div>
-                <!-- todo!!!! 추가 예상 질문 버튼 -->
 
             </div>
         </div>
@@ -330,7 +324,6 @@
     })
 
 
-    // todo!!!! 여기서부터 자바스크립트 코드 재작성 하시면 됩니다
     /* =========================
         공통 화면 전환
     ========================= */
@@ -401,7 +394,7 @@
                 body: formData
             });
 
-            const data = await res.json(); // res.text() 대신 res.json() 사용[cite: 4]
+            const data = await res.json();
 
             document.getElementById("answerBox").innerHTML = data.answer;
             if(data.suggestions) renderSuggestions(data.suggestions);
@@ -453,57 +446,59 @@
     let isListening = false;
 
     async function startVoice() {
+        // 이미 처리 중이면 중복 실행 방지
         if (isListening) return;
         isListening = true;
 
         try {
-            springAi.voice.initMic(async (mp3Blob) => {
-                try {
-                    const formData = new FormData();
-                    formData.append("file", mp3Blob);
-                    formData.append("source", "hotel_policy.pdf");
-                    formData.append("score", 0.0);
+            // 새로운 인식을 시작하기 전에 기존 자원을 완전히 정리
+            if (typeof springAi.voice.stopAll === 'function') {
+                springAi.voice.stopAll();
+            }
 
-                    const res = await fetch('/JHotel/ai_chat', {
-                        method: "POST",
-                        body: formData
-                    });
+            // 브라우저가 하드웨어를 정리할 시간을 주기 위해 300ms 정도 대기 후 시작
+            setTimeout(async () => {
+                springAi.voice.initMic(async (mp3Blob) => {
+                    try {
+                        // "대화 시작" 직전에 컨테이너 초기화 (UX 개선)
+                        const suggestBox = document.getElementById('suggestBox');
+                        if (suggestBox) suggestBox.style.display = 'none';
 
-                    if (!res.ok) throw new Error("서버 응답 에러");
+                        const formData = new FormData();
+                        formData.append("file", mp3Blob);
+                        formData.append("source", "hotel_policy.pdf");
+                        formData.append("score", 0.0);
 
-                    const data = await res.json(); // JSON 형식으로 받기
+                        const res = await fetch('/JHotel/ai_chat', {
+                            method: "POST",
+                            body: formData
+                        });
 
-                    // 서버에서 인식한 질문(STT 결과)을 세션에 저장[cite: 4, 7]
-                    sessionStorage.setItem('finalQuestion', data.question);
-                    document.getElementById('questionText').innerText = `"${data.question}"`;
+                        if (!res.ok) throw new Error("서버 응답 에러");
 
-                    // 검색된 답변을 answerBox에 삽입[cite: 4, 7]
-                    document.getElementById("answerBox").innerHTML = data.answer;
+                        const data = await res.json();
 
-                    // 추천 질문 업데이트[cite: 4]
-                    if (data.suggestions) renderSuggestions(data.suggestions);
+                        sessionStorage.setItem('finalQuestion', data.question);
+                        document.getElementById('questionText').innerText = `"${data.question}"`;
+                        document.getElementById("answerBox").innerHTML = data.answer;
 
-                    // 답변이 준비되었으므로 결과 화면으로 바로 이동하거나 확인 화면을 보여줍니다.
-                    showScreen('screen-confirm');
+                        if (data.suggestions) renderSuggestions(data.suggestions);
 
-                    isListening = false;
-                } catch (e) {
-                    console.error("음성 처리 실패:", e);
-                    isListening = false;
-                }
-            });
+                        showScreen('screen-confirm');
+
+                        // 처리가 끝났으면 다시 들을 준비
+                        isListening = false;
+
+                    } catch (e) {
+                        console.error("음성 처리 실패:", e);
+                        isListening = false;
+                    }
+                });
+            }, 300);
+
         } catch (e) {
             console.error("마이크 초기화 실패:", e);
             isListening = false;
-        }
-    }
-
-    function safeWakeStart() {
-        try {
-            springAi.wake.start();
-        } catch (e) {
-            console.log("wake start 실패 → 재시작");
-            setTimeout(safeWakeStart, 1000);
         }
     }
 

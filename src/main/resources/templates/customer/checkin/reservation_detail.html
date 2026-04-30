@@ -428,19 +428,9 @@
         // 오늘이 체크인 날짜이고 14시 이후인지 확인
         const todayStr = now.toISOString().slice(0, 10); // "YYYY-MM-DD"
 
-        console.log('[체크인 상태 확인]');
-        console.log('  현재 시각      :', now.toLocaleString('ko-KR'));
-        console.log('  오늘 날짜      :', todayStr);
-        console.log('  예약 체크인 날짜:', checkinDateStr);
-        console.log('  체크인 가능 시각:', checkinAvailable.toLocaleString('ko-KR'));
-        console.log('  날짜 일치 여부  :', todayStr === checkinDateStr);
-        console.log('  14시 이후 여부  :', now >= checkinAvailable);
-
         if (todayStr === checkinDateStr && now >= checkinAvailable) {
-            console.log('  → 결과: ✅ 체크인 가능 (stateB 활성화)');
             setState('b');
         } else {
-            console.log('  → 결과: ❌ 체크인 불가 (stateA 활성화)');
             setState('a');
             const notice = document.getElementById('noticeText');
             if (notice) {
