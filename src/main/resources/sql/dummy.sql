@@ -71,8 +71,8 @@ VALUES
 ('칫솔', 240, 80, 'Clear'),
 ('일회용 슬리퍼', 180, 60, 'Clear'),
 ('생수 (500ml)', 45, 100, 'Shortage'),
-('커피 믹스', 90, 100, 'Warning'),
-('미니바 스낵', 60, 80, 'Warning');
+('커피 믹스', 90, 100, 'Shortage'),
+('미니바 스낵', 60, 80, 'Shortage');
 
 -- 7. 공지사항 데이터
 INSERT INTO inform_board (title, content, writer, reg_date)
@@ -119,7 +119,7 @@ VALUES
 -- idx=9  (구 260610-847162) 임태양 / 201호
 (201,  9, 'Reserved',  '2026-06-20', '2026-06-23', NULL,                  NULL,                  2, '7890', 1, 'Success', 'Success'),
 -- idx=10 (구 260615-093485) 한지수 / 302호
-(302, 10, 'Reserved',  '2026-06-25', '2026-06-28', NULL,                  NULL,                  4, NULL,   0, 'Waiting', 'Sending'),
+(302, 10, 'Reserved',  '2026-06-25', '2026-06-28', NULL,                  NULL,                  4, NULL,   0, 'Waiting', 'Success'),
 -- idx=11 (구 260620-325609) 이준혁 / 501호
 (501,  3, 'Reserved',  '2026-07-01', '2026-07-03', NULL,                  NULL,                  2, '1111', 1, 'Success', 'Success'),
 -- idx=12 (구 260508-710243) 최유진 / 301호
@@ -165,11 +165,11 @@ VALUES
 ( 7, 'Pay',  NULL,              500000,      0, 110000, 610000, 'Success', 'Success'),
 ( 8, 'Card', 'CARD20260607001', 375000,   8000,  80000, 447000, 'Success', 'Success'),
 ( 9, 'Card', 'CARD20260610001', 360000,      0, 150000, 510000, 'Success', 'Success'),
-(10, 'Card', NULL,              540000,      0,      0, 540000, 'Sending', 'Waiting'),
+(10, 'Card', NULL,              540000,      0,      0, 540000, 'Success', 'Waiting'),
 (11, 'Pay',  NULL,             1000000,  20000, 110000,1090000, 'Success', 'Success'),
 (12, 'Card', 'CARD20260508001', 320000,      0,      0, 320000, 'Success', 'Refund'),
 (13, 'Card', 'CARD20260203001', 160000,      0,      0, 160000, 'Success', 'Success'),
-(14, 'Card', NULL,              230000,      0,  50000, 280000, 'Sending', 'Success'),
+(14, 'Card', NULL,              230000,      0,  50000, 280000, 'Success', 'Success'),
 (15, 'Card', 'CARD20260320001', 840000,  30000, 100000, 910000, 'Success', 'Success');
 
 -- 12. 포인트 내역 데이터

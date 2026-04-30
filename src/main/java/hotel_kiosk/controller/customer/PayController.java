@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
+import java.time.temporal.ChronoField;
 import java.util.Map;
 
 @Log4j2
@@ -65,19 +68,24 @@ public class PayController {
                               @RequestParam int roomPrice, @RequestParam int optionCharge,
                               @RequestParam int pointAmount,
                               @RequestParam(required = false, defaultValue = "") String memberPhone,
-                              @RequestParam(required = false) String paySource, // 결제 경로 추가
-                              @RequestParam(required = false) LocalDate newCheckoutDate, // 연장 날짜 추가
+                              @RequestParam(required = false, defaultValue = "") String memberBirth,
+                              @RequestParam(required = false, defaultValue = "") String memberName,
+                              @RequestParam(required = false) String paySource,
+                              @RequestParam(required = false) String newCheckoutDate,
                               RedirectAttributes redirectAttributes) {
-        log.info("toss success - paymentKey={}, orderId={}, amount={}", paymentKey, orderId, amount);
+        log.info("toss success - paymentKey={}, orderId={}, amount={}, memberBirth={}, memberName={}", paymentKey, orderId, amount, memberBirth, memberName);
 
         try {
+            LocalDate parsedMemberBirth = parseBirth(memberBirth);
+            LocalDate parsedNewCheckoutDate = parseBirth(newCheckoutDate);
+
             // 1. 결제 정보 저장
-            payService.confirmTossPayment(paymentKey, orderId, amount, reservationId, roomPrice, optionCharge, pointAmount, memberPhone);
+            payService.confirmTossPayment(paymentKey, orderId, amount, reservationId, roomPrice, optionCharge, pointAmount, memberPhone, parsedMemberBirth, memberName);
 
             // 2. 결제 경로가 연장일 경우, 숙박 날짜 업데이트
-            if ("extended".equals(paySource) && newCheckoutDate != null) {
-                extendedReservationService.reviseCheckoutDate(reservationId, newCheckoutDate);
-                log.info("숙박 연장 처리 완료: reservationId={}, newDate={}", reservationId, newCheckoutDate);
+            if ("extended".equals(paySource) && parsedNewCheckoutDate != null) {
+                extendedReservationService.reviseCheckoutDate(reservationId, parsedNewCheckoutDate);
+                log.info("숙박 연장 처리 완료: reservationId={}, newDate={}", reservationId, parsedNewCheckoutDate);
             }
 
             redirectAttributes.addAttribute("payResult", "complete");
@@ -115,11 +123,14 @@ public class PayController {
         int pointAmount  = ((Number) request.get("pointAmount")).intValue();
         int totalCharge  = ((Number) request.get("totalCharge")).intValue();
         String memberPhone = (String) request.getOrDefault("memberPhone", "");
+        String memberName = (String) request.getOrDefault("memberName", "");
+        String birthStr = (String) request.get("memberBirth");
+        LocalDate memberBirth = parseBirth(birthStr);
         String paySource = (String) request.get("paySource");
         String dateStr = (String) request.get("newCheckoutDate");
-        LocalDate newCheckoutDate = (dateStr != null) ? LocalDate.parse(dateStr) : null;
+        LocalDate newCheckoutDate = parseBirth(dateStr);
 
-        payService.cardPayment(reservationId, roomPrice, optionCharge, pointAmount, totalCharge, memberPhone);
+        payService.cardPayment(reservationId, roomPrice, optionCharge, pointAmount, totalCharge, memberPhone, memberBirth, memberName);
 
         // 2. 결제 경로가 연장일 경우, 숙박 날짜 업데이트
         if ("extended".equals(paySource) && newCheckoutDate != null) {
@@ -127,5 +138,23 @@ public class PayController {
             log.info("숙박 연장 처리 완료: reservationId={}, newDate={}", reservationId, newCheckoutDate);
         }
         return ResponseEntity.ok("success");
+    }
+
+    /* "YYYY-M-D" 또는 "YYYY-MM-DD" 둘 다 사용 가능 */
+    private LocalDate parseBirth(String dateStr) {
+        if (dateStr == null || dateStr.isBlank()) return null;
+        try {
+            DateTimeFormatter formatter = new DateTimeFormatterBuilder()
+                    .appendValue(ChronoField.YEAR, 4)
+                    .appendLiteral('-')
+                    .appendValue(ChronoField.MONTH_OF_YEAR, 1, 2, java.time.format.SignStyle.NOT_NEGATIVE)
+                    .appendLiteral('-')
+                    .appendValue(ChronoField.DAY_OF_MONTH, 1, 2, java.time.format.SignStyle.NOT_NEGATIVE)
+                    .toFormatter();
+            return LocalDate.parse(dateStr, formatter);
+        } catch (Exception e) {
+            log.warn("날짜 파싱 실패: {}", dateStr);
+            return null;
+        }
     }
 }

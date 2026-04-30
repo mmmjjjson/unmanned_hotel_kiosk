@@ -19,7 +19,7 @@ public class Payments {
     private Integer pointAmount;    // 포인트 사용 금액
     private int optionCharge;       // 옵션 총 부과 요금
     private int totalCharge;        // 최종 결제 금액
-    private String smsStatus;       // 결제 완료 문자 발송 여부' ('Success', 'Sending', 'Failed')
+    private String smsStatus;       // 결제 완료 문자 발송 여부' ('Success', 'Pending', 'Failed')
     private String payStatus;       // 결제 여부 ('Success', 'Waiting', 'Refund', 'Failed')
     private LocalDateTime statusAt; // 결제 상태 처리 일시
 }

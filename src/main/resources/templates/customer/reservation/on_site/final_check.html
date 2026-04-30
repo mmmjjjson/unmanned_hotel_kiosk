@@ -449,47 +449,48 @@
             return
         }
 
+      const csrfToken = document.querySelector('meta[name="_csrf"]') ? document.querySelector('meta[name="_csrf"]').content : ''
+      const csrfHeader = document.querySelector('meta[name="_csrf_header"]') ? document.querySelector('meta[name="_csrf_header"]').content : 'X-CSRF-TOKEN'
+
+      const roomNos = selectedRooms.map(item => item.room.roomNo)
+      const hasOption = selectedRooms.some(item =>
+        Object.values(item.optionsQty || {}).some(o => o.qty > 0)
+      )
+
+      const payload = {
+        memberName:   guestInfo.guestName   || guestInfo.memberName,
+        memberPhone:  guestInfo.guestPhone  || guestInfo.memberPhone,
+        memberBirth:  guestInfo.guestBirth  || guestInfo.memberBirth,
+        roomNos:      roomNos,
+        checkinDate:  checkinDate,
+        checkoutDate: checkoutDate,
+        regPeople:    parseInt(sessionStorage.getItem('regPeople') || '1'),
+        addOption:    hasOption ? 1 : 0
+      }
+
+
+      fetch('/JHotel/onsite/pre-reserve', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          [csrfHeader]: csrfToken
+        },
+        body: JSON.stringify(payload)
+      })
+      .then(res => {
+        if (!res.ok) throw new Error('서버 오류: ' + res.status)
+        return res.json()
+      })
+      .then(data => {
+        const reservationObj = { reservationIds: data.reservationIds }
+        sessionStorage.setItem('reservation', JSON.stringify(reservationObj))
+        sessionStorage.setItem('paySource', '/onsite/final_check')
         window.location.href = '/JHotel/pay'
-
-        // const csrfToken = document.querySelector('meta[name="_csrf"]') ? document.querySelector('meta[name="_csrf"]').content : ''
-        // const csrfHeader = document.querySelector('meta[name="_csrf_header"]') ? document.querySelector('meta[name="_csrf_header"]').content : 'X-CSRF-TOKEN'
-        //
-        // const room = selectedRooms[0].room
-        // const hasOption = Object.values(selectedRooms[0].optionsQty || {}).some(o => o.qty > 0)
-
-        // const payload = {
-        //   memberName:   guestInfo.guestName   || guestInfo.memberName,
-        //   memberPhone:  guestInfo.guestPhone  || guestInfo.memberPhone,
-        //   memberBirth:  guestInfo.guestBirth  || guestInfo.memberBirth,
-        //   roomNo:       room.roomNo,
-        //   checkinDate:  checkinDate,
-        //   checkoutDate: checkoutDate,
-        //   regPeople:    parseInt(sessionStorage.getItem('regPeople') || '1'),
-        //   addOption:    hasOption ? 1 : 0
-        // }
-
-        //
-        //   fetch('/JHotel/onsite/pre-reserve', {
-        //   method: 'POST',
-        //   headers: {
-        //     'Content-Type': 'application/json',
-        //     [csrfHeader]: csrfToken
-        //   },
-        //   body: JSON.stringify(payload)
-        // })
-        // .then(res => {
-        //   if (!res.ok) throw new Error('서버 오류: ' + res.status)
-        //   return res.json()
-        // })
-        // .then(data => {
-        //   const reservationObj = { reservationId: data.reservationId }
-        //   sessionStorage.setItem('reservation', JSON.stringify(reservationObj))
-        //   sessionStorage.setItem('paySource', '/onsite/final_check')
-        // })
-        // .catch(err => {
-        //   console.error('예약 임시 등록 실패:', err)
-        //   alert('예약 처리 중 오류가 발생했습니다. 다시 시도해주세요.')
-        // })
+      })
+      .catch(err => {
+        console.error('예약 임시 등록 실패:', err)
+        alert('예약 처리 중 오류가 발생했습니다. 다시 시도해주세요.')
+      })
     }
 
 </script>

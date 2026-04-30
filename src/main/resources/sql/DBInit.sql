@@ -113,7 +113,7 @@ CREATE TABLE room_status
     FOREIGN KEY (room_no) REFERENCES room_master (room_no)
 );
 
--- 9. 예약
+-- 9. 예약 // Sending -> Pending으로 ???, created_at 추가 !!!
 CREATE TABLE reservations
 (
     idx            BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT 'PK용 인덱스',
@@ -129,7 +129,8 @@ CREATE TABLE reservations
     parking_num    VARCHAR(4) COMMENT '주차 등록 번호',
     add_option     TINYINT                                     NOT NULL COMMENT '옵션 추가 여부',
     pay_status     ENUM ('Success', 'Waiting', 'Refund', 'Failed') COMMENT '결제 여부',
-    sms_status     ENUM ('Success', 'Sending', 'Failed') COMMENT '예약 완료 문자 발송 여부',
+    sms_status     ENUM ('Success', 'Pending', 'Failed') COMMENT '예약 완료 문자 발송 여부',
+    created_at     DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '예약 생성 일시',
     FOREIGN KEY (room_no) REFERENCES room_master (room_no),
     FOREIGN KEY (member_no) REFERENCES members (member_no)
 );
@@ -183,9 +184,9 @@ CREATE TABLE payments
     point_amount  INT COMMENT '포인트 사용 금액',
     option_charge INT                  NOT NULL COMMENT '옵션 총 부과 요금',
     total_charge  INT                  NOT NULL COMMENT '최종 결제 금액',
-    sms_status    ENUM ('Success', 'Sending', 'Failed') COMMENT '결제 완료 문자 발송 여부',
+    sms_status    ENUM ('Success', 'Pending', 'Failed') COMMENT '결제 완료 문자 발송 여부',
     pay_status    ENUM ('Success', 'Waiting', 'Refund', 'Failed') COMMENT '결제 여부',
-    toss_key   VARCHAR(200)         UNIQUE COMMENT '토스 결제 키',
+    toss_key   VARCHAR(200)         COMMENT '토스 결제 키',
     status_at     DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '결제 상태 처리 일시',
     FOREIGN KEY (idx) REFERENCES reservations (idx)
 );
@@ -220,7 +221,7 @@ CREATE TABLE toss_log
 (
     lno            BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '프라이머리 키',
     payment_id     BIGINT      NOT NULL COMMENT '결제번호',
-    toss_key    VARCHAR(200) UNIQUE COMMENT '토스 결제 키',
+    toss_key    VARCHAR(200)  COMMENT '토스 결제 키',
     result_code    VARCHAR(20) COMMENT '결과코드 (성공/실패)',
     result_message VARCHAR(500) COMMENT '결과 메시지',
     log_content    TEXT COMMENT '로그 기록',

@@ -22,11 +22,12 @@ public class Reservations {
     private LocalDate checkoutDate;   // 퇴실 예정 날짜
     private LocalDateTime checkInAt;  // 실제 입실 일시
     private LocalDateTime checkOutAt; // 실제 퇴실 일시
-    private Integer regPeople;            // 예약 인원
+    private Integer regPeople;        // 예약 인원
     private String parkingNum;        // 주차 등록 번호
-    private Integer addOption;            // 옵션 추가 여부 (0 = false, 1 = true)
+    private Integer addOption;        // 옵션 추가 여부 (0 = false, 1 = true)
     private String payStatus;         // 결제 여부 ('Success', 'Waiting', 'Refund', 'Failed')
-    private String smsStatus;         // 예약 완료 문자 발송 여부 ('Success', 'Sending', 'Failed')
+    private String smsStatus;         // 예약 완료 문자 발송 여부 ('Success', 'Pending', 'Failed')
+    private LocalDateTime createdAt;  // 예약 일시
 
     // 예약자 정보
     private String memberName;        // 고객명

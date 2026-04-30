@@ -640,34 +640,6 @@
     </div>
 </div>
 
-<!-- 포인트 키패드 -->
-<!--<div id="ptKeypadOverlay" onclick="ptOverlayClick(event)">-->
-<!--    <div id="ptKeypadPanel">-->
-<!--        <div class="kp-header">-->
-<!--            <div class="kp-step-wrap">-->
-<!--                <span class="kp-step-label">포인트 입력</span>-->
-<!--                <span class="kp-title" id="ptKpTitle">사용할 포인트</span>-->
-<!--            </div>-->
-<!--            <span class="kp-preview-pt" id="ptKpPreview">0 P</span>-->
-<!--        </div>-->
-<!--        <div class="kp-grid">-->
-<!--            <button class="kp-btn" onclick="ptKpPress('1')">1</button>-->
-<!--            <button class="kp-btn" onclick="ptKpPress('2')">2</button>-->
-<!--            <button class="kp-btn" onclick="ptKpPress('3')">3</button>-->
-<!--            <button class="kp-btn" onclick="ptKpPress('4')">4</button>-->
-<!--            <button class="kp-btn" onclick="ptKpPress('5')">5</button>-->
-<!--            <button class="kp-btn" onclick="ptKpPress('6')">6</button>-->
-<!--            <button class="kp-btn" onclick="ptKpPress('7')">7</button>-->
-<!--            <button class="kp-btn" onclick="ptKpPress('8')">8</button>-->
-<!--            <button class="kp-btn" onclick="ptKpPress('9')">9</button>-->
-<!--            <button class="kp-btn del" onclick="ptKpDel()">⌫</button>-->
-<!--            <button class="kp-btn zero" onclick="ptKpPress('0')">0</button>-->
-<!--            <button class="kp-btn del" onclick="ptKpClear()">전체삭제</button>-->
-<!--            <button class="kp-btn confirm" onclick="ptKpConfirm()">완 료</button>-->
-<!--        </div>-->
-<!--    </div>-->
-<!--</div>-->
-
 <script th:src="@{/js/customer/header.js}"></script>
 <script th:src="@{/js/customer/numKeyboard.js}"></script>
 <script th:src="@{/js/customer/modal.js}"></script>
@@ -779,7 +751,7 @@
         appliedPoint = 0
         ptInput = ''
         document.getElementById('pointInput').value = ''
-        var dv = document.getElementById('ptDisplayVal')
+        let dv = document.getElementById('ptDisplayVal')
         dv.style.color = '';
         dv.value = ''
         document.getElementById('ptDisplay').classList.remove('active')
@@ -820,11 +792,14 @@
 
     async function requestTossPay() {
         const amount = getTotalAmountRaw()
-        const reservationId = preReservation?.reservationId || ''
+        const reservationIds = preReservation?.reservationIds || []
+        const reservationId = reservationIds.join(',')
         const roomPrice = parseInt(sessionStorage.getItem('roomPrice') || '0') // *** 객실 요금 저장
         const optionCharge = parseInt(sessionStorage.getItem('optionCharge') || '0') // *** 옵션 요금 저장
         const pointAmount = parseInt(document.getElementById('pointInput').value || '0')
         const memberPhone = guestInfo?.guestPhone || guestInfo?.memberPhone || ''
+        const memberBirth = guestInfo?.guestBirth || guestInfo?.memberBirth || ''
+        const memberName = guestInfo?.guestName || guestInfo?.memberName || ''
         const orderId = 'HOTEL-' + Date.now()
         const paySource = sessionStorage.getItem('paySource') || 'onsite'
 
@@ -841,11 +816,13 @@
                 customerName: guestInfo?.guestName || '고객',
                 successUrl: window.location.origin
                     + '/JHotel/pay/toss/success'
-                    + '?reservationId=' + reservationId
+                    + '?reservationId=' + encodeURIComponent(reservationId)
                     + '&roomPrice=' + roomPrice
                     + '&optionCharge=' + optionCharge
                     + '&pointAmount=' + pointAmount
-                    + '&memberPhone=' + memberPhone
+                    + '&memberPhone=' + encodeURIComponent(memberPhone)
+                    + '&memberBirth=' + encodeURIComponent(memberBirth)
+                    + '&memberName=' + encodeURIComponent(memberName)
                     + '&paySource=' + paySource
                     + '&newCheckoutDate=' + newDate,
                 failUrl: window.location.origin + '/JHotel/pay/toss/fail',
@@ -947,12 +924,15 @@
 
     // 카드 결제 fetch -> 서버 저장 -> 영수증 모달
     function doCardPay() {
-        const reservationId = preReservation?.reservationId || ''
+        const reservationIds = preReservation?.reservationIds || []
+        const reservationId = reservationIds.join(',')
         const roomPrice = parseInt(sessionStorage.getItem('roomPrice') || '0')
         const optionCharge = parseInt(sessionStorage.getItem('optionCharge') || '0')
         const pointAmount = parseInt(document.getElementById('pointInput').value || '0')
         const totalCharge = getTotalAmountRaw()
         const memberPhone = guestInfo?.guestPhone || guestInfo?.memberPhone || ''
+        const memberBirth = guestInfo?.guestBirth || guestInfo?.memberBirth || ''
+        const memberName = guestInfo?.guestName || guestInfo?.memberName || ''
         const paySource = sessionStorage.getItem('paySource') || 'onsite'
 
         const dateObj = new Date(newCheckoutDate);
@@ -969,7 +949,8 @@
             },
             body: JSON.stringify({
                 reservationId, roomPrice, optionCharge,
-                pointAmount, totalCharge, memberPhone, paySource, newCheckoutDate: newDate
+                pointAmount, totalCharge, memberPhone, memberBirth, memberName,
+                paySource, newCheckoutDate: newDate
             })
         })
             .then(res => res.text())
@@ -991,14 +972,20 @@
     // 아니오 바로 홈으로
     function skipReceipt() {
         document.getElementById('receiptConfirmModal').classList.add('hidden')
-        window.location.href = getAfterPayUrl();
+        document.getElementById('payDoneModal').classList.remove('hidden')
+    }
+
+    function goHomeFromDone() {
+        document.getElementById('payDoneModal').classList.add('hidden')
+        window.location.href = getAfterPayUrl()
     }
 
     // 예 -> 영수증 모달
     function showReceipt() {
         document.getElementById('receiptConfirmModal').classList.add('hidden')
 
-        const reservationId = preReservation?.reservationId || '-'
+        const reservationIds = preReservation?.reservationIds || []
+        const reservationId = reservationIds.join('\n') || '-'
         const roomName = selectedRooms?.[0]?.room?.roomName || '-'
         const payMethod = document.querySelector('.pay-method-btn.active')?.textContent.trim() || '-'
         const roomPrice = parseInt(sessionStorage.getItem('roomPrice') || '0')
@@ -1023,114 +1010,6 @@
         window.location.href = getAfterPayUrl();
     }
 
-    // 포인트 키패드
-    // var ptInput = ''
-    //
-    // function openPtKeypad() {
-    //     ptInput = ''
-    //     syncPtKpUI()
-    //
-    //     var avail = document.getElementById('availPoint').textContent
-    //     // document.getElementById('ptKpTitle').textContent = '사용 가능 포인트 : ' + avail
-    //     var r = document.querySelector('.kiosk').getBoundingClientRect()
-    //     var ov = document.getElementById('ptKeypadOverlay')
-    //     ov.style.left = r.left + 'px'
-    //     ov.style.top = r.top + 'px'
-    //     ov.style.width = r.width + 'px'
-    //     ov.style.height = r.height + 'px'
-    //     ov.classList.add('open')
-    //     document.getElementById('ptDisplay').classList.add('active')
-    // }
-    //
-    // function closePtKeypad() {
-    //     document.getElementById('ptKeypadOverlay').classList.remove('open')
-    //     document.getElementById('ptDisplay').classList.remove('active')
-    // }
-    //
-    // function ptOverlayClick(e) {
-    //     if (e.target === document.getElementById('ptKeypadOverlay')) closePtKeypad()
-    // }
-    //
-    // function ptKpPress(d) {
-    //     if (ptInput.length < 7) ptInput += d
-    //     syncPtKpUI()
-    // }
-    //
-    // function ptKpDel() {
-    //     ptInput = ptInput.slice(0, -1)
-    //     syncPtKpUI()
-    // }
-    //
-    // function ptKpClear() {
-    //     ptInput = ''
-    //     syncPtKpUI()
-    // }
-    //
-    // function ptKpConfirm() {
-    //     var val = parseInt(ptInput) || 0
-    //     document.getElementById('pointInput').value = val
-    //     var dv = document.getElementById('ptDisplayVal')
-    //     if (val > 0) {
-    //         dv.style.color = 'var(--text)'
-    //         dv.textContent = val.toLocaleString() + ' P'
-    //     } else {
-    //         dv.style.color = ''
-    //         dv.textContent = '사용할 포인트를 입력하세요'
-    //     }
-    //     closePtKeypad()
-    // }
-    //
-    // function syncPtKpUI() {
-    //     var val = parseInt(ptInput) || 0
-    //     document.getElementById('ptKpPreview').textContent = val.toLocaleString() + ' P'
-    // }
-    //
-    // function pdOpenPtKeypad(e) {
-    //     e.preventDefault();
-    //     openPtKeypad();
-    // }
-    //
-    // function ptPdPress(e, d) {
-    //     e.preventDefault();
-    //     ptKpPress(d);
-    // }
-    //
-    // function ptPdDel(e) {
-    //     e.preventDefault();
-    //     ptKpDel();
-    // }
-    //
-    // function ptPdClear(e) {
-    //     e.preventDefault();
-    //     ptKpClear();
-    // }
-    //
-    // function ptPdConfirm(e) {
-    //     e.preventDefault();
-    //     ptKpConfirm();
-    // }
-    //
-    // // 키보드 입력
-    // document.addEventListener('keydown', function (e) {
-    //     if (!document.getElementById('ptKeypadOverlay').classList.contains('open')) return
-    //
-    //     if (e.key >= '0' && e.key <= '9') {
-    //         e.preventDefault();
-    //         ptKpPress(e.key)
-    //     } else if (e.key === 'Backspace') {
-    //         e.preventDefault();
-    //         ptKpDel()
-    //     } else if (e.key === 'Delete') {
-    //         e.preventDefault();
-    //         ptKpClear()
-    //     } else if (e.key === 'Enter' || e.key === 'Tab') {
-    //         e.preventDefault();
-    //         ptKpConfirm()
-    //     } else if (e.key === 'Escape') {
-    //         e.preventDefault();
-    //         closePtKeypad()
-    //     }
-    // })
 </script>
 
 <!-- 결제 결과 모달 자동 오픈 (토스 리다이렉트 후) -->

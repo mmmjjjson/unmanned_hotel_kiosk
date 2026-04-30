@@ -51,7 +51,7 @@
     <!-- 예약 임시 등록 (결제 전, pay_status = 'Waiting') -->
     <insert id="insertReservationPending" useGeneratedKeys="true" keyProperty="idx">
         INSERT INTO reservations (room_no, member_no, status, checkin_date, checkout_date, reg_people, add_option, pay_status, sms_status)
-        VALUES (#{roomNo}, #{memberNo}, 'Reserved', #{checkinDate}, #{checkoutDate}, #{regPeople}, #{addOption}, 'Waiting', 'Sending');
+        VALUES (#{roomNo}, #{memberNo}, 'Reserved', #{checkinDate}, #{checkoutDate}, #{regPeople}, #{addOption}, 'Waiting', 'Pending');
     </insert>
 
     <!-- idx로 reservation_id 조회 -->
@@ -83,4 +83,10 @@
             )
         ORDER BY pp.discount_rate DESC LIMIT 1;
     </select>
+
+    <!-- 여러 룸 예약 임시 등록 (결제 전, pay_status = 'Waiting') -->
+    <insert id="insertReservationsPending" useGeneratedKeys="true" keyProperty="idx">
+        insert into reservations (room_no, member_no, status, checkin_date, checkout_date, reg_people, add_option, pay_status, sms_status)
+        values (#{roomNo}, #{memberNo}, 'Reserved', #{checkinDate}, #{checkoutDate}, #{regPeople}, #{addOption}, 'Waiting', 'Pending')
+    </insert>
 </mapper>

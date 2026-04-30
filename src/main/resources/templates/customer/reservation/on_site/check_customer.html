@@ -496,7 +496,7 @@
             return;
         }
 
-        const birth = birthYear + '-' + birthMonth + '-' + birthDay
+        const birth = birthYear + '-' + String(birthMonth).padStart(2, '0') + '-' + String(birthDay).padStart(2, '0')
         const guestPhone = '010' + phoneMiddle + phoneLast;
 
         const guestInfo = ({
