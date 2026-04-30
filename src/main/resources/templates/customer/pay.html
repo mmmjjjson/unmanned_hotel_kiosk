@@ -922,6 +922,8 @@
         const optionCharge = parseInt(sessionStorage.getItem('optionCharge') || '0') // *** 옵션 요금 저장
         const pointAmount = parseInt(document.getElementById('pointInput').value || '0')
         const memberPhone = guestInfo?.guestPhone || guestInfo?.memberPhone || ''
+        const memberBirth = guestInfo?.guestBirth || guestInfo?.memberBirth || ''
+        const memberName = guestInfo?.guestName || guestInfo?.memberName || ''
         const orderId = 'HOTEL-' + Date.now()
         const paySource = sessionStorage.getItem('paySource') || 'onsite'
 
@@ -942,7 +944,9 @@
                     + '&roomPrice=' + roomPrice
                     + '&optionCharge=' + optionCharge
                     + '&pointAmount=' + pointAmount
-                    + '&memberPhone=' + memberPhone
+                    + '&memberPhone=' + encodeURIComponent(memberPhone)
+                    + '&memberBirth=' + encodeURIComponent(memberBirth)
+                    + '&memberName=' + encodeURIComponent(memberName)
                     + '&paySource=' + paySource
                     + '&newCheckoutDate=' + newDate,
                 failUrl: window.location.origin + '/JHotel/pay/toss/fail',
@@ -1054,6 +1058,8 @@
         const pointAmount = parseInt(document.getElementById('pointInput').value || '0')
         const totalCharge = getTotalAmountRaw()
         const memberPhone = guestInfo?.guestPhone || guestInfo?.memberPhone || ''
+        const memberBirth = guestInfo?.guestBirth || guestInfo?.memberBirth || ''
+        const memberName = guestInfo?.guestName || guestInfo?.memberName || ''
         const paySource = sessionStorage.getItem('paySource') || 'onsite'
 
         const dateObj = new Date(newCheckoutDate);
@@ -1070,7 +1076,8 @@
             },
             body: JSON.stringify({
                 reservationId, roomPrice, optionCharge,
-                pointAmount, totalCharge, memberPhone, paySource, newCheckoutDate: newDate
+                pointAmount, totalCharge, memberPhone, memberBirth, memberName,
+                paySource, newCheckoutDate: newDate
             })
         })
             .then(res => res.text())

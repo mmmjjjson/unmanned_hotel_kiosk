@@ -34,6 +34,17 @@ public interface PayMapper {
     /* 멤버 조회 */
     Long selectMemberNoByPhone(@Param("memberPhone") String memberPhone);
 
+    /* 기존 회원 포인트 적립 update */
+    void updateMemberPointEarning(@Param("memberPhone") String memberPhone,
+                                   @Param("memberBirth") LocalDate memberBirth,
+                                   @Param("earnPoint") int earnPoint);
+
+    /* 신규 회원 insert (포인트 적립용) */
+    void insertMemberForEarn(@Param("memberPhone") String memberPhone,
+                              @Param("memberBirth") LocalDate memberBirth,
+                              @Param("memberName") String memberName,
+                              @Param("earnPoint") int earnPoint);
+
     /* 포인트 내역 */
     void insertMemberPoint(MembersPointDTO membersPointDTO);
 

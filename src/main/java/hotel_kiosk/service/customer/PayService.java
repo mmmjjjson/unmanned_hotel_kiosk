@@ -37,7 +37,8 @@ public class PayService {
 
     /* 토스 결제 */
     public void confirmTossPayment(String paymentKey, String orderId, Long amount, String reservationId, int roomPrice,
-                                   int optionCharge, int pointAmount, String memberPhone) {
+                                   int optionCharge, int pointAmount, String memberPhone,
+                                   LocalDate memberBirth, String memberName) {
         String encoded = Base64.getEncoder().encodeToString((tossSecretKey + ":").getBytes());
 
         HttpHeaders headers = new HttpHeaders();
@@ -126,11 +127,16 @@ public class PayService {
                     .build();
             payMapper.insertMemberPoint(membersPointDTO);
         }
+
+        // 포인트 적립 처리
+        int earnPoint = (int)(amount.intValue() * 0.01);
+        earnMemberPoint(memberPhone, memberBirth, memberName, earnPoint, firstIdx);
     }
 
     /* 카드 결제 */
     public void cardPayment(String reservationId, int roomPrice, int optionCharge,
-                            int pointAmount, int totalCharge, String memberPhone) {
+                            int pointAmount, int totalCharge, String memberPhone,
+                            LocalDate memberBirth, String memberName) {
         // 여러 reservationId 처리 (콤마로 구분된 문자열 split)
         String[] reservationIdArr = reservationId.split(",");
         Long firstIdx = null;
@@ -181,6 +187,46 @@ public class PayService {
                     .build();
             payMapper.insertMemberPoint(membersPointDTO);
         }
+
+        // 포인트 적립 처리
+        int earnPoint = (int)(totalCharge * 0.01);
+        earnMemberPoint(memberPhone, memberBirth, memberName, earnPoint, firstIdx);
+    }
+
+    /* 포인트 적립 처리 (전화번호+생년월일 일치 -> update, 없으면 -> insert) */
+    private void earnMemberPoint(String memberPhone, LocalDate memberBirth,
+                                  String memberName, int earnPoint, Long idx) {
+        if (memberPhone == null || memberPhone.isBlank() || memberBirth == null) {
+            log.info("전화번호 또는 생년월일 없음");
+            return;
+        }
+
+        // 기존 메서드 재활용
+        Members existing = payMapper.selectMemberByPhoneAndBirth(memberPhone, memberBirth);
+
+        Long memberNo;
+        if (existing != null) {
+            // 기존 회원 -> 포인트 update
+            payMapper.updateMemberPointEarning(memberPhone, memberBirth, earnPoint);
+            memberNo = existing.getMemberNo();
+            log.info("포인트 적립 UPDATE - memberPhone={}, earnPoint={}", memberPhone, earnPoint);
+        } else {
+            // 신규 -> members insert
+            payMapper.insertMemberForEarn(memberPhone, memberBirth, memberName, earnPoint);
+            // insert 후 정확한 memberNo를 phone+birth로 재조회
+            Members inserted = payMapper.selectMemberByPhoneAndBirth(memberPhone, memberBirth);
+            memberNo = inserted != null ? inserted.getMemberNo() : null;
+            log.info("신규 회원 INSERT + 포인트 적립 - memberPhone={}, earnPoint={}", memberPhone, earnPoint);
+        }
+
+        // 포인트 내역 기록 -> members_point 테이블에 insert
+        MembersPointDTO membersPointDTO = MembersPointDTO.builder()
+                .memberNo(memberNo)
+                .idx(idx)
+                .earning(earnPoint)
+                .usingPoint(0)
+                .build();
+        payMapper.insertMemberPoint(membersPointDTO);
     }
 
     /* SMS 발송 메서드 */
