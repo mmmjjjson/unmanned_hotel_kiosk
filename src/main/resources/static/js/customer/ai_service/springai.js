@@ -256,7 +256,6 @@ springAi.voice.initRecognitionVoice = function () {
 springAi.voice.isKorean = function (text) {
     const koreanRegex = /[가-힣]/;
     const isKorean = koreanRegex.test(text);
-    console.log(isKorean)
     return isKorean;
 };
 
@@ -504,11 +503,14 @@ springAi.wake.start = function () {
         // 에러(마이크 허용x) 없고 모달이 떠 있지 않을 때만 재시작
         const modal = document.getElementById('aiWakeWord');
         if (!hasError && modal && modal.classList.contains('hidden')) {
-            setTimeout(() => {
-                try {
-                    recognition.start();
-                } catch (e) {}
-            }, 1000);
+            try {
+                recognition.start();
+            } catch (e) {
+                // 재시작 실패하면 100ms 후 재시도
+                setTimeout(() => {
+                    try { recognition.start(); } catch (e2) {}
+                }, 100);
+            }
         }
     };
 
@@ -585,7 +587,6 @@ springAi.wake.listenQuestion = function (recognition) {
             silenceTimer = setTimeout(() => {
                 qRecognition.stop();
                 sessionStorage.setItem('finalQuestion', finalQuestion);
-                // console.log(finalQuestion)
                 window.location.href = '/JHotel/ai_chat';
             }, 1500); // 1.5초 후 이동
         }
