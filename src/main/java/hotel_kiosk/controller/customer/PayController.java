@@ -22,8 +22,6 @@ import java.util.Map;
 @RequestMapping("/JHotel/pay")
 @RequiredArgsConstructor
 public class PayController {
-    // todo!!!! 작업할 때 주의할 것) 어느 페이지에서 넘어왔는지 sessionStroage에 paySource 저장해둘 것
-    // => ex. sessionStorage.setItem('paySource', 'onsite')
     // pay로 넘어올 예정인 페이지들 : /onsite/final_check, /checkin (미정), /extended_stay (미정)
 
     private final PayService payService;

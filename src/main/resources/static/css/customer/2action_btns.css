@@ -82,11 +82,10 @@
     font-weight: 700;
     letter-spacing: 0.04em;
     line-height: 1;
-    /* 두 버튼 타이틀이 같은 높이 기준선을 갖도록 */
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 5.5cqw; /* 고정 높이로 기준선 통일 */
+    height: 5.5cqw;
 }
 
 .btn-sub {

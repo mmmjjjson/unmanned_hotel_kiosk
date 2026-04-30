@@ -7,8 +7,6 @@ const springAi = {};
 
 /* 채팅 패널의 스크롤을 제일 아래로 내려주는 메서드 */
 springAi.scrollToHeight = function (chatPanelId) {
-    // DOM 업데이트보다 스크롤 이동이 먼저 되면 안되므로
-    // 스크롤 이동을 0.1초간 딜레이 시킴
     setTimeout(() => {
         const chatPanelElement = document.getElementById(chatPanelId);
         chatPanelElement.scrollTop = chatPanelElement.scrollHeight;
@@ -37,7 +35,6 @@ springAi.addUserQuestion = function (question, chatPanelId) {
 
 /* 응답을 보여줄 html 엘리먼트를 채팅 패널에 추가하는 메서드 */
 springAi.addAnswerPlaceHolder = function (chatPanelId) {
-    // id-를 붙이는 이유: 숫자로 시작하면 CSS 선택자 문법 에러 날 수 있음
     const uuid = "id-" + crypto.randomUUID();
     const html = `
     <div class="d-flex justify-content-start border-bottom m-2">
@@ -77,13 +74,10 @@ springAi.printAnswerStreamText = async function (responseBody, targetId, chatPan
 };
 
 /* 태그가 정상적으로 <>으로 구성되어 있는지 체크하는 메서드 */
-// innerHTML은 <div 같이 텍스트가 추가되면 무시해버리기 때문에 다음 청크의 >까지
-// 결합해서 innerHTML에 추가해야 함
 springAi.isOpenTagIncomplete = function (str) {
     // 1) 문자열 안에 '<'가 하나라도 있는지 확인
     const lastLt = str.lastIndexOf("<");
     if (lastLt === -1) {
-        // '<' 자체가 없으면 “시작은 되지 않은 상태”이므로 false
         return false;
     }
     // 2) 문자열 안에 '>'가 하나라도 있는지 확인
@@ -100,7 +94,6 @@ springAi.isOpenTagIncomplete = function (str) {
 /* JSON을 이쁘게 출력하는 메서드 */
 springAi.printAnswerJson = async function (jsonString, uuid, chatPanelId) {
     const jsonObject = JSON.parse(jsonString);
-    // 들여쓰기를 2로 설정해서 이쁘게 문자열로 만듬
     const prettyJson = JSON.stringify(jsonObject, null, 2);
     document.getElementById(uuid).innerHTML = "<pre>" + prettyJson + "</pre>";
     springAi.scrollToHeight(chatPanelId);
