@@ -51,7 +51,7 @@
     <update id="updateMemberPoint">
         update hotel_kiosk.members
         set member_point = member_point - #{pointAmount}
-        where member_phone = #{memberPhone}
+        where member_phone = #{memberPhone} and member_birth = #{memberBirth}
     </update>
 
     <!-- 멤버 조회 -->
