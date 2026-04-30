@@ -1,5 +1,6 @@
 package hotel_kiosk.service.customer.ai;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.ai.audio.transcription.AudioTranscriptionPrompt;
@@ -23,8 +24,11 @@ import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+import reactor.core.publisher.Flux;
 
+import java.util.ArrayList;
 import java.util.List;
+
 
 @Log4j2
 @Service
@@ -64,7 +68,7 @@ public class AiService {
         return queryTransformer;
     }
 
-    private VectorStoreDocumentRetriever creatVectorStoreDocumentRetriever(
+    private VectorStoreDocumentRetriever createVectorStoreDocumentRetriever(
             double similarityThreshold,
             String source) {
         /* VectorStoreDocumentRetriever 생성하고 반환하는 메서드 */
@@ -95,7 +99,7 @@ public class AiService {
         // RetrievalAugmentationAdvisor 생성
         RetrievalAugmentationAdvisor retrievalAugmentationAdvisor = RetrievalAugmentationAdvisor.builder()
                 .queryTransformers(compressionQueryTransformer())
-                .documentRetriever(creatVectorStoreDocumentRetriever(score, source))
+                .documentRetriever(createVectorStoreDocumentRetriever(score, source))
                 .build();
 
         // 프롬프트를 LLM으로 전송하고 응답을 받는 코드
@@ -110,6 +114,27 @@ public class AiService {
                 .content();
 
         return answer;
+    }
+
+    public Flux<String> streamChat(String question,
+                                   double score,
+                                   String source,
+                                   String conversationId) {
+
+        RetrievalAugmentationAdvisor rag = RetrievalAugmentationAdvisor.builder()
+                .queryTransformers(compressionQueryTransformer())
+                .documentRetriever(createVectorStoreDocumentRetriever(score, source))
+                .build();
+
+        return chatClient.prompt()
+                .user(question)
+                .advisors(
+                        MessageChatMemoryAdvisor.builder(chatMemory).build(),
+                        rag
+                )
+                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, conversationId))
+                .stream()
+                .content();
     }
 
     /* 음성을 텍스트로 변환하는 STT() 메서드를 작성 */
@@ -151,23 +176,35 @@ public class AiService {
     public List<String> suggest(String question) {
         try {
             String prompt = """
-                사용자의 질문을 보고 호텔 키오스크에서 사용할
-                추가 질문 3개를 만들어줘.
-
-                질문: %s
-
-                반드시 JSON 배열로만 출력:
-                ["질문1", "질문2", "질문3"]
-                """.formatted(question);
+                    사용자의 질문을 보고
+                    사용자의 마지막 질문과 관련된
+                    현재 데이터에서 답변이 가능하고
+                    호텔 키오스크에서 사용할 수 있는
+                    추가 질문 4개를 만들어줘.
+                    
+                    질문: %s
+                    
+                    반드시 JSON 배열로만 출력:
+                    ["질문1", "질문2", "질문3", "질문4"]
+                    """.formatted(question);
 
             String result = chatClient.prompt().user(prompt).call().content();
 
+            String cleanJson = result.replaceAll("```json", "")
+                            .replaceAll("```", "")
+                            .trim();
+
             ObjectMapper mapper = new ObjectMapper();
-            return mapper.readValue(result, List.class);
+
+            List<String> suggestions = mapper.readValue(cleanJson, new TypeReference<List<String>>() {});
+            List<String> mutableList = new ArrayList<>(suggestions);
+            mutableList.add("기타 문의");
+
+            return mutableList;
 
         } catch (Exception e) {
             log.error("suggest 파싱 실패", e);
-            return List.of("다른 질문 해보기", "객실 문의", "시설 이용 안내");
+            return List.of("기타");
         }
     }
 }

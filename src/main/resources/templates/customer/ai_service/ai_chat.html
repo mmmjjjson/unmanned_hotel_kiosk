@@ -258,19 +258,6 @@
                     <div class="bubble-wrap">
                         <!-- todo!!!! 사용자 질문에 대한 AI 답변 -->
                         <div class="bubble" id="answerBox">
-                            <!--                            오늘은 수영장 이용이 가능합니다.<br><br>-->
-                            <!--                            <div class="content-info">-->
-                            <!--                                <div class="content-title">* 루프탑 수영장</div>-->
-                            <!--                                <ul>-->
-                            <!--                                    <li>운영 기간 : 연중무휴</li>-->
-                            <!--                                    <li>이용 시간 : 오전 10시 ~ 오후 7시</li>-->
-                            <!--                                </ul>-->
-                            <!--                                <div class="content-title">* 실내 수영장</div>-->
-                            <!--                                <ul>-->
-                            <!--                                    <li>운영 기간 : 연중무휴</li>-->
-                            <!--                                    <li>이용 시간 : 오전 10시 ~ 오후 7시</li>-->
-                            <!--                                </ul>-->
-                            <!--                            </div>-->
                         </div>
                         <!-- todo!!!! 사용자 질문에 대한 AI 답변 -->
                     </div>
@@ -287,10 +274,10 @@
                 </div>
 
                 <!-- todo!!!! 추가 예상 질문 버튼 -->
-                <div class="btn-group vertical delay-2">
-                    <button class="btn-choice" onclick="alert('수영장 이용 수칙 안내')">수영장 이용 수칙</button>
-                    <button class="btn-choice" onclick="alert('수영장 물품 대여 안내')">수영장 물품 대여</button>
-                    <button class="btn-choice" onclick="alert('수영장 내부 시설 안내')">수영장 내부 시설</button>
+                <div class="btn-group vertical delay-2" id="suggestBox">
+                    <button class="btn-choice" onclick="alert('수영장 이용 수칙 안내')"></button>
+                    <button class="btn-choice" onclick="alert('수영장 물품 대여 안내')"></button>
+                    <button class="btn-choice" onclick="alert('수영장 내부 시설 안내')"></button>
                     <button class="btn-choice" onclick="alert('기타 문의')">기타 문의</button>
                 </div>
                 <!-- todo!!!! 추가 예상 질문 버튼 -->
@@ -317,6 +304,8 @@
 <script th:src="@{/js/customer/header.js}"></script>
 <script th:src="@{/js/customer/modal.js}"></script>
 <script th:src="@{/js/customer/timeout.js}"></script>
+<!-- lamejs 라이브러리 추가 (음성 MP3 변환용) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
 <script th:src="@{/js/customer/ai_service/springai.js}"></script>
 
 <script>
@@ -362,6 +351,9 @@
 
     function showRetry() {
         showScreen('screen-retry');
+        setTimeout(() => {
+            startVoice();
+        }, 500);
     }
 
     function endChat() {
@@ -384,29 +376,40 @@
         }
 
         // 음성 시작
-        startVoice();
+        springAi.wake.start();
     });
 
     /* =========================
        AI 호출
     ========================= */
     async function callAI() {
-        const question = sessionStorage.getItem('finalQuestion');
+        try {
+            const question = sessionStorage.getItem('finalQuestion');
+            document.getElementById("answerBox").innerHTML = "생각 중...";
 
-        const res = await fetch('/JHotel/ai_chat', {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/x-www-form-urlencoded"
-            },
-            body: new URLSearchParams({ question })
-        });
+            // 답변을 새로 요청할 때 이전 추천 질문 버튼들을 즉시 숨김
+            const suggestBox = document.getElementById('suggestBox');
+            if(suggestBox) suggestBox.style.display = 'none';
 
-        const text = await res.text();
-        const data = JSON.parse(text);
+            const formData = new FormData();
+            formData.append("question", question); // 텍스트 질문 전달
+            formData.append("source", "hotel_policy.pdf");
+            formData.append("score", 0.0);
 
-        document.getElementById("answerBox").innerHTML = data.answer;
+            const res = await fetch('/JHotel/ai_chat', {
+                method: "POST",
+                body: formData
+            });
 
-        renderSuggestions(data.suggestions);
+            const data = await res.json(); // res.text() 대신 res.json() 사용[cite: 4]
+
+            document.getElementById("answerBox").innerHTML = data.answer;
+            if(data.suggestions) renderSuggestions(data.suggestions);
+
+        } catch (e) {
+            console.error(e);
+            document.getElementById("answerBox").innerHTML = "오류가 발생했습니다.";
+        }
     }
 
     /* =========================
@@ -414,76 +417,95 @@
     ========================= */
     function renderSuggestions(list) {
         const container = document.querySelector('.btn-group.vertical');
+        container.style.display = 'none';
         container.innerHTML = "";
 
-        list.forEach(q => {
+        const suggestions = list || [];
+
+        suggestions.forEach(q => {
             const btn = document.createElement("button");
             btn.className = "btn-choice";
             btn.innerText = q;
 
             btn.onclick = () => {
-                sessionStorage.setItem('finalQuestion', q);
-                document.getElementById('questionText').innerText = `"${q}"`;
-                showScreen('screen-confirm');
+                // '기타 문의' 버튼을 눌렀을 경우
+                if (q === '기타 문의') {
+                    showRetry(); // 다시 질문 받는 화면으로 이동 및 마이크 활성화
+                } else {
+                    // 일반 추천 질문을 눌렀을 경우
+                    sessionStorage.setItem('finalQuestion', q);
+                    document.getElementById('questionText').innerText = `"${q}"`;
+                    showScreen('screen-confirm');
+                }
             };
 
             container.appendChild(btn);
         });
+
+        if (container.hasChildNodes()) {
+            container.style.display = 'flex';
+        }
     }
 
     /* =========================
        마이크 실행
     ========================= */
-    function startVoice() {
-        springAi.voice.initMic(async (mp3Blob) => {
-            console.log("음성 blob 생성됨");
+    let isListening = false;
 
-            const formData = new FormData();
-            formData.append("file", mp3Blob);
+    async function startVoice() {
+        if (isListening) return;
+        isListening = true;
 
-            const res = await fetch('/JHotel/ai_chat', {
-                method: "POST",
-                body: formData
+        try {
+            springAi.voice.initMic(async (mp3Blob) => {
+                try {
+                    const formData = new FormData();
+                    formData.append("file", mp3Blob);
+                    formData.append("source", "hotel_policy.pdf");
+                    formData.append("score", 0.0);
+
+                    const res = await fetch('/JHotel/ai_chat', {
+                        method: "POST",
+                        body: formData
+                    });
+
+                    if (!res.ok) throw new Error("서버 응답 에러");
+
+                    const data = await res.json(); // JSON 형식으로 받기
+
+                    // 서버에서 인식한 질문(STT 결과)을 세션에 저장[cite: 4, 7]
+                    sessionStorage.setItem('finalQuestion', data.question);
+                    document.getElementById('questionText').innerText = `"${data.question}"`;
+
+                    // 검색된 답변을 answerBox에 삽입[cite: 4, 7]
+                    document.getElementById("answerBox").innerHTML = data.answer;
+
+                    // 추천 질문 업데이트[cite: 4]
+                    if (data.suggestions) renderSuggestions(data.suggestions);
+
+                    // 답변이 준비되었으므로 결과 화면으로 바로 이동하거나 확인 화면을 보여줍니다.
+                    showScreen('screen-confirm');
+
+                    isListening = false;
+                } catch (e) {
+                    console.error("음성 처리 실패:", e);
+                    isListening = false;
+                }
             });
-
-            const text = await res.text();
-            const data = JSON.parse(text);
-
-            const question = data.question;
-
-            sessionStorage.setItem("finalQuestion", question);
-
-            document.getElementById('questionText').innerText = `"${question}"`;
-
-            showScreen('screen-confirm');
-        });
+        } catch (e) {
+            console.error("마이크 초기화 실패:", e);
+            isListening = false;
+        }
     }
 
-    // function showScreen(id) {
-    //     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    //     const target = document.getElementById(id);
-    //     if (!target) return;
-    //     target.classList.add('active');
-    //     target.querySelectorAll('.msg-block, .btn-group, .btn-end-wrap').forEach(el => {
-    //         el.style.animation = 'none';
-    //         el.offsetHeight;
-    //         el.style.animation = '';
-    //     });
-    // }
-    // function showResult() { showScreen('screen-result'); }
-    // function showRetry()  { showScreen('screen-retry');  }
-    // function endChat() {
-    //     goHome();
-    // }
-    // window.addEventListener('pageshow', e => {
-    //     if (e.persisted) {
-    //         document.querySelectorAll('.msg-block, .btn-group, .btn-end-wrap').forEach(el => {
-    //             el.style.animation = 'none';
-    //             el.offsetHeight;
-    //             el.style.animation = '';
-    //         });
-    //     }
-    // });
+    function safeWakeStart() {
+        try {
+            springAi.wake.start();
+        } catch (e) {
+            console.log("wake start 실패 → 재시작");
+            setTimeout(safeWakeStart, 1000);
+        }
+    }
 
 </script>
 

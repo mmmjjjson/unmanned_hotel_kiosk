@@ -466,7 +466,7 @@ springAi.wake.start = function () {
     const recognition = new SpeechRecognition();
 
     recognition.lang = 'ko-KR'; // 한국어 감지
-    recognition.continuous = true; // 계속해서 듣기
+    recognition.continuous = false; // 계속해서 듣기
     recognition.interimResults = true;
 
     recognition.onstart = function () {
@@ -504,11 +504,14 @@ springAi.wake.start = function () {
         // 에러(마이크 허용x) 없고 모달이 떠 있지 않을 때만 재시작
         const modal = document.getElementById('aiWakeWord');
         if (!hasError && modal && modal.classList.contains('hidden')) {
-            setTimeout(() => {
-                try {
-                    recognition.start();
-                } catch (e) {}
-            }, 1000);
+            try {
+                recognition.start();
+            } catch (e) {
+                // 재시작 실패하면 100ms 후 재시도
+                setTimeout(() => {
+                    try { recognition.start(); } catch (e2) {}
+                }, 100);
+            }
         }
     };
 
@@ -593,6 +596,18 @@ springAi.wake.listenQuestion = function (recognition) {
 
     qRecognition.onerror = function (event) {
         console.log('질문 인식 에러:', event.error);
+
+        if (event.error === 'network') {
+            console.log("network error → 재시작");
+
+            try {
+                qRecognition.stop();
+            } catch (e) {}
+
+            setTimeout(() => {
+                qRecognition.start();
+            }, 300);
+        }
     };
 
     qRecognition.start();
