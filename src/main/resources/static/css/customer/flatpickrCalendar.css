@@ -37,12 +37,12 @@
 
 /* 날짜 칸 비율 조정 */
 .flatpickr-day {
-    flex-basis: 14.28% !important; /* 7등분 */
+    flex-basis: 14.28% !important;
     max-width: none !important;
-    height: 8.5cqw !important; /* 세로 높이 조절 */
+    height: 8.5cqw !important;
     line-height: 10cqw !important;
     font-size: 3.5cqw !important;
-    border-radius: 1.5cqw !important; /* 약간 둥근 사각형 */
+    border-radius: 1.5cqw !important;
     margin: 0.5cqw 0 !important;
 }
 

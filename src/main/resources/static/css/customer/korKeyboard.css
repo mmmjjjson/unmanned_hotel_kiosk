@@ -1,6 +1,4 @@
-/* 숫자 키보드 CSS와 똑같은 변수/클래스명을 활용하되 이름만 구분합니다 */
-
-/* 키패드 판넬 (숫자 패드와 동일한 스타일) */
+/* 키패드 판넬 */
 .kb-panel {
     position: absolute;
     bottom: 0;
@@ -9,7 +7,7 @@
     background: var(--surface);
     border-top: 1px solid var(--border);
     border-radius: 2.5cqw 2.5cqw 0 0;
-    padding: 2cqw 1cqw 4cqw; /* 패딩 살짝 조정 */
+    padding: 2cqw 1cqw 4cqw;
     transform: translateY(100%);
     transition: transform 0.26s cubic-bezier(0.32, 0, 0.08, 1);
     z-index: 1001;
@@ -17,7 +15,7 @@
 }
 .kb-panel.kb-open { transform: translateY(0); }
 
-/* 한글 자판 그리드 - 5열로 구성 (숫자 패드는 3열이었음) */
+/* 한글 자판 그리드 */
 .kb-grid {
     display: flex;
     flex-direction: column;
@@ -27,15 +25,15 @@
 
 .kb-row {
     display: flex;
-    justify-content: center; /* 키들을 가로 중앙 정렬 */
-    gap: 1cqw; /* 키 사이 간격 */
+    justify-content: center;
+    gap: 1cqw;
     width: 100%;
 }
 
 .kb-key {
     flex: 1;
-    min-width: 0; /* flex 안에서 깨지지 않게 방지 */
-    height: 11cqw; /* 높이를 조금 더 키움 */
+    min-width: 0;
+    height: 11cqw;
     background: var(--bg);
     border: 1px solid var(--border);
     border-radius: 1.2cqw;
@@ -52,18 +50,18 @@
 
 /* 특수 버튼 스타일 및 크기 조절 */
 .kb-key.kb-func {
-    flex: 1.5; /* 자판 키보다 약간 더 넓게 */
+    flex: 1.5;
     background: #e0e0e0;
     font-size: 2.8cqw;
 }
 
 .kb-key.kb-space {
-    grid-column: span 6; /* 스페이스바는 넓게 */
+    grid-column: span 6;
     background: var(--surface);
 }
 
 .kb-key.kb-confirm {
-    flex: 3; /* 확인 버튼은 확실히 길게 */
+    flex: 3;
     background: var(--green);
     color: #fff;
     font-weight: 600;

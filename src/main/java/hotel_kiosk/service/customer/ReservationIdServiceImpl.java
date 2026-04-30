@@ -22,7 +22,6 @@ public class ReservationIdServiceImpl implements ReservationIdService {
     private final CustomerMapper customerMapper;
     private final ModelMapper modelMapper;
 
-    // todo(JHL) Optional을 안쓰고 set으로 변환 하기
     @Override
     public ReservationsDTO getOneReservation(String reservationId) {
         Reservations reservations = customerMapper.selectOneReservation(reservationId);
@@ -75,7 +74,6 @@ public class ReservationIdServiceImpl implements ReservationIdService {
         int basePrice = nights > 0 ? roomPrice / (int) nights : roomPrice;
 
         Map<String, Object> roomObj = new HashMap<>();
-//        roomObj.put("roomName",  reservation.getRoomName());
         roomObj.put("basePrice", basePrice);
 
         // optionCharge가 있으면 qty=1, optionPrice=optionCharge 로 가상 옵션 구성

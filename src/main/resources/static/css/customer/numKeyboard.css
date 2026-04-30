@@ -1,8 +1,6 @@
 /* 숫자 키보드 css */
-/* ── numpad.css ── */
-
 .np-overlay {
-    position: absolute; /* fixed 대신 absolute */
+    position: absolute;
     inset: 0;
     z-index: 900;
     background: rgba(0,0,0,0.25);
@@ -15,11 +13,11 @@
 }
 
 .np-panel {
-    position: absolute; /* fixed -> absolute로 변경 */
+    position: absolute;
     bottom: 0;
-    left: 0;           /* 50%와 translateX 조합 대신 왼쪽 0 고정 */
-    width: 100cqw;      /* 키오스크 너비에 100% 맞춤 */
-    transform: translateY(100%); /* 아래로 숨김 */
+    left: 0;
+    width: 100cqw;
+    transform: translateY(100%);
     transition: transform 0.26s cubic-bezier(0.32, 0, 0.08, 1);
     z-index: 901;
     background: var(--surface);
@@ -56,10 +54,10 @@
     font-weight: 500;
     letter-spacing: 0.15em;
     color: var(--text);
-    width: 18cqw;           /* 고정 너비 */
+    width: 18cqw;
     height: 6.5cqw;
-    white-space: nowrap;    /* 한 줄 강제 */
-    overflow: hidden;       /* 넘침 숨김 */
+    white-space: nowrap;
+    overflow: hidden;
     text-align: center;
     padding: 1cqw 1.5cqw;
     border-radius: 1.2cqw;
@@ -93,7 +91,7 @@
     flex-shrink: 0;
 }
 
-/* ── 숫자 그리드 ── */
+/* 숫자 그리드 */
 .np-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -131,7 +129,7 @@
 }
 .np-aux:active { background: #ebe8e3; }
 
-/* ── 확인 버튼 ── */
+/* 확인 버튼 */
 .np-confirm {
     width: 100%;
     height: 7cqw;

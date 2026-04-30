@@ -1,5 +1,5 @@
 /* 모든 모달 공통 */
-/* ── 모달 오버레이 ── */
+/* 모달 오버레이 */
 .modal-overlay {
     position: absolute;
     inset: 0;
@@ -115,7 +115,6 @@
 
 
 /**** 웨이크 모달 전용 ****/
-
 .wake-modal-icon {
     width: 10cqw;
     height: 10cqw;

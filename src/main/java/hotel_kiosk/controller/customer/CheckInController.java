@@ -44,7 +44,6 @@ public class CheckInController {
         return "customer/checkin/reservation_detail";
     }
 
-    // todo(JHL) @RequestParam 이걸 @PostMapping으로 쓰면 ???
     @PostMapping("/reservation_detail")
     public String reservationDetail(@RequestParam String reservationId, RedirectAttributes redirectAttributes) {
         redirectAttributes.addFlashAttribute("reservationId",  reservationId);
