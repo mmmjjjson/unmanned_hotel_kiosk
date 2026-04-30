@@ -23,7 +23,12 @@ function showTimeoutModal() {
 
         if (remaining <= 0) {
             clearInterval(countdownTimer) // 반복 멈추기
-            window.location.href = '/JHotel/main'
+
+            if (window.location.pathname === '/JHotel/main') {
+                window.location.href = '/JHotel'
+            } else {
+                window.location.href = '/JHotel/main'
+            }
         }
     }, 1000)  // 1초마다 실행
 }
