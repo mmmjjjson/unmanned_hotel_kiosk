@@ -11,3 +11,8 @@ docker-compose up -d
 
 ## 4. Redis 종료 (선택)
 docker-compose down
+
+
+# API 명세서
+
+### URL: http://localhost:8080/swagger-ui/index.html?urls.primaryName=REST+API#/
