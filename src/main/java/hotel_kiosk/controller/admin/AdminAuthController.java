@@ -22,8 +22,8 @@ import java.util.Map;
  * 담당 URL
  * GET  /admin/login          → 로그인 페이지 렌더
  * POST /admin/login          → Spring Security 가 처리 (직접 구현 X)
- * POST /api/admin/email/verify          → 인증번호 발송
- * POST /api/admin/email/verify/confirm  → 인증번호 확인
+ * POST /admin/email/verify          → 인증번호 발송
+ * POST /admin/email/verify/confirm  → 인증번호 확인
  * ─────────────────────────────────────────────────────
  */
 @Log4j2
@@ -100,7 +100,7 @@ public class AdminAuthController {
     }
 
     /* ═══════════════════════════════════════════════════
-       2. 이메일 인증번호 발송 (POST /api/admin/email/verify)
+       2. 이메일 인증번호 발송 (POST /admin/email/verify)
     ═══════════════════════════════════════════════════ */
     /**
      * 입력된 이메일로 6자리 인증번호를 발송합니다.
@@ -108,7 +108,7 @@ public class AdminAuthController {
      * <p>인증번호와 만료 시각을 세션에 저장하고,
      * 실제 이메일 발송은 {@code EmailService} 에 위임합니다.</p>
      */
-    @PostMapping("/api/admin/email/verify")
+    @PostMapping("/admin/email/verify")
     @ResponseBody
     public ResponseEntity<Map<String, Object>> sendVerifyCode(
             @RequestBody Map<String, String> body
@@ -136,7 +136,7 @@ public class AdminAuthController {
     }
 
     /* ═══════════════════════════════════════════════════
-       3. 인증번호 확인 (POST /api/admin/email/verify/confirm)
+       3. 인증번호 확인 (POST /admin/email/verify/confirm)
     ═══════════════════════════════════════════════════ */
     /**
      * 사용자가 입력한 인증번호를 세션에 저장된 값과 비교합니다.
@@ -144,7 +144,7 @@ public class AdminAuthController {
      * 일치하고 만료 시각 이내이면 성공,
      * 그 외에는 실패 응답을 반환합니다.
      */
-    @PostMapping("/api/admin/email/verify/confirm")
+    @PostMapping("/admin/email/verify/confirm")
     @ResponseBody
     public ResponseEntity<Map<String, Object>> confirmVerifyCode(
             @RequestBody Map<String, String> body

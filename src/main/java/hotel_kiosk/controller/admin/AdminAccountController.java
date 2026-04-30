@@ -8,35 +8,39 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
 
 @Log4j2
-@RestController
-@RequestMapping("/api/admin/account")
+@Controller
+@RequestMapping("/admin/account")
 @RequiredArgsConstructor
 public class AdminAccountController {
     private final AdminService adminService;
     private final AdminAuthService adminAuthService;
     private final AdminAccountService adminAccountService;
 
-    /* 관리자 계정 목록 */
+    /* 계정 관리 페이지 - 목록 데이터를 Model에 담아 Thymeleaf로 렌더링 */
     @GetMapping("")
-    public ResponseEntity<Map<String, Object>> getAccounts(
+    public String account(
             @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) String adminGrade
+            @RequestParam(required = false) String adminGrade,
+            Model model
     ) {
-        log.info("계정 목록 조회 - keyword={}", keyword);
-
-        List<AdminDTO> list = adminService.searchKeyword(keyword, adminGrade);  // 검색 키워드 조회
-
-        return ResponseEntity.ok(Map.of("list", list));
+        List<AdminDTO> list = adminService.searchKeyword(keyword, adminGrade);
+        model.addAttribute("list", list);
+        model.addAttribute("keyword", keyword);
+        model.addAttribute("adminGrade", adminGrade);
+        return "admin/management/user/account";
     }
 
     /* 관리자 계정 등록 */
     @PostMapping("")
+    @ResponseBody
     public ResponseEntity<?> registerAccount(
             @RequestBody AdminDTO adminDTO,
             HttpServletRequest request
@@ -52,7 +56,7 @@ public class AdminAccountController {
 
             adminService.add(adminDTO, ip);
 
-            return ResponseEntity.status(201).build(); // 새로운 리소스(데이터) 생성됨 (201)
+            return ResponseEntity.status(201).build();
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
@@ -60,6 +64,7 @@ public class AdminAccountController {
 
     /* 아이디 / 이메일 중복 체크 */
     @GetMapping("/check")
+    @ResponseBody
     public ResponseEntity<Map<String, Boolean>> checkDuplicate(
             @RequestParam String type,
             @RequestParam String value
@@ -79,6 +84,7 @@ public class AdminAccountController {
 
     /* 관리자 계정 수정 */
     @PutMapping("/{adminId}")
+    @ResponseBody
     public ResponseEntity<?> updateAccount(@PathVariable String adminId, @RequestBody AdminDTO adminDTO) {
         log.info("계정 수정 - id={}", adminId);
 
@@ -90,12 +96,12 @@ public class AdminAccountController {
         adminDTO.setAdminId(adminId);
         adminService.modify(adminDTO);
 
-        return ResponseEntity.noContent().build(); // 요청 성공. but 응답 없음. (204)
+        return ResponseEntity.noContent().build();
     }
 
     /* 관리자 권한 변경 */
-    // @PatchMapping -> 부분 수정
     @PatchMapping("/{adminId}/adminGrade")
+    @ResponseBody
     public ResponseEntity<?> updateRole(
             @PathVariable String adminId,
             @RequestBody Map<String, String> body
@@ -120,6 +126,7 @@ public class AdminAccountController {
 
     /* 관리자 상태 변경 */
     @PatchMapping("/{adminId}/statement")
+    @ResponseBody
     public ResponseEntity<?> updateStatement(
             @PathVariable String adminId,
             @RequestBody Map<String, String> body
@@ -142,4 +149,3 @@ public class AdminAccountController {
         return ResponseEntity.noContent().build();
     }
 }
-

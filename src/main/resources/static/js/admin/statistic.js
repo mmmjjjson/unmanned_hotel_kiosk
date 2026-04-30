@@ -203,7 +203,7 @@ const statistic = (() => {
     function downloadExcel() {
         const startDate = document.querySelector('#stats-start')?.value;
         const endDate = document.querySelector('#stats-end')?.value;
-        window.location.href = `/api/admin/statistic/excel?startDate=${startDate}&endDate=${endDate}`;
+        window.location.href = `/admin/statistic/excel?startDate=${startDate}&endDate=${endDate}`;
     }
 
     function init() {
