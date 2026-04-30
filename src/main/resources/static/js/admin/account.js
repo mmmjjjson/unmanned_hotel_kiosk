@@ -1,136 +1,78 @@
 /* ══════════════════════════════════════════════════════
-   accounts.js
+   accounts.js  (MVC + Thymeleaf 방식)
+   - 초기 목록은 Thymeleaf가 서버에서 렌더링
+   - 검색/필터는 URL 파라미터로 페이지 이동
+   - 등록/수정/권한·상태 변경은 axios REST 유지
 ══════════════════════════════════════════════════════ */
 const accounts = (() => {
 
     let isIdValid = false;
     let isEmailValid = false;
-    let currentKeyword = '';
-    let currentGrade = '';
 
     function clearErrors() {
         document.getElementById('msg-userId').textContent = '';
         document.getElementById('msg-email').textContent = '';
     }
 
+    /* 검색 - URL 파라미터로 페이지 재로딩 (Thymeleaf 렌더링) */
     function load() {
-        axios.get('/api/admin/account', {
-            params: {
-                keyword: currentKeyword,
-                adminGrade: currentGrade
-            }
-        }).then(res => {
-            renderAccountTable(res.data.list || []);
-        });
+        const keyword = document.getElementById('acct-keyword')?.value || '';
+        const gradeBtn = document.querySelector('#acct-seg .seg-btn.active');
+        const adminGrade = gradeBtn?.dataset?.grade || '';
+
+        const params = new URLSearchParams();
+        if (keyword) params.set('keyword', keyword);
+        if (adminGrade) params.set('adminGrade', adminGrade);
+
+        window.location.href = '/admin/account' + (params.toString() ? '?' + params.toString() : '');
     }
 
+    /* 필터 버튼 - 버튼에 data-grade 속성 활용 */
     function filterAccounts(el, grade) {
-
-        // 상태 저장
-        currentGrade = grade;
-
-        // 버튼 active 처리
         document.querySelectorAll('#acct-seg .seg-btn')
             .forEach(btn => btn.classList.remove('active'));
         el.classList.add('active');
 
-        // 조회
-        accounts.load();
-    }
+        const keyword = document.getElementById('acct-keyword')?.value || '';
+        const params = new URLSearchParams();
+        if (keyword) params.set('keyword', keyword);
+        if (grade) params.set('adminGrade', grade);
 
-    function renderAccountTable(list) {
-        const tbody = document.getElementById('tbody-accounts');
-        if (!tbody) return;
-
-        tbody.innerHTML = list.map((a, i) => `
-            <tr>
-                <td>${i + 1}</td>
-                <td>${a.adminId}</td>
-                <td>${a.adminEmail}</td>
-
-                <td class="col-grade">
-                    <span class="badge ${a.adminGrade === 'SUPER' ? 'badge-gold' : 'badge-blue'}">
-                        ${a.adminGrade === 'SUPER' ? '최고관리자' : '일반관리자'}
-                    </span>
-                </td>
-
-                <td>
-                    <span class="badge ${a.statement === 'Working' ? 'badge-green' : a.statement === 'Locked' ? 'badge-red' : 'badge-gray'}">
-                        ${a.statement}
-                    </span>
-                </td>
-                
-                <td>
-                    <select class="sel" onchange="accounts.updateStatement('${a.adminId}', this.value)">
-                        <option value="Working" ${a.statement === 'Working' ? 'selected' : ''}>Working</option>
-                        <option value="Absence" ${a.statement === 'Absence' ? 'selected' : ''}>Absence</option>
-                        <option value="Leave" ${a.statement === 'Leave' ? 'selected' : ''}>Leave</option>
-                        <option value="Locked" ${a.statement === 'Locked' ? 'selected' : ''}>Locked</option>
-                    </select>
-                </td>
-
-                <td>
-                    <span>${formatDate(a.lastLogin)}</span>
-                </td>
-
-                <td>
-                    <div class="perm-toggle ${a.adminGrade === 'SUPER' ? 'super' : ''}" data-account-id="${a.adminId}">
-                        <div class="perm-slider"></div>
-                    
-                        <div class="perm-btn super ${a.adminGrade === 'SUPER' ? 'on' : ''}" onclick="accounts.togglePerm(this, 'SUPER')">최고</div>
-                
-                        <div class="perm-btn general ${a.adminGrade === 'GENERAL' ? 'on' : ''}" onclick="accounts.togglePerm(this, 'GENERAL')">일반</div>
-                    </div>
-                </td>
-            </tr>
-        `).join('');
+        window.location.href = '/admin/account' + (params.toString() ? '?' + params.toString() : '');
     }
 
     function formatDate(dateStr) {
         if (!dateStr) return '-';
-
         const d = new Date(dateStr);
-
         const yyyy = d.getFullYear();
         const mm = String(d.getMonth() + 1).padStart(2, '0');
         const dd = String(d.getDate()).padStart(2, '0');
-
         const hh = String(d.getHours()).padStart(2, '0');
         const min = String(d.getMinutes()).padStart(2, '0');
-
         return `${yyyy}-${mm}-${dd} ${hh}:${min}`;
     }
 
     let searchTimer = null;
 
-    /* keyup 이벤트 */
     function bindEvents() {
         document.addEventListener('keyup', function (e) {
 
-            /* 검색 */
+            /* 검색 - 300ms 디바운스 후 페이지 이동 */
             if (e.target.id === 'acct-keyword') {
-                currentKeyword = e.target.value;
-
                 clearTimeout(searchTimer);
                 searchTimer = setTimeout(() => {
                     load();
                 }, 300);
             }
 
-            /* 아이디 중복 체크*/
+            /* 아이디 중복 체크 */
             if (e.target.id === 'reg-userId') {
                 const value = e.target.value.trim();
                 const msg = document.getElementById('msg-userId');
-
                 if (!msg) return;
+                if (!value) { msg.textContent = ''; isIdValid = false; return; }
 
-                if (!value) {
-                    msg.textContent = '';
-                    isIdValid = false;
-                    return;
-                }
-
-                axios.get(`/api/admin/account/check?type=id&value=${value}`)
+                axios.get(`/admin/account/check?type=id&value=${value}`)
                     .then(res => {
                         if (res.data.exists) {
                             msg.style.color = 'red';
@@ -148,16 +90,10 @@ const accounts = (() => {
             if (e.target.id === 'reg-email') {
                 const value = e.target.value.trim();
                 const msg = document.getElementById('msg-email');
-
                 if (!msg) return;
+                if (!value) { msg.textContent = ''; isEmailValid = false; return; }
 
-                if (!value) {
-                    msg.textContent = '';
-                    isEmailValid = false;
-                    return;
-                }
-
-                axios.get(`/api/admin/account/check?type=email&value=${value}`)
+                axios.get(`/admin/account/check?type=email&value=${value}`)
                     .then(res => {
                         if (res.data.exists) {
                             msg.style.color = 'red';
@@ -174,7 +110,7 @@ const accounts = (() => {
     }
 
     function register() {
-        clearErrors()
+        clearErrors();
 
         if (!isIdValid || !isEmailValid) {
             showAlertModal('중복 값을 확인해주세요.');
@@ -189,15 +125,17 @@ const accounts = (() => {
             adminGrade: document.querySelector('input[name="reg-role"]:checked')?.value,
         };
 
-        _ajax('POST', '/api/admin/account', payload, (err) => {
-            if (err) {
-                showAlertModal('등록을 실패하였습니다.');
-                return;
-            }
+        _ajax('POST', '/admin/account', payload, (err) => {
+            if (err) { showAlertModal('등록을 실패하였습니다.'); return; }
             closeModal('modal-acct-reg');
             openModal('modal-acct-reg-done');
-            load();
         });
+    }
+
+    /* 등록 완료 후 확인 버튼 → 페이지 새로고침으로 목록 갱신 */
+    function reloadAfterRegister() {
+        closeModal('modal-acct-reg-done');
+        window.location.reload();
     }
 
     function update(id) {
@@ -206,13 +144,10 @@ const accounts = (() => {
             adminPhone: document.querySelector('#edit-phone')?.value,
         };
 
-        _ajax('PUT', `/api/admin/account/${id}`, payload, (err) => {
-            if (err) {
-                showAlertModal('수정을 실패하였습니다.');
-                return;
-            }
+        _ajax('PUT', `/admin/account/${id}`, payload, (err) => {
+            if (err) { showAlertModal('수정을 실패하였습니다.'); return; }
             closeModal('modal-acct-edit');
-            load();
+            window.location.reload();
         });
     }
 
@@ -220,54 +155,57 @@ const accounts = (() => {
         const wrapper = el.closest('.perm-toggle');
         const accountId = wrapper.dataset.accountId;
 
-        _ajax('PATCH', `/api/admin/account/${accountId}/adminGrade`, { adminGrade: role }, (err) => {
-            if (err) {
-                showAlertModal('권한 변경을 실패하였습니다');
-                return;
-            }
+        _ajax('PATCH', `/admin/account/${accountId}/adminGrade`, { adminGrade: role }, (err) => {
+            if (err) { showAlertModal('권한 변경을 실패하였습니다'); return; }
 
-            // 토글 UI 변경
             wrapper.querySelectorAll('.perm-btn').forEach(btn => btn.classList.remove('on'));
             el.classList.add('on');
             wrapper.classList.toggle('super', role === 'SUPER');
 
-            // 권한 텍스트 즉시 변경
             const row = wrapper.closest('tr');
             const gradeCell = row.querySelector('.col-grade');
-
             gradeCell.innerHTML = `<span class="badge ${role === 'SUPER' ? 'badge-gold' : 'badge-blue'}">${role === 'SUPER' ? '최고관리자' : '일반관리자'}</span>`;
         });
     }
 
     function updateStatement(adminId, statement) {
-        _ajax('PATCH', `/api/admin/account/${adminId}/statement`, {statement}, (err) => {
-            if (err) {
-                showAlertModal('상태 변경을 실패하였습니다');
-                return;
-            }
-            load();
+        _ajax('PATCH', `/admin/account/${adminId}/statement`, { statement }, (err) => {
+            if (err) { showAlertModal('상태 변경을 실패하였습니다'); return; }
+            window.location.reload();
         });
     }
 
     function init() {
-        load();
         bindEvents();
+
+        /* URL 파라미터로 현재 필터 상태 복원 */
+        const params = new URLSearchParams(window.location.search);
+        const keyword = params.get('keyword') || '';
+        const adminGrade = params.get('adminGrade') || '';
+
+        const keywordInput = document.getElementById('acct-keyword');
+        if (keywordInput && keyword) keywordInput.value = keyword;
+
+        document.querySelectorAll('#acct-seg .seg-btn').forEach(btn => {
+            btn.classList.remove('active');
+            if (btn.dataset.grade === adminGrade) btn.classList.add('active');
+            if (!adminGrade && btn.dataset.grade === '') btn.classList.add('active');
+        });
     }
 
     return {
-        load,
         init,
+        load,
         filterAccounts,
         register,
+        reloadAfterRegister,
         update,
         togglePerm,
         updateStatement,
     };
 })();
 
-
 (function () {
     if (document.body.dataset.page !== 'account') return;
-
     accounts.init();
 })();

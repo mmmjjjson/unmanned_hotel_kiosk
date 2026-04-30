@@ -199,7 +199,7 @@
                             안녕하세요. 반갑습니다!<br>
 
                             <!-- todo!!!! 질문이 들어와야 할 공간 -->
-                            <span class="intent">"오늘 수영장 이용 가능 여부"</span><br>
+                            <span class="intent" id="questionText"></span><br>
                             <!-- todo!!!! 질문이 들어와야 할 공간 -->
 
                             위 내용을 요청하신 게 맞으신가요?
@@ -257,20 +257,20 @@
                 <div class="msg-row">
                     <div class="bubble-wrap">
                         <!-- todo!!!! 사용자 질문에 대한 AI 답변 -->
-                        <div class="bubble">
-                            오늘은 수영장 이용이 가능합니다.<br><br>
-                            <div class="content-info">
-                                <div class="content-title">* 루프탑 수영장</div>
-                                <ul>
-                                    <li>운영 기간 : 연중무휴</li>
-                                    <li>이용 시간 : 오전 10시 ~ 오후 7시</li>
-                                </ul>
-                                <div class="content-title">* 실내 수영장</div>
-                                <ul>
-                                    <li>운영 기간 : 연중무휴</li>
-                                    <li>이용 시간 : 오전 10시 ~ 오후 7시</li>
-                                </ul>
-                            </div>
+                        <div class="bubble" id="answerBox">
+                            <!--                            오늘은 수영장 이용이 가능합니다.<br><br>-->
+                            <!--                            <div class="content-info">-->
+                            <!--                                <div class="content-title">* 루프탑 수영장</div>-->
+                            <!--                                <ul>-->
+                            <!--                                    <li>운영 기간 : 연중무휴</li>-->
+                            <!--                                    <li>이용 시간 : 오전 10시 ~ 오후 7시</li>-->
+                            <!--                                </ul>-->
+                            <!--                                <div class="content-title">* 실내 수영장</div>-->
+                            <!--                                <ul>-->
+                            <!--                                    <li>운영 기간 : 연중무휴</li>-->
+                            <!--                                    <li>이용 시간 : 오전 10시 ~ 오후 7시</li>-->
+                            <!--                                </ul>-->
+                            <!--                            </div>-->
                         </div>
                         <!-- todo!!!! 사용자 질문에 대한 AI 답변 -->
                     </div>
@@ -317,6 +317,8 @@
 <script th:src="@{/js/customer/header.js}"></script>
 <script th:src="@{/js/customer/modal.js}"></script>
 <script th:src="@{/js/customer/timeout.js}"></script>
+<script th:src="@{/js/customer/ai_service/springai.js}"></script>
+
 <script>
     /* 뒤로가기로 접근(BFCache 복원)시, 애니메이션 효과 재실행 */
     // 지우지 말 것!!!
@@ -340,31 +342,148 @@
 
 
     // todo!!!! 여기서부터 자바스크립트 코드 재작성 하시면 됩니다
+    /* =========================
+        공통 화면 전환
+    ========================= */
     function showScreen(id) {
         document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
         const target = document.getElementById(id);
         if (!target) return;
         target.classList.add('active');
-        target.querySelectorAll('.msg-block, .btn-group, .btn-end-wrap').forEach(el => {
-            el.style.animation = 'none';
-            el.offsetHeight;
-            el.style.animation = '';
-        });
     }
-    function showResult() { showScreen('screen-result'); }
-    function showRetry()  { showScreen('screen-retry');  }
+
+    /* =========================
+       버튼 이벤트
+    ========================= */
+    function showResult() {
+        showScreen('screen-result');
+        callAI();
+    }
+
+    function showRetry() {
+        showScreen('screen-retry');
+    }
+
     function endChat() {
+        sessionStorage.removeItem('finalQuestion');
         goHome();
     }
-    window.addEventListener('pageshow', e => {
-        if (e.persisted) {
-            document.querySelectorAll('.msg-block, .btn-group, .btn-end-wrap').forEach(el => {
-                el.style.animation = 'none';
-                el.offsetHeight;
-                el.style.animation = '';
-            });
+
+    /* =========================
+       최초 질문 세팅
+    ========================= */
+    window.addEventListener('DOMContentLoaded', async () => {
+
+        // 이미 질문 있으면 표시
+        const question = sessionStorage.getItem('finalQuestion');
+
+        if (question) {
+            document.getElementById('questionText').innerText = `"${question}"`;
+            showScreen('screen-confirm');
+            return;
         }
+
+        // 음성 시작
+        startVoice();
     });
+
+    /* =========================
+       AI 호출
+    ========================= */
+    async function callAI() {
+        const question = sessionStorage.getItem('finalQuestion');
+
+        const res = await fetch('/JHotel/ai_chat', {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: new URLSearchParams({ question })
+        });
+
+        const text = await res.text();
+        const data = JSON.parse(text);
+
+        document.getElementById("answerBox").innerHTML = data.answer;
+
+        renderSuggestions(data.suggestions);
+    }
+
+    /* =========================
+       추천 질문 버튼 생성
+    ========================= */
+    function renderSuggestions(list) {
+        const container = document.querySelector('.btn-group.vertical');
+        container.innerHTML = "";
+
+        list.forEach(q => {
+            const btn = document.createElement("button");
+            btn.className = "btn-choice";
+            btn.innerText = q;
+
+            btn.onclick = () => {
+                sessionStorage.setItem('finalQuestion', q);
+                document.getElementById('questionText').innerText = `"${q}"`;
+                showScreen('screen-confirm');
+            };
+
+            container.appendChild(btn);
+        });
+    }
+
+    /* =========================
+       마이크 실행
+    ========================= */
+    function startVoice() {
+        springAi.voice.initMic(async (mp3Blob) => {
+            console.log("음성 blob 생성됨");
+
+            const formData = new FormData();
+            formData.append("file", mp3Blob);
+
+            const res = await fetch('/JHotel/ai_chat', {
+                method: "POST",
+                body: formData
+            });
+
+            const text = await res.text();
+            const data = JSON.parse(text);
+
+            const question = data.question;
+
+            sessionStorage.setItem("finalQuestion", question);
+
+            document.getElementById('questionText').innerText = `"${question}"`;
+
+            showScreen('screen-confirm');
+        });
+    }
+
+    // function showScreen(id) {
+    //     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    //     const target = document.getElementById(id);
+    //     if (!target) return;
+    //     target.classList.add('active');
+    //     target.querySelectorAll('.msg-block, .btn-group, .btn-end-wrap').forEach(el => {
+    //         el.style.animation = 'none';
+    //         el.offsetHeight;
+    //         el.style.animation = '';
+    //     });
+    // }
+    // function showResult() { showScreen('screen-result'); }
+    // function showRetry()  { showScreen('screen-retry');  }
+    // function endChat() {
+    //     goHome();
+    // }
+    // window.addEventListener('pageshow', e => {
+    //     if (e.persisted) {
+    //         document.querySelectorAll('.msg-block, .btn-group, .btn-end-wrap').forEach(el => {
+    //             el.style.animation = 'none';
+    //             el.offsetHeight;
+    //             el.style.animation = '';
+    //         });
+    //     }
+    // });
 
 </script>
 

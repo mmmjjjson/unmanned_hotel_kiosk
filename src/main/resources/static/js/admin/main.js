@@ -35,10 +35,27 @@ function updateClock() {
 /* ── 모달 ── */
 function openModal(id)  { const el = document.getElementById(id); if (el) el.classList.add('open'); }
 function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.remove('open'); }
-function showAlertModal(message) {
+function showAlertModal(message, callback) {
   const el = document.getElementById('modal-alert-msg');
   el.innerHTML = message;
   openModal('modal-alert');
+
+  // 콜백이 있으면 확인 버튼에 등록
+  const confirmBtn = document.getElementById('modal-alert-confirm');
+  if (confirmBtn) {
+    // 기존 이벤트 중복 방지
+    const newBtn = confirmBtn.cloneNode(true);
+    confirmBtn.parentNode.replaceChild(newBtn, confirmBtn);
+
+    if (callback) {
+      newBtn.addEventListener('click', () => {
+        closeModal('modal-alert');
+        callback();
+      });
+    } else {
+      newBtn.addEventListener('click', () => closeModal('modal-alert'));
+    }
+  }
 }
 
 // 오버레이 배경 클릭으로 닫기
@@ -63,16 +80,13 @@ function togglePerm(btn, type) {
   const wrap = btn.closest('.perm-toggle');
   wrap.querySelectorAll('.perm-btn').forEach(b => b.classList.remove('on'));
   btn.classList.add('on');
-  // TODO: 실제 권한 변경 AJAX 호출
-  // const accountId = btn.closest('tr').dataset.id;
-  // _ajax('PATCH', `/api/admin/accounts/${accountId}/permission`, { type });
 }
 
 /* ── 계정 필터 세그먼트 ── */
 function filterAccounts(el, type) {
   document.querySelectorAll('#acct-seg .seg-btn').forEach(b => b.classList.remove('active'));
   el.classList.add('active');
-  _ajax('GET', '/api/admin/accounts', { type }, (err, data) => {
+  _ajax('GET', '/admin/accounts', { type }, (err, data) => {
     if (!err) renderAccountTable(data?.list ?? []);
   });
 }
