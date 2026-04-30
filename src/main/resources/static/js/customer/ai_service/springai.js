@@ -256,7 +256,6 @@ springAi.voice.initRecognitionVoice = function () {
 springAi.voice.isKorean = function (text) {
     const koreanRegex = /[가-힣]/;
     const isKorean = koreanRegex.test(text);
-    console.log(isKorean)
     return isKorean;
 };
 
@@ -590,7 +589,6 @@ springAi.wake.listenQuestion = function (recognition) {
             silenceTimer = setTimeout(() => {
                 qRecognition.stop();
                 sessionStorage.setItem('finalQuestion', finalQuestion);
-                // console.log(finalQuestion)
                 window.location.href = '/JHotel/ai_chat';
             }, 1500); // 1.5초 후 이동
         }

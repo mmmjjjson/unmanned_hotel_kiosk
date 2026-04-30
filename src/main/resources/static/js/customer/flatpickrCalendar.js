@@ -40,7 +40,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function fetchRooms(checkinDate, checkoutDate) {
         const regPeople = sessionStorage.getItem('regPeople')
-        console.log('regPeople: ', regPeople)
 
         // CSRF 토큰 가져오기
         const csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
