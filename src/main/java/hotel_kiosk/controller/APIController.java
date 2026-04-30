@@ -176,7 +176,7 @@ public class APIController {
                     content = @Content(schema = @Schema(example = "{\"reservationId\": \"RES20250001\"}")))
     })
     @PostMapping("/onsite/pre-reserve")
-    public ResponseEntity<Map<String, String>> preReserve(
+    public ResponseEntity<Map<String, List<String>>> preReserve(
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
                     description = "임시 예약 요청 정보 (고객 정보 + 객실 정보)",
                     required = true,
@@ -184,7 +184,7 @@ public class APIController {
             )
             @RequestBody PreReserveRequestDTO dto) {
 
-        log.info("[API명세] 임시 예약 등록 - memberPhone={}, roomNo={}", dto.getMemberPhone(), dto.getRoomNo());
+        log.info("[API명세] 임시 예약 등록 - memberPhone={}, roomNo={}", dto.getMemberPhone(), dto.getRoomNos());
 
         Members members = Members.builder()
                 .memberName(dto.getMemberName())
@@ -193,13 +193,13 @@ public class APIController {
                 .build();
 
         Reservations reservations = new Reservations();
-        reservations.setRoomNo(dto.getRoomNo());
+
         reservations.setCheckinDate(LocalDate.parse(dto.getCheckinDate()));
         reservations.setCheckoutDate(LocalDate.parse(dto.getCheckoutDate()));
         reservations.setRegPeople(dto.getRegPeople());
         reservations.setAddOption(dto.getAddOption());
 
-        String reservationId = onSiteReservationService.preRegisterReservation(members, reservations);
+        List<String> reservationId = onSiteReservationService.preRegisterReservation(members, reservations, dto.getRoomNos());
         return ResponseEntity.ok(Map.of("reservationId", reservationId));
     }
 
