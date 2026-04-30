@@ -114,11 +114,12 @@ public class PayService {
             if (firstIdx == null) firstIdx = idx;
         }
 
-        if (pointAmount > 0 && memberPhone != null && !memberPhone.isBlank()) {
-            payMapper.updateMemberPoint(memberPhone, pointAmount);
+        if (pointAmount > 0 && memberPhone != null && !memberPhone.isBlank() && memberBirth != null) {
+            payMapper.updateMemberPoint(memberPhone, memberBirth, pointAmount);
             log.info("포인트 차감 완료 - memberPhone={}, pointAmount={}", memberPhone, pointAmount);
 
-            Long memberNo = payMapper.selectMemberNoByPhone(memberPhone);
+            Members member = payMapper.selectMemberByPhoneAndBirth(memberPhone, memberBirth);
+            Long memberNo = member != null ? member.getMemberNo() : null;
             MembersPointDTO membersPointDTO = MembersPointDTO.builder()
                     .memberNo(memberNo)
                     .idx(firstIdx)
@@ -175,10 +176,11 @@ public class PayService {
             if (firstIdx == null) firstIdx = idx;
         }
 
-        if (pointAmount > 0 && memberPhone != null && !memberPhone.isBlank()) {
-            payMapper.updateMemberPoint(memberPhone, pointAmount);
+        if (pointAmount > 0 && memberPhone != null && !memberPhone.isBlank() && memberBirth != null) {
+            payMapper.updateMemberPoint(memberPhone, memberBirth, pointAmount);
 
-            Long memberNo = payMapper.selectMemberNoByPhone(memberPhone);
+            Members member = payMapper.selectMemberByPhoneAndBirth(memberPhone, memberBirth);
+            Long memberNo = member != null ? member.getMemberNo() : null;
             MembersPointDTO membersPointDTO = MembersPointDTO.builder()
                     .memberNo(memberNo)
                     .idx(firstIdx)

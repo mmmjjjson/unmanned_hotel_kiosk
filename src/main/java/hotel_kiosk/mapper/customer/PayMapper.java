@@ -29,7 +29,9 @@ public interface PayMapper {
     void updateReservationSmsStatus(@Param("idx") Long idx, @Param("smsStatus") String smsStatus);
 
     /* 회원 포인트 차감 */
-    void updateMemberPoint(@Param("memberPhone") String memberPhone, @Param("pointAmount") int pointAmount);
+    void updateMemberPoint(@Param("memberPhone") String memberPhone,
+                           @Param("memberBirth") LocalDate memberBirth,
+                           @Param("pointAmount") int pointAmount);
 
     /* 멤버 조회 */
     Long selectMemberNoByPhone(@Param("memberPhone") String memberPhone);
